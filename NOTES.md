@@ -60,3 +60,12 @@
 - **What changed in `src/clean_films_v2.py`:** Replaced `possible_adult` with `audience` (`explicit`, `mature`, `family`, `general`) using whole-keyword matching and added `audience_source` (`rule` or `override`) backed by `data/audience_overrides.csv`.
 - **Audience counts (5,251 kept films):** `general`: 4,527, `family`: 696, `mature`: 23, `explicit`: 5.
 - **Versioned snapshot:** `data/snapshots/films_clean_v2_2026-12-14_r2.csv` (5,251 rows).
+
+### Phase 1, Task 6 (r3) — Keyword Audit & Word-Boundary Audience Rules (`2026-12-14`)
+- **Keyword audit:** Saved to `docs/keyword_audit.txt` (15 distinct matching keywords, e.g. `eroticism`: 23, `erotic movie`: 8, `erotic thriller`: 7, `homoeroticism`: 6).
+- **Updated rules in `src/clean_films_v2.py`:**
+  - Word-boundary matching (`\bword\b`) for `softcore`, `sexploitation`, `nudity`, and `erotic` (so `homoeroticism` no longer matches `erotic`).
+  - `family` now requires `Family` genre, `G`/`TV-Y`/`TV-Y7`/`TV-G`, or (`PG` + `Animation`).
+  - Added override in `data/audience_overrides.csv` for `tmdb_id=270303` (*It Follows* → `mature`).
+- **Audience counts (5,251 kept films):** `general`: 4,667, `family`: 541, `mature`: 38, `explicit`: 5.
+- **Versioned snapshot:** `data/snapshots/films_clean_v2_2026-12-14_r3.csv` (5,251 rows).

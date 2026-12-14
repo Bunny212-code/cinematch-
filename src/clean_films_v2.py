@@ -6,6 +6,7 @@ Reuses clean_text() from src/clean_films.py.
 
 from datetime import date
 from pathlib import Path
+import re
 import sys
 
 import pandas as pd
@@ -19,6 +20,7 @@ INPUT_PATH = Path("data") / "films_raw_v2.csv"
 CLEAN_PATH = Path("data") / "films_clean_v2.csv"
 REJECTED_PATH = Path("data") / "films_rejected_v2.csv"
 OVERRIDES_PATH = Path("data") / "audience_overrides.csv"
+KEYWORD_AUDIT_PATH = Path("docs") / "keyword_audit.txt"
 
 TEXT_COLUMNS = [
     "title",
@@ -35,8 +37,14 @@ TEXT_COLUMNS = [
     "certification",
 ]
 
-EXPLICIT_KEYWORDS = {"softcore", "sexploitation", "nudity"}
-FAMILY_CERTIFICATIONS = {"G", "PG", "TV-Y", "TV-Y7", "TV-G"}
+AUDIT_SUBSTRINGS = ("erotic", "nud", "softcore", "sexploitation", "sex scene")
+TRIGGER_WORDS = ("softcore", "sexploitation", "nudity", "erotic")
+TRIGGER_PATTERNS = {
+    word: re.compile(rf"\b{re.escape(word)}\b", re.IGNORECASE)
+    for word in TRIGGER_WORDS
+}
+EXPLICIT_WORDS = {"softcore", "sexploitation", "nudity"}
+FAMILY_CERTIFICATIONS = {"G", "TV-Y", "TV-Y7", "TV-G"}
 
 
 def is_truthy(value: object) -> bool:
@@ -99,33 +107,74 @@ def load_audience_overrides() -> dict[int, str]:
     return overrides
 
 
-def classify_audience(row: pd.Series, overrides: dict[int, str]) -> tuple[str, str]:
-    """Classify a film into explicit, mature, family, or general, with source."""
+def run_keyword_audit(df: pd.DataFrame) -> None:
+    """Audit distinct keywords matching adult-related substrings and save to docs/keyword_audit.txt."""
+    kw_film_counts: dict[str, int] = {}
+    for kw_str in df["keywords"]:
+        distinct_in_film = {
+            k.strip().lower() for k in str(kw_str).split(",") if k.strip()
+        }
+        for kw in distinct_in_film:
+            if any(sub in kw for sub in AUDIT_SUBSTRINGS):
+                kw_film_counts[kw] = kw_film_counts.get(kw, 0) + 1
+
+    lines = ["=== KEYWORD AUDIT ==="]
+    for kw, count in sorted(kw_film_counts.items(), key=lambda x: (-x[1], x[0])):
+        lines.append(f"  {kw}: {count}")
+
+    report = "\n".join(lines) + "\n"
+    KEYWORD_AUDIT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    KEYWORD_AUDIT_PATH.write_text(report, encoding="utf-8")
+    print(report)
+
+
+def get_matched_triggers(row: pd.Series) -> list[str]:
+    """Return whole-word trigger matches from keywords (plus cert NC-17 if present)."""
+    kw_list = [k.strip().lower() for k in str(row["keywords"]).split(",") if k.strip()]
+    matched: list[str] = []
+    for word, pattern in TRIGGER_PATTERNS.items():
+        if any(pattern.search(kw) for kw in kw_list):
+            matched.append(word)
+    cert = str(row["certification"]).strip().upper()
+    if cert == "NC-17":
+        matched.append("cert:NC-17")
+    return matched
+
+
+def classify_audience(row: pd.Series, overrides: dict[int, str]) -> tuple[str, str, str]:
+    """Classify a film into explicit, mature, family, or general, with source and triggers."""
+    matched_triggers = get_matched_triggers(row)
+    triggers_str = ", ".join(matched_triggers) if matched_triggers else "(none)"
+
     tid = pd.to_numeric(row["tmdb_id"], errors="coerce")
     if pd.notna(tid) and int(tid) in overrides:
-        return overrides[int(tid)], "override"
+        return overrides[int(tid)], "override", triggers_str
 
-    kw_set = {k.strip().lower() for k in str(row["keywords"]).split(",") if k.strip()}
+    matched_words = {t for t in matched_triggers if not t.startswith("cert:")}
     genre_set = {g.strip() for g in str(row["genres"]).split(",") if g.strip()}
     cert = str(row["certification"]).strip().upper()
 
-    if (kw_set & EXPLICIT_KEYWORDS) or ("erotic" in kw_set and cert == "NC-17"):
-        return "explicit", "rule"
-    if "erotic" in kw_set or cert == "NC-17":
-        return "mature", "rule"
-    if "Family" in genre_set or cert in FAMILY_CERTIFICATIONS:
-        return "family", "rule"
-    return "general", "rule"
+    if (matched_words & EXPLICIT_WORDS) or ("erotic" in matched_words and cert == "NC-17"):
+        return "explicit", "rule", triggers_str
+    if "erotic" in matched_words or cert == "NC-17":
+        return "mature", "rule", triggers_str
+    if (
+        "Family" in genre_set
+        or cert in FAMILY_CERTIFICATIONS
+        or (cert == "PG" and "Animation" in genre_set)
+    ):
+        return "family", "rule", triggers_str
+    return "general", "rule", triggers_str
 
 
-def format_film_line(row: pd.Series) -> str:
-    """Format a film row for the audience tier report."""
+def format_tier_line(row: pd.Series, triggers_str: str) -> str:
+    """Format a film row with its matched trigger words."""
     year = "" if pd.isna(row["release_year"]) else str(int(row["release_year"]))
     cert = row["certification"] if row["certification"] else "(none)"
-    genres = row["genres"] if row["genres"] else "(none)"
     return (
         f"  - [{int(row['tmdb_id'])}] {row['title']} "
-        f"({year}, {row['original_language']}, cert={cert}, genres={genres})"
+        f"({year}, {row['original_language']}, cert={cert}, "
+        f"source={row['audience_source']}, triggers={triggers_str})"
     )
 
 
@@ -146,6 +195,9 @@ def main() -> None:
 
     # 2. Normalise original_language (cn -> zh)
     df["original_language"] = df["original_language"].replace({"cn": "zh"})
+
+    # Keyword audit on cleaned text
+    run_keyword_audit(df)
 
     # 3. Apply rejection rules (keep first occurrence of duplicate tmdb_id)
     duplicate_mask = df["tmdb_id"].duplicated(keep="first")
@@ -184,6 +236,7 @@ def main() -> None:
     )
     clean_df["audience"] = [res[0] for res in audience_results]
     clean_df["audience_source"] = [res[1] for res in audience_results]
+    triggers_list = [res[2] for res in audience_results]
 
     # 5. Save outputs
     CLEAN_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -197,38 +250,29 @@ def main() -> None:
     print(f"Rows rejected: {len(rejected_df)}")
     print()
 
-    print("=== REJECT REASONS (COUNT PER REASON) ===")
-    if reason_counts:
-        for reason, count in sorted(reason_counts.items(), key=lambda x: -x[1]):
-            print(f"  {reason}: {count}")
-    else:
-        print("  (none)")
-    print()
-
-    flag_cols = [
-        "low_votes",
-        "short_overview",
-        "missing_cast",
-        "missing_keywords",
-        "missing_certification",
-    ]
-    print("=== CLEAN DATA FLAGS ===")
-    for col in flag_cols:
-        print(f"  {col}: {int(clean_df[col].sum())}")
-    print()
-
     print("=== AUDIENCE COUNTS ===")
     for tier, count in clean_df["audience"].value_counts().items():
         print(f"  {tier}: {count}")
     print()
+
+    trigger_series = pd.Series(triggers_list, index=clean_df.index)
 
     explicit_df = clean_df[clean_df["audience"] == "explicit"]
     print(f"=== EXPLICIT TIER ({len(explicit_df)} FILMS) ===")
     if explicit_df.empty:
         print("  (none)")
     else:
-        for _, row in explicit_df.iterrows():
-            print(format_film_line(row))
+        for idx, row in explicit_df.iterrows():
+            print(format_tier_line(row, trigger_series.loc[idx]))
+    print()
+
+    mature_df = clean_df[clean_df["audience"] == "mature"]
+    print(f"=== MATURE TIER ({len(mature_df)} FILMS) ===")
+    if mature_df.empty:
+        print("  (none)")
+    else:
+        for idx, row in mature_df.iterrows():
+            print(format_tier_line(row, trigger_series.loc[idx]))
     print()
 
     family_df = clean_df[clean_df["audience"] == "family"]
@@ -237,12 +281,9 @@ def main() -> None:
         print("  (none)")
     else:
         for _, row in family_df.head(40).iterrows():
-            print(format_film_line(row))
+            year = "" if pd.isna(row["release_year"]) else str(int(row["release_year"]))
+            print(f"  - [{int(row['tmdb_id'])}] {row['title']} ({year}, {row['original_language']})")
     print()
-
-    print("=== LANGUAGE COUNTS (CLEAN FILE) ===")
-    for lang, count in clean_df["original_language"].value_counts().items():
-        print(f"  {lang}: {count}")
 
 
 if __name__ == "__main__":
