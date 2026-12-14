@@ -1,0 +1,35 @@
+=== AUTOMATIC INVARIANT CHECKS (ALL FILMS) ===
+Total films checked:                       5251
+Self-recommendations:                      0
+Audience pairing mismatches (family<->M/E):0
+Duplicate tmdb_ids in a list:              0
+Franchise cap (>2) violations:             0
+Weak-metadata (missing_kw + short_ov):     0
+Low-votes top-10 slots:                    1041 / 52229 (1.99%)
+Average recommendations list length:       9.95
+Films with fewer than 5 recommendations:   23
+
+=== 30 SHORTEST LISTS (AMONG < 5 RECOMMENDATIONS) ===
+  - [728123] I Am Greta (sv) -> 0 recommendations
+  - [636565] Rose Island (it) -> 0 recommendations
+  - [310307] The Founder (en) -> 0 recommendations
+  - [526477] Debi (bn) -> 1 recommendations
+  - [551572] Everything for a Pop Star (pt) -> 1 recommendations
+  - [137] Groundhog Day (en) -> 1 recommendations
+  - [57276] Pina (de) -> 1 recommendations
+  - [489763] The Keeper (de) -> 1 recommendations
+  - [424694] Bohemian Rhapsody (en) -> 2 recommendations
+  - [31855] Destined for Blues (pl) -> 2 recommendations
+  - [39266] Triumph of the Will (de) -> 2 recommendations
+  - [429197] Vice (en) -> 2 recommendations
+  - [436931] Pokémon the Movie: I Choose You! (ja) -> 3 recommendations
+  - [315009] Rudhramadevi (te) -> 3 recommendations
+  - [248507] Superchondriac (fr) -> 3 recommendations
+  - [84254] The Adventures of Sherlock Holmes and Dr. Watson: The Hound of the Baskervilles - Part 1 (ru) -> 3 recommendations
+  - [45269] The King's Speech (en) -> 3 recommendations
+  - [379998] Becoming Zlatan (sv) -> 4 recommendations
+  - [26317] Man with a Movie Camera (ru) -> 4 recommendations
+  - [828508] Return (es) -> 4 recommendations
+  - [49098] Talking Heads (pl) -> 4 recommendations
+  - [303542] The Invisible Boy (it) -> 4 recommendations
+  - [9398] Zoolander (en) -> 4 recommendations

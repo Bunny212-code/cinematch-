@@ -1,0 +1,86 @@
+=== PART A: MISS DIAGNOSIS FOR V3b ===
+
+Query: Inception -> Missing: Shutter Island [tmdb_id=11324]
+  Raw cosine sim: 0.4711 | Rank among all 5,250: 1000/5250
+  Ranks -> genre_gate=None/2222, audience=None/2222, family_cert=None/2222, weak_meta=None/2216, franchise=None/2216, other_ver=None/2216
+  Verdict: Removed by: shared-genre gate
+
+Query: Inception -> Missing: The Prestige [tmdb_id=1124]
+  Raw cosine sim: 0.4092 | Rank among all 5,250: 2030/5250
+  Ranks -> genre_gate=1225/2222, audience=1225/2222, family_cert=1225/2222, weak_meta=1219/2216, franchise=1219/2216, other_ver=1219/2216
+  Verdict: survived filters, ranked 786 by final score
+
+Query: Inception -> Missing: The Matrix [tmdb_id=603]
+  Raw cosine sim: 0.4684 | Rank among all 5,250: 1033/5250
+  Ranks -> genre_gate=717/2222, audience=717/2222, family_cert=717/2222, weak_meta=711/2216, franchise=711/2216, other_ver=711/2216
+  Verdict: Removed by: franchise cap (>2 per franchise in recs)
+
+Query: Inception -> Missing: Memento [tmdb_id=77]
+  Raw cosine sim: 0.5467 | Rank among all 5,250: 233/5250
+  Ranks -> genre_gate=None/2222, audience=None/2222, family_cert=None/2222, weak_meta=None/2216, franchise=None/2216, other_ver=None/2216
+  Verdict: Removed by: shared-genre gate
+
+Query: Interstellar -> Missing: Arrival [tmdb_id=329865]
+  Raw cosine sim: 0.5085 | Rank among all 5,250: 62/5250
+  Ranks -> genre_gate=62/3482, audience=62/3482, family_cert=62/3482, weak_meta=62/3477, franchise=62/3477, other_ver=62/3477
+  Verdict: survived filters, ranked 33 by final score
+
+Query: Interstellar -> Missing: Gravity [tmdb_id=49047]
+  Raw cosine sim: 0.5103 | Rank among all 5,250: 59/5250
+  Ranks -> genre_gate=59/3482, audience=59/3482, family_cert=59/3482, weak_meta=59/3477, franchise=59/3477, other_ver=59/3477
+  Verdict: survived filters, ranked 34 by final score
+
+Query: Interstellar -> Missing: Contact [tmdb_id=686]
+  Raw cosine sim: 0.5244 | Rank among all 5,250: 49/5250
+  Ranks -> genre_gate=49/3482, audience=49/3482, family_cert=49/3482, weak_meta=49/3477, franchise=49/3477, other_ver=49/3477
+  Verdict: survived filters, ranked 57 by final score
+
+Query: Parasite -> Missing: Oldboy [tmdb_id=670]
+  Raw cosine sim: 0.6265 | Rank among all 5,250: 84/5250
+  Ranks -> genre_gate=84/4373, audience=84/4373, family_cert=84/4373, weak_meta=84/4362, franchise=84/4362, other_ver=84/4362
+  Verdict: survived filters, ranked 25 by final score
+
+Query: The Dark Knight -> Missing: Se7en [tmdb_id=807]
+  Raw cosine sim: 0.4954 | Rank among all 5,250: 892/5250
+  Ranks -> genre_gate=826/2486, audience=826/2486, family_cert=826/2486, weak_meta=820/2480, franchise=818/2478, other_ver=818/2478
+  Verdict: survived filters, ranked 322 by final score
+
+Query: Toy Story -> Missing: Monsters, Inc. [tmdb_id=585]
+  Raw cosine sim: 0.5526 | Rank among all 5,250: 35/5250
+  Ranks -> genre_gate=35/2456, audience=35/2451, family_cert=33/1489, weak_meta=33/1485, franchise=29/1481, other_ver=29/1481
+  Verdict: survived filters, ranked 19 by final score
+
+Query: Toy Story -> Missing: Finding Nemo [tmdb_id=12]
+  Raw cosine sim: 0.4782 | Rank among all 5,250: 123/5250
+  Ranks -> genre_gate=123/2456, audience=123/2451, family_cert=110/1489, weak_meta=110/1485, franchise=106/1481, other_ver=106/1481
+  Verdict: survived filters, ranked 45 by final score
+
+Query: Toy Story -> Missing: Coco [tmdb_id=354912]
+  Raw cosine sim: 0.3547 | Rank among all 5,250: 550/5250
+  Ranks -> genre_gate=516/2456, audience=515/2451, family_cert=408/1489, weak_meta=408/1485, franchise=404/1481, other_ver=404/1481
+  Verdict: survived filters, ranked 181 by final score
+
+Query: Frozen -> Missing: Moana [tmdb_id=277834]
+  Raw cosine sim: 0.4467 | Rank among all 5,250: 244/5250
+  Ranks -> genre_gate=215/1489, audience=215/1486, family_cert=178/830, weak_meta=178/829, franchise=177/828, other_ver=177/828
+  Verdict: survived filters, ranked 91 by final score
+
+Query: Frozen -> Missing: Encanto [tmdb_id=568124]
+  Raw cosine sim: 0.5004 | Rank among all 5,250: 114/5250
+  Ranks -> genre_gate=107/1489, audience=107/1486, family_cert=93/830, weak_meta=93/829, franchise=92/828, other_ver=92/828
+  Verdict: survived filters, ranked 58 by final score
+
+Query: The Godfather -> Missing: Heat [tmdb_id=949]
+  Raw cosine sim: 0.5208 | Rank among all 5,250: 165/5250
+  Ranks -> genre_gate=146/2927, audience=146/2927, family_cert=146/2927, weak_meta=146/2920, franchise=144/2918, other_ver=144/2918
+  Verdict: survived filters, ranked 59 by final score
+
+Query: Drishyam -> Missing: Prisoners [tmdb_id=146233]
+  Raw cosine sim: 0.6453 | Rank among all 5,250: 304/5250
+  Ranks -> genre_gate=270/1662, audience=270/1662, family_cert=270/1662, weak_meta=268/1658, franchise=268/1658, other_ver=267/1657
+  Verdict: survived filters, ranked 60 by final score
+
+=== SUMMARY ===
+Total misses analyzed: 16
+Removed by filters: 3 ({'shared-genre gate': 2, 'franchise cap': 1})
+Ranked too low (survived filters): 13

@@ -1,7 +1,7 @@
 """Content-based film recommender with franchise, remake, audience, keyword, and quality rules."""
 
+from collections import Counter
 from functools import lru_cache
-import math
 from pathlib import Path
 import re
 import string
@@ -46,12 +46,15 @@ RELATIVE_CONFIDENCE_MEDIUM = 0.80
 MAX_SAME_FRANCHISE = 4
 MAX_PER_FRANCHISE_IN_RECS = 2
 
+# Reason limits
+MAX_REASON_KEYWORDS = 2
+
 # Audience guardrails for family queries
 FAMILY_BLOCKED_CERTS_V1 = {"R", "NC-17", "TV-MA", "X"}
 FAMILY_BLOCKED_CERTS = {"R", "NC-17", "TV-MA", "X", "PG-13", "TV-14"}
 FAMILY_BLOCKED_GENRE = "Horror"
 
-# Default variant (updated after Part E evaluation)
+# Default variant (V3b: 20/36 hits, 0 violations)
 DEFAULT_EMBEDDINGS_PATH = EMBEDDINGS_V2_PATH
 DEFAULT_GENRE_WEIGHT = GENRE_JACCARD_WEIGHT
 DEFAULT_KEYWORD_WEIGHT = 0.0
@@ -110,8 +113,8 @@ def split_keyword_phrases(text: str) -> list[str]:
 @lru_cache(maxsize=4)
 def load_catalog(
     embeddings_path_str: str = str(DEFAULT_EMBEDDINGS_PATH),
-) -> tuple[pd.DataFrame, np.ndarray, object]:
-    """Load clean metadata, embeddings, and TF-IDF keyword matrix."""
+) -> tuple[pd.DataFrame, np.ndarray, object, list[dict], Counter]:
+    """Load metadata, embeddings, TF-IDF matrix, pre-extracted rows, and keyword counts."""
     clean_df = pd.read_csv(CLEAN_PATH)
     ids_df = pd.read_csv(IDS_PATH)
     embeddings = np.load(embeddings_path_str)
@@ -124,7 +127,6 @@ def load_catalog(
     df["_year_num"] = pd.to_numeric(df["release_year"], errors="coerce")
     df["_vote_num"] = pd.to_numeric(df["vote_count"], errors="coerce").fillna(0)
 
-    # Precompute both V3 (percentile-only) and Part B (blended + capped) quality scores
     pct_rank = df.groupby("original_language")["_vote_num"].rank(pct=True)
     log_quality = np.minimum(
         1.0, np.log10(np.maximum(0.0, df["_vote_num"]) + 1.0) / QUALITY_LOG_DIVISOR
@@ -138,6 +140,11 @@ def load_catalog(
     df["_genres_set"] = df["genres"].map(split_csv_field)
     df["_directors_set"] = df["director"].map(split_csv_field)
     df["_cast_set"] = df["top_5_cast"].map(split_csv_field)
+    df["_kw_set"] = df["keywords"].fillna("").astype(str).map(lambda s: set(split_keyword_phrases(s)))
+
+    kw_doc_freq: Counter = Counter()
+    for kw_set in df["_kw_set"]:
+        kw_doc_freq.update(kw_set)
 
     kw_texts = df["keywords"].fillna("").astype(str).tolist()
     vectorizer = TfidfVectorizer(
@@ -147,7 +154,35 @@ def load_catalog(
     )
     tfidf_matrix = vectorizer.fit_transform(kw_texts)
 
-    return df, embeddings, tfidf_matrix
+    # Pre-extract fast Python dicts so recommend() avoids df.iloc overhead
+    records: list[dict] = []
+    for row in df.to_dict(orient="records"):
+        year_val = None if pd.isna(row["_year_num"]) else int(row["_year_num"])
+        records.append(
+            {
+                "tmdb_id": int(row["tmdb_id"]),
+                "title": str(row["title"]),
+                "year": year_val,
+                "lang": str(row["original_language"]),
+                "audience": str(row["audience"]),
+                "cert": "" if pd.isna(row["certification"]) else str(row["certification"]).strip().upper(),
+                "low_votes": bool(row["low_votes"]),
+                "missing_keywords": bool(row["missing_keywords"]),
+                "short_overview": bool(row["short_overview"]),
+                "norm_titles": {t for t in (row["_norm_title"], row["_norm_orig_title"]) if t},
+                "title_stem": row["_title_stem"],
+                "coll_id": row["_coll_id"],
+                "quality_v3": float(row["_quality_v3"]),
+                "quality_part_b": float(row["_quality_part_b"]),
+                "genres_set": row["_genres_set"],
+                "directors_set": row["_directors_set"],
+                "cast_set": row["_cast_set"],
+                "kw_set": row["_kw_set"],
+                "franchise_key": f"coll:{row['_coll_id']}" if row["_coll_id"] else f"stem:{row['_title_stem']}",
+            }
+        )
+
+    return df, embeddings, tfidf_matrix, records, kw_doc_freq
 
 
 def find_query_index(df: pd.DataFrame, title_or_id: str | int) -> int | None:
@@ -191,27 +226,60 @@ def get_relative_confidence(sim: float, best_sim: float) -> str:
     return "low"
 
 
-def format_result(row: pd.Series, sim: float, score: float) -> dict:
+def build_reason(q_rec: dict, c_rec: dict, kw_doc_freq: Counter) -> str:
+    """Build a purely factual reason string from shared metadata."""
+    parts: list[str] = []
+
+    shared_genres = sorted(q_rec["genres_set"] & c_rec["genres_set"])
+    if shared_genres:
+        parts.append(f"Shares: {', '.join(shared_genres)}")
+
+    shared_kws = sorted(
+        q_rec["kw_set"] & c_rec["kw_set"],
+        key=lambda kw: (kw_doc_freq[kw], kw),
+    )[:MAX_REASON_KEYWORDS]
+    if shared_kws:
+        parts.append(f"Keywords: {', '.join(shared_kws)}")
+
+    shared_dirs = sorted(q_rec["directors_set"] & c_rec["directors_set"])
+    if shared_dirs:
+        parts.append(f"Director: {', '.join(shared_dirs)}")
+
+    shared_cast = sorted(q_rec["cast_set"] & c_rec["cast_set"])
+    if shared_cast:
+        parts.append(f"Cast: {', '.join(shared_cast)}")
+
+    if q_rec["lang"] == c_rec["lang"]:
+        parts.append(f"Language: {c_rec['lang']}")
+
+    return " | ".join(parts)
+
+
+def format_result(
+    rec: dict,
+    sim: float,
+    score: float,
+    q_rec: dict,
+    kw_doc_freq: Counter,
+) -> dict:
     """Build a standardized result dictionary for a candidate film."""
-    year = int(row["_year_num"]) if pd.notna(row["_year_num"]) else None
     return {
-        "tmdb_id": int(row["tmdb_id"]),
-        "title": str(row["title"]),
-        "year": year,
-        "language": str(row["original_language"]),
-        "audience": str(row["audience"]),
+        "tmdb_id": rec["tmdb_id"],
+        "title": rec["title"],
+        "year": rec["year"],
+        "language": rec["lang"],
+        "audience": rec["audience"],
         "similarity": round(float(sim), 4),
         "score": round(float(score), 4),
         "confidence": "low",
-        "low_votes": bool(row["low_votes"]),
-        "limited_data": bool(row["missing_keywords"]) or bool(row["low_votes"]),
-        "_franchise_key": (
-            f"coll:{row['_coll_id']}" if row["_coll_id"] else f"stem:{row['_title_stem']}"
-        ),
+        "low_votes": rec["low_votes"],
+        "limited_data": rec["missing_keywords"] or rec["low_votes"],
+        "reason": build_reason(q_rec, rec, kw_doc_freq),
+        "_franchise_key": rec["franchise_key"],
     }
 
 
-def apply_relative_confidence(items: list[dict], best_sim: float) -> None:
+def finalize_list(items: list[dict], best_sim: float) -> None:
     """Assign relative confidence labels in-place and strip internal keys."""
     for item in items:
         item["confidence"] = get_relative_confidence(item["similarity"], best_sim)
@@ -236,20 +304,20 @@ def recommend(
     max_audience: str | None = None,
 ) -> tuple[list[dict], list[dict], list[dict]]:
     """Return (recommendations, same_franchise, other_versions) for a film."""
-    df, embeddings, tfidf_matrix = load_catalog(str(embeddings_path))
+    df, embeddings, tfidf_matrix, records, kw_doc_freq = load_catalog(str(embeddings_path))
     q_idx = find_query_index(df, title_or_id)
     if q_idx is None:
         raise ValueError(f"Film not found: {title_or_id}")
 
-    q_row = df.iloc[q_idx]
-    q_titles = {t for t in (q_row["_norm_title"], q_row["_norm_orig_title"]) if t}
-    q_lang = str(q_row["original_language"])
-    q_year = q_row["_year_num"]
-    q_coll = q_row["_coll_id"]
-    q_audience = str(q_row["audience"])
-    q_genres = q_row["_genres_set"]
-    q_directors = q_row["_directors_set"]
-    q_cast = q_row["_cast_set"]
+    q_rec = records[q_idx]
+    q_titles = q_rec["norm_titles"]
+    q_lang = q_rec["lang"]
+    q_year = q_rec["year"]
+    q_coll = q_rec["coll_id"]
+    q_audience = q_rec["audience"]
+    q_genres = q_rec["genres_set"]
+    q_directors = q_rec["directors_set"]
+    q_cast = q_rec["cast_set"]
 
     sims = embeddings @ embeddings[q_idx]
     kw_sims = (
@@ -268,61 +336,52 @@ def recommend(
     max_aud_rank = audience_rank.get(max_audience.strip().lower()) if max_audience else None
     blocked_certs = FAMILY_BLOCKED_CERTS if use_part_b else FAMILY_BLOCKED_CERTS_V1
 
-    for idx in range(len(df)):
+    for idx, c_rec in enumerate(records):
         if idx == q_idx:
             continue
-
-        row = df.iloc[idx]
-        if int(row["tmdb_id"]) in seen_exclude:
+        if c_rec["tmdb_id"] in seen_exclude:
             continue
 
         sim = float(sims[idx])
-        quality = float(row["_quality_part_b"] if use_part_b else row["_quality_v3"])
+        quality = c_rec["quality_part_b"] if use_part_b else c_rec["quality_v3"]
         score = SIMILARITY_WEIGHT * sim + QUALITY_WEIGHT * quality
 
-        if (
-            pd.notna(q_year)
-            and pd.notna(row["_year_num"])
-            and abs(float(row["_year_num"]) - float(q_year)) > ERA_PENALTY_MAX_YEAR_DIFF
-        ):
+        c_year = c_rec["year"]
+        if q_year is not None and c_year is not None and abs(c_year - q_year) > ERA_PENALTY_MAX_YEAR_DIFF:
             score -= ERA_PENALTY
 
-        c_genres = row["_genres_set"]
+        c_genres = c_rec["genres_set"]
         shared_genres = q_genres & c_genres
         if genre_weight > 0.0 and q_genres and c_genres:
-            union_genres = q_genres | c_genres
-            score += genre_weight * (len(shared_genres) / len(union_genres))
+            score += genre_weight * (len(shared_genres) / len(q_genres | c_genres))
 
         if kw_sims is not None:
             score += keyword_weight * float(kw_sims[idx])
 
-        if director_bonus > 0.0 and q_directors and (q_directors & row["_directors_set"]):
+        if director_bonus > 0.0 and q_directors and (q_directors & c_rec["directors_set"]):
             score += director_bonus
-        if actor_bonus > 0.0 and q_cast and row["_cast_set"]:
-            shared_actors = len(q_cast & row["_cast_set"])
-            score += min(max_actor_bonus, actor_bonus * shared_actors)
+        if actor_bonus > 0.0 and q_cast and c_rec["cast_set"]:
+            score += min(max_actor_bonus, actor_bonus * len(q_cast & c_rec["cast_set"]))
 
         # 1. Other versions
-        c_titles = {t for t in (row["_norm_title"], row["_norm_orig_title"]) if t}
-        same_title = bool(q_titles & c_titles)
-        same_director = bool(q_directors & row["_directors_set"])
-        diff_lang = str(row["original_language"]) != q_lang
+        same_title = bool(q_titles & c_rec["norm_titles"])
+        same_director = bool(q_directors & c_rec["directors_set"])
+        diff_lang = c_rec["lang"] != q_lang
         if same_title or (same_director and diff_lang and sim >= OTHER_VERSION_MIN_SIM):
-            other_versions.append(format_result(row, sim, score))
+            other_versions.append(format_result(c_rec, sim, score, q_rec, kw_doc_freq))
             continue
 
         # 2. Same franchise
-        if q_coll and row["_coll_id"] == q_coll:
-            same_franchise.append(format_result(row, sim, score))
+        if q_coll and c_rec["coll_id"] == q_coll:
+            same_franchise.append(format_result(c_rec, sim, score, q_rec, kw_doc_freq))
             continue
 
         # 3. Audience compatibility guard
-        cand_audience = str(row["audience"])
-        cand_cert = str(row["certification"]).strip().upper()
+        cand_audience = c_rec["audience"]
         if q_audience == "family":
             if (
                 cand_audience in ("mature", "explicit")
-                or cand_cert in blocked_certs
+                or c_rec["cert"] in blocked_certs
                 or FAMILY_BLOCKED_GENRE in c_genres
             ):
                 continue
@@ -330,7 +389,7 @@ def recommend(
             continue
 
         # 4. Weak-metadata gate
-        if bool(row["missing_keywords"]) and bool(row["short_overview"]):
+        if c_rec["missing_keywords"] and c_rec["short_overview"]:
             continue
 
         # 5. Shared-genre gate
@@ -340,12 +399,12 @@ def recommend(
         # 6. Absolute minimum similarity & optional user filters
         if sim < min_similarity:
             continue
-        if allowed_langs and str(row["original_language"]).lower() not in allowed_langs:
+        if allowed_langs and c_rec["lang"].lower() not in allowed_langs:
             continue
         if max_aud_rank is not None and audience_rank.get(cand_audience, 1) > max_aud_rank:
             continue
 
-        candidates.append(format_result(row, sim, score))
+        candidates.append(format_result(c_rec, sim, score, q_rec, kw_doc_freq))
 
     best_sim = max((c["similarity"] for c in candidates), default=0.0)
     if relative_cutoff > 0.0 and best_sim > 0.0:
@@ -369,8 +428,8 @@ def recommend(
             break
 
     ref_sim = best_sim if best_sim > 0.0 else 1.0
-    apply_relative_confidence(recommendations, ref_sim)
-    apply_relative_confidence(same_franchise, ref_sim)
-    apply_relative_confidence(other_versions, ref_sim)
+    finalize_list(recommendations, ref_sim)
+    finalize_list(same_franchise, ref_sim)
+    finalize_list(other_versions, ref_sim)
 
     return recommendations, same_franchise, other_versions

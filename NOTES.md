@@ -142,3 +142,11 @@
   - **V6 (V3b + `0.20 * kw`):** `19/36` main hits, `1` violation
   - `RELATIVE_CUTOFF` sweep on V3b: `0.0` → `20/36` (`0` violations), `0.75` → `20/36` (`1` violation), `0.80` → `15/36` (`1` violation).
 - **Saved default output:** `docs/recommendations_v3.txt` for 7 benchmark titles.
+
+## Phase 2, Task 5 & Invariant Checks (`2026-12-14`)
+- **Part A (Miss diagnosis):** Saved to `docs/diagnostics_misses.txt`. Of the 16 missed gold-set titles under V3b: 3 were removed by filters (`shared-genre gate`: *Shutter Island*, *Memento* for *Inception*; `franchise cap`: *The Matrix* for *Inception*), and 13 survived all filters and ranked too low.
+- **Part B (Factual `reason` field in `src/recommend.py`):** Added `reason` built strictly from checkable shared facts (`Shares: ...`, up to 2 rarest shared `Keywords: ...`, `Director: ...`, `Cast: ...`, `Language: ...`).
+- **Part C (All-catalog invariant checks in `src/check_all.py` → `docs/check_all.txt`):**
+  - Checked all **5,251** films: **0** self-recommendations, **0** audience mismatches, **0** duplicate IDs, **0** franchise-cap violations, **0** weak-metadata leaks.
+  - Low-votes top-10 slots: **1,041 / 52,229 (1.99%)**; average list length: **9.95**; films with `< 5` recommendations: **23**.
+- **Evaluation re-check:** `src/evaluate.py` confirmed **20/36 hits, 0 violations** unchanged.
