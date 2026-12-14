@@ -1,0 +1,83 @@
+=== PART A.1: GOLD-SET TITLE MATCHES ===
+  Inception -> tmdb_id=27205, title=Inception, year=2010
+  Interstellar -> tmdb_id=157336, title=Interstellar, year=2014
+  Parasite -> tmdb_id=496243, title=Parasite, year=2019
+  The Dark Knight -> tmdb_id=155, title=The Dark Knight, year=2008
+  Toy Story -> tmdb_id=862, title=Toy Story, year=1995
+  Frozen -> tmdb_id=109445, title=Frozen, year=2013
+  The Godfather -> tmdb_id=238, title=The Godfather, year=1972
+  Spirited Away -> tmdb_id=129, title=Spirited Away, year=2001
+  Train to Busan -> tmdb_id=396535, title=Train to Busan, year=2016
+  Drishyam -> MULTIPLE MATCHES (2):
+      tmdb_id=352173, title=Drishyam, year=2015, lang=hi, votes=543
+      tmdb_id=244049, title=Drishyam, year=2013, lang=ml, votes=242
+  Shutter Island -> tmdb_id=11324, title=Shutter Island, year=2010
+  The Prestige -> tmdb_id=1124, title=The Prestige, year=2006
+  The Matrix -> tmdb_id=603, title=The Matrix, year=1999
+  Memento -> tmdb_id=77, title=Memento, year=2000
+  The Beekeeper -> tmdb_id=866398, title=The Beekeeper, year=2024
+  The Fate of the Furious -> tmdb_id=337339, title=The Fate of the Furious, year=2017
+  The Martian -> tmdb_id=286217, title=The Martian, year=2015
+  Arrival -> tmdb_id=329865, title=Arrival, year=2016
+  Gravity -> tmdb_id=49047, title=Gravity, year=2013
+  Contact -> tmdb_id=686, title=Contact, year=1997
+  Lightyear -> tmdb_id=718789, title=Lightyear, year=2022
+  Home Alone -> tmdb_id=771, title=Home Alone, year=1990
+  Burning -> tmdb_id=491584, title=Burning, year=2018
+  Shoplifters -> tmdb_id=505192, title=Shoplifters, year=2018
+  Memories of Murder -> tmdb_id=11423, title=Memories of Murder, year=2003
+  Oldboy -> tmdb_id=670, title=Oldboy, year=2003
+  Modern Times -> tmdb_id=3082, title=Modern Times, year=1936
+  John Wick: Chapter 4 -> tmdb_id=603692, title=John Wick: Chapter 4, year=2023
+  Joker -> tmdb_id=475557, title=Joker, year=2019
+  The Batman -> tmdb_id=414906, title=The Batman, year=2022
+  Se7en -> tmdb_id=807, title=Se7en, year=1995
+  The Lego Batman Movie -> tmdb_id=324849, title=The Lego Batman Movie, year=2017
+  Batman & Robin -> tmdb_id=415, title=Batman & Robin, year=1997
+  Inside Out -> tmdb_id=150540, title=Inside Out, year=2015
+  Monsters, Inc. -> tmdb_id=585, title=Monsters, Inc., year=2001
+  Finding Nemo -> tmdb_id=12, title=Finding Nemo, year=2003
+  Up -> tmdb_id=14160, title=Up, year=2009
+  Coco -> tmdb_id=354912, title=Coco, year=2017
+  Ted 2 -> tmdb_id=214756, title=Ted 2, year=2015
+  Pulp Fiction -> tmdb_id=680, title=Pulp Fiction, year=1994
+  Tangled -> tmdb_id=38757, title=Tangled, year=2010
+  Moana -> tmdb_id=277834, title=Moana, year=2016
+  Encanto -> tmdb_id=568124, title=Encanto, year=2021
+  Beauty and the Beast -> MULTIPLE MATCHES (3):
+      tmdb_id=321612, title=Beauty and the Beast, year=2017, lang=en, votes=16388
+      tmdb_id=10020, title=Beauty and the Beast, year=1991, lang=en, votes=11119
+      tmdb_id=197796, title=Beauty and the Beast, year=2014, lang=fr, votes=2279
+  Snow White and the Huntsman -> tmdb_id=58595, title=Snow White and the Huntsman, year=2012
+  GoodFellas -> tmdb_id=769, title=GoodFellas, year=1990
+  Scarface -> tmdb_id=111, title=Scarface, year=1983
+  Casino -> tmdb_id=524, title=Casino, year=1995
+  Heat -> tmdb_id=949, title=Heat, year=1995
+  The Equalizer 3 -> tmdb_id=926393, title=The Equalizer 3, year=2023
+  John Wick: Chapter 2 -> tmdb_id=324552, title=John Wick: Chapter 2, year=2017
+  My Neighbor Totoro -> tmdb_id=8392, title=My Neighbor Totoro, year=1988
+  Howl's Moving Castle -> tmdb_id=4935, title=Howl's Moving Castle, year=2004
+  Kiki's Delivery Service -> tmdb_id=16859, title=Kiki's Delivery Service, year=1989
+  Sucker Punch -> tmdb_id=23629, title=Sucker Punch, year=2011
+  Seoul Station -> tmdb_id=389868, title=Seoul Station, year=2016
+  #Alive -> tmdb_id=614696, title=#Alive, year=2020
+  28 Days Later -> tmdb_id=170, title=28 Days Later, year=2002
+  Talaash -> tmdb_id=86004, title=Talaash, year=2012
+  Prisoners -> tmdb_id=146233, title=Prisoners, year=2013
+
+=== PART A.2: DRISHYAM (HI, 2015) vs PAPANASAM & PAIRWISE SIMILARITIES ===
+Papanasam similarity to Drishyam (hi, 2015): MiniLM=0.7589, mpnet=0.8388
+  Rank before filters: 1 / 5250
+  Drishyam genres: ['Crime', 'Thriller'] | Papanasam genres: ['Crime', 'Drama', 'Family', 'Thriller'] | Shared: ['Crime', 'Thriller']
+  Drishyam director: Nishikant Kamat | Papanasam director: Jeethu Joseph
+  Drishyam audience: general | Papanasam audience: general
+  Drishyam collection_id: 1029834.0 | Papanasam collection_id: nan
+  Rank after genre gate: 1 / 1662
+  Rank after audience gate (query=general): 1 / 1662
+  Rank after franchise cap: 1 / 1662
+  Rank after other_versions (Part C rule): 1 / 1661 (NOT removed by Part C other_versions; in v1 rules it WAS removed by sim>=0.75 + diff_lang + <=3yr)
+
+Pairwise similarities (MiniLM / mpnet):
+  Drishyam (hi, 2015) vs Drishyam (ml, 2013): MiniLM=0.7235, mpnet=0.7518
+  Frozen (2013) vs The Snow Queen (2012):      MiniLM=0.7563, mpnet=0.8117
+  Dune (2021) vs Dune (1984):                  MiniLM=0.5841, mpnet=0.7217

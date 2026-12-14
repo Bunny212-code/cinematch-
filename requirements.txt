@@ -5,3 +5,4 @@ pandas
 
 # Phase 2: Content-based engine
 sentence-transformers
+scikit-learn

@@ -126,3 +126,19 @@
   - `confidence` label (`high` ≥ `0.70`, `medium` ≥ `0.55`, `low` otherwise).
   - Optional user filters: `exclude_ids` (already-seen), `languages`, and `max_audience`.
 - **Tests:** Added `tests/test_recommend_filters.py` — all filter assertions passed, and gold-set evaluation stays at **20/36 hits, 1 violation**.
+
+## Quality Fixes & Diagnostics (`2026-12-14`)
+- **Part A (Diagnostics & exact `gold_set.json`):**
+  - Saved diagnostics to `docs/diagnostics_quality.txt` (*Papanasam* similarity to *Drishyam* (hi): MiniLM `0.7589`, mpnet `0.8388`; *Drishyam* hi vs ml: `0.7235`/`0.7518`; *Frozen* vs *The Snow Queen*: `0.7563`/`0.8117`; *Dune* 2021 vs 1984: `0.5841`/`0.7217`).
+  - Converted `docs/gold_set.json` to exact `tmdb_id`s (resolved *Drishyam* → `352173` [hi, 2015] and *Beauty and the Beast* → `10020` [1991]).
+- **Parts B, C, D (`src/recommend.py`):**
+  - Blended quality: `0.5 * per_lang_percentile + 0.5 * min(1, log10(vote_count + 1) / 4)`, capped at `0.30` for `low_votes`.
+  - Blocked `PG-13` and `TV-14` for `family` queries (eliminating *Snow White and the Huntsman*).
+  - Added TF-IDF keyword cosine similarity (`scikit-learn`), relative confidence labels (`high` ≥ `0.90 * best`, `medium` ≥ `0.80 * best`), `RELATIVE_CUTOFF` support, and `limited_data` flag.
+- **Part E (Evaluation in `docs/eval_quality.txt`):**
+  - **V3:** `20/36` main hits, `1` violation, `3` low-votes in top-10s
+  - **V3b (new default):** **`20/36` main hits, `0` violations, `1` low-votes in top-10s**
+  - **V5 (V3b + `0.10 * kw`):** `19/36` main hits, `1` violation
+  - **V6 (V3b + `0.20 * kw`):** `19/36` main hits, `1` violation
+  - `RELATIVE_CUTOFF` sweep on V3b: `0.0` → `20/36` (`0` violations), `0.75` → `20/36` (`1` violation), `0.80` → `15/36` (`1` violation).
+- **Saved default output:** `docs/recommendations_v3.txt` for 7 benchmark titles.

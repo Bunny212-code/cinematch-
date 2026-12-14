@@ -1,42 +1,134 @@
-{
-  "Inception": {
-    "should": ["Shutter Island", "The Prestige", "The Matrix", "Memento"],
-    "must_never": ["The Beekeeper", "The Fate of the Furious"]
+[
+  {
+    "query_id": 27205,
+    "query_title": "Inception",
+    "should": [
+      {"tmdb_id": 11324, "title": "Shutter Island"},
+      {"tmdb_id": 1124, "title": "The Prestige"},
+      {"tmdb_id": 603, "title": "The Matrix"},
+      {"tmdb_id": 77, "title": "Memento"}
+    ],
+    "must_never": [
+      {"tmdb_id": 866398, "title": "The Beekeeper"},
+      {"tmdb_id": 337339, "title": "The Fate of the Furious"}
+    ]
   },
-  "Interstellar": {
-    "should": ["The Martian", "Arrival", "Gravity", "Contact"],
-    "must_never": ["Lightyear", "Home Alone"]
+  {
+    "query_id": 157336,
+    "query_title": "Interstellar",
+    "should": [
+      {"tmdb_id": 286217, "title": "The Martian"},
+      {"tmdb_id": 329865, "title": "Arrival"},
+      {"tmdb_id": 49047, "title": "Gravity"},
+      {"tmdb_id": 686, "title": "Contact"}
+    ],
+    "must_never": [
+      {"tmdb_id": 718789, "title": "Lightyear"},
+      {"tmdb_id": 771, "title": "Home Alone"}
+    ]
   },
-  "Parasite": {
-    "should": ["Burning", "Shoplifters", "Memories of Murder", "Oldboy"],
-    "must_never": ["Modern Times", "John Wick: Chapter 4"]
+  {
+    "query_id": 496243,
+    "query_title": "Parasite",
+    "should": [
+      {"tmdb_id": 491584, "title": "Burning"},
+      {"tmdb_id": 505192, "title": "Shoplifters"},
+      {"tmdb_id": 11423, "title": "Memories of Murder"},
+      {"tmdb_id": 670, "title": "Oldboy"}
+    ],
+    "must_never": [
+      {"tmdb_id": 3082, "title": "Modern Times"},
+      {"tmdb_id": 603692, "title": "John Wick: Chapter 4"}
+    ]
   },
-  "The Dark Knight": {
-    "should": ["Joker", "The Batman", "Se7en"],
-    "must_never": ["The Lego Batman Movie", "Batman & Robin"]
+  {
+    "query_id": 155,
+    "query_title": "The Dark Knight",
+    "should": [
+      {"tmdb_id": 475557, "title": "Joker"},
+      {"tmdb_id": 414906, "title": "The Batman"},
+      {"tmdb_id": 807, "title": "Se7en"}
+    ],
+    "must_never": [
+      {"tmdb_id": 324849, "title": "The Lego Batman Movie"},
+      {"tmdb_id": 415, "title": "Batman & Robin"}
+    ]
   },
-  "Toy Story": {
-    "should": ["Inside Out", "Monsters, Inc.", "Finding Nemo", "Up", "Coco"],
-    "must_never": ["Ted 2", "Pulp Fiction"]
+  {
+    "query_id": 862,
+    "query_title": "Toy Story",
+    "should": [
+      {"tmdb_id": 150540, "title": "Inside Out"},
+      {"tmdb_id": 585, "title": "Monsters, Inc."},
+      {"tmdb_id": 12, "title": "Finding Nemo"},
+      {"tmdb_id": 14160, "title": "Up"},
+      {"tmdb_id": 354912, "title": "Coco"}
+    ],
+    "must_never": [
+      {"tmdb_id": 214756, "title": "Ted 2"},
+      {"tmdb_id": 680, "title": "Pulp Fiction"}
+    ]
   },
-  "Frozen": {
-    "should": ["Tangled", "Moana", "Encanto", "Beauty and the Beast"],
-    "must_never": ["Snow White and the Huntsman"]
+  {
+    "query_id": 109445,
+    "query_title": "Frozen",
+    "should": [
+      {"tmdb_id": 38757, "title": "Tangled"},
+      {"tmdb_id": 277834, "title": "Moana"},
+      {"tmdb_id": 568124, "title": "Encanto"},
+      {"tmdb_id": 10020, "title": "Beauty and the Beast"}
+    ],
+    "must_never": [
+      {"tmdb_id": 58595, "title": "Snow White and the Huntsman"}
+    ]
   },
-  "The Godfather": {
-    "should": ["GoodFellas", "Scarface", "Casino", "Heat"],
-    "must_never": ["The Equalizer 3", "John Wick: Chapter 2"]
+  {
+    "query_id": 238,
+    "query_title": "The Godfather",
+    "should": [
+      {"tmdb_id": 769, "title": "GoodFellas"},
+      {"tmdb_id": 111, "title": "Scarface"},
+      {"tmdb_id": 524, "title": "Casino"},
+      {"tmdb_id": 949, "title": "Heat"}
+    ],
+    "must_never": [
+      {"tmdb_id": 926393, "title": "The Equalizer 3"},
+      {"tmdb_id": 324552, "title": "John Wick: Chapter 2"}
+    ]
   },
-  "Spirited Away": {
-    "should": ["My Neighbor Totoro", "Howl's Moving Castle", "Kiki's Delivery Service"],
-    "must_never": ["Sucker Punch"]
+  {
+    "query_id": 129,
+    "query_title": "Spirited Away",
+    "should": [
+      {"tmdb_id": 8392, "title": "My Neighbor Totoro"},
+      {"tmdb_id": 4935, "title": "Howl's Moving Castle"},
+      {"tmdb_id": 16859, "title": "Kiki's Delivery Service"}
+    ],
+    "must_never": [
+      {"tmdb_id": 23629, "title": "Sucker Punch"}
+    ]
   },
-  "Train to Busan": {
-    "should": ["Seoul Station", "#Alive", "28 Days Later"],
-    "must_never": ["Toy Story"]
+  {
+    "query_id": 396535,
+    "query_title": "Train to Busan",
+    "should": [
+      {"tmdb_id": 389868, "title": "Seoul Station"},
+      {"tmdb_id": 614696, "title": "#Alive"},
+      {"tmdb_id": 170, "title": "28 Days Later"}
+    ],
+    "must_never": [
+      {"tmdb_id": 862, "title": "Toy Story"}
+    ]
   },
-  "Drishyam": {
-    "should": ["Talaash", "Prisoners"],
-    "must_never": ["Toy Story"]
+  {
+    "query_id": 352173,
+    "query_title": "Drishyam",
+    "should": [
+      {"tmdb_id": 86004, "title": "Talaash"},
+      {"tmdb_id": 146233, "title": "Prisoners"}
+    ],
+    "must_never": [
+      {"tmdb_id": 862, "title": "Toy Story"}
+    ]
   }
-}
+]
