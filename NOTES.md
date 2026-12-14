@@ -119,3 +119,10 @@
   - **V3 (V2 + `0.10 * genre_jaccard` + shared-genre gate): 20/36 hits, 1 violation** *(selected as default)*
   - V4 (V3 + director `0.05` + cast `0.02` max `0.06`): **19/36 hits, 1 violation**
 - **Saved default output:** `docs/recommendations_v2.txt` for the 10 benchmark titles.
+
+## Phase 2, Task 4 — Similarity Threshold, Confidence & User Filters (`2026-12-14`)
+- **What we added to `src/recommend.py`:**
+  - `MIN_SIMILARITY = 0.45` threshold so weak matches are dropped instead of filling all `n` slots.
+  - `confidence` label (`high` ≥ `0.70`, `medium` ≥ `0.55`, `low` otherwise).
+  - Optional user filters: `exclude_ids` (already-seen), `languages`, and `max_audience`.
+- **Tests:** Added `tests/test_recommend_filters.py` — all filter assertions passed, and gold-set evaluation stays at **20/36 hits, 1 violation**.

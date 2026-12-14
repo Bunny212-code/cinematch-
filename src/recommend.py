@@ -28,6 +28,11 @@ MAX_ACTOR_BONUS = 0.06
 # Remake / other-version detection thresholds
 OTHER_VERSION_MIN_SIM = 0.75
 
+# Minimum similarity threshold (below this, return fewer results rather than weak matches)
+MIN_SIMILARITY = 0.45
+CONFIDENCE_HIGH_SIM = 0.70
+CONFIDENCE_MEDIUM_SIM = 0.55
+
 # Franchise caps
 MAX_SAME_FRANCHISE = 4
 MAX_PER_FRANCHISE_IN_RECS = 2
@@ -134,6 +139,15 @@ def find_query_index(df: pd.DataFrame, title_or_id: str | int) -> int | None:
     return int(subset["_vote_num"].idxmax())
 
 
+def get_confidence_label(sim: float) -> str:
+    """Map cosine similarity to a simple confidence label."""
+    if sim >= CONFIDENCE_HIGH_SIM:
+        return "high"
+    if sim >= CONFIDENCE_MEDIUM_SIM:
+        return "medium"
+    return "low"
+
+
 def format_result(row: pd.Series, sim: float, score: float) -> dict:
     """Build a standardized result dictionary for a candidate film."""
     year = int(row["_year_num"]) if pd.notna(row["_year_num"]) else None
@@ -145,6 +159,7 @@ def format_result(row: pd.Series, sim: float, score: float) -> dict:
         "audience": str(row["audience"]),
         "similarity": round(float(sim), 4),
         "score": round(float(score), 4),
+        "confidence": get_confidence_label(sim),
         "low_votes": bool(row["low_votes"]),
         "_franchise_key": (
             f"coll:{row['_coll_id']}" if row["_coll_id"] else f"stem:{row['_title_stem']}"
@@ -161,6 +176,10 @@ def recommend(
     director_bonus: float = DEFAULT_DIRECTOR_BONUS,
     actor_bonus: float = DEFAULT_ACTOR_BONUS,
     max_actor_bonus: float = DEFAULT_MAX_ACTOR_BONUS,
+    min_similarity: float = MIN_SIMILARITY,
+    exclude_ids: set[int] | None = None,
+    languages: set[str] | None = None,
+    max_audience: str | None = None,
 ) -> tuple[list[dict], list[dict], list[dict]]:
     """Return (recommendations, same_franchise, other_versions) for a film."""
     df, embeddings = load_catalog(str(embeddings_path))
@@ -184,11 +203,19 @@ def recommend(
     same_franchise: list[dict] = []
     candidates: list[dict] = []
 
+    seen_exclude = set(exclude_ids) if exclude_ids else set()
+    allowed_langs = {l.strip().lower() for l in languages} if languages else None
+    audience_rank = {"family": 0, "general": 1, "mature": 2, "explicit": 3}
+    max_aud_rank = audience_rank.get(max_audience.strip().lower()) if max_audience else None
+
     for idx in range(len(df)):
         if idx == q_idx:
             continue
 
         row = df.iloc[idx]
+        if int(row["tmdb_id"]) in seen_exclude:
+            continue
+
         sim = float(sims[idx])
         quality = float(row["_quality"])
         score = SIMILARITY_WEIGHT * sim + QUALITY_WEIGHT * quality
@@ -248,6 +275,14 @@ def recommend(
 
         # 5. Shared-genre gate (V3 / V4)
         if require_shared_genre and not shared_genres:
+            continue
+
+        # 6. Minimum similarity threshold & optional user filters
+        if sim < min_similarity:
+            continue
+        if allowed_langs and str(row["original_language"]).lower() not in allowed_langs:
+            continue
+        if max_aud_rank is not None and audience_rank.get(cand_audience, 1) > max_aud_rank:
             continue
 
         candidates.append(format_result(row, sim, score))
