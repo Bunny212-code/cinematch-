@@ -38,12 +38,10 @@ TEXT_COLUMNS = [
 ]
 
 AUDIT_SUBSTRINGS = ("erotic", "nud", "softcore", "sexploitation", "sex scene")
-TRIGGER_WORDS = ("softcore", "sexploitation", "nudity", "erotic")
-TRIGGER_PATTERNS = {
-    word: re.compile(rf"\b{re.escape(word)}\b", re.IGNORECASE)
-    for word in TRIGGER_WORDS
-}
-EXPLICIT_WORDS = {"softcore", "sexploitation", "nudity"}
+EROTIC_SIGNAL_PATTERN = re.compile(r"\berotic", re.IGNORECASE)
+NUDITY_WORD_PATTERN = re.compile(r"\bnudity\b", re.IGNORECASE)
+SOFTCORE_PATTERN = re.compile(r"\bsoftcore\b", re.IGNORECASE)
+SEXPLOITATION_PATTERN = re.compile(r"\bsexploitation\b", re.IGNORECASE)
 FAMILY_CERTIFICATIONS = {"G", "TV-Y", "TV-Y7", "TV-G"}
 
 
@@ -128,35 +126,59 @@ def run_keyword_audit(df: pd.DataFrame) -> None:
     print(report)
 
 
-def get_matched_triggers(row: pd.Series) -> list[str]:
-    """Return whole-word trigger matches from keywords (plus cert NC-17 if present)."""
+def get_matched_triggers(row: pd.Series) -> tuple[dict[str, bool], list[str]]:
+    """Compute boolean signals and human-readable matched trigger list."""
     kw_list = [k.strip().lower() for k in str(row["keywords"]).split(",") if k.strip()]
-    matched: list[str] = []
-    for word, pattern in TRIGGER_PATTERNS.items():
-        if any(pattern.search(kw) for kw in kw_list):
-            matched.append(word)
     cert = str(row["certification"]).strip().upper()
-    if cert == "NC-17":
+
+    has_softcore = any(SOFTCORE_PATTERN.search(kw) for kw in kw_list)
+    has_sexploitation = any(SEXPLOITATION_PATTERN.search(kw) for kw in kw_list)
+    has_erotic = any(EROTIC_SIGNAL_PATTERN.search(kw) for kw in kw_list)
+    has_nudity = any(
+        NUDITY_WORD_PATTERN.search(kw) or kw == "nude dancing" for kw in kw_list
+    )
+    is_nc17 = cert == "NC-17"
+
+    signals = {
+        "softcore": has_softcore,
+        "sexploitation": has_sexploitation,
+        "erotic": has_erotic,
+        "nudity": has_nudity,
+        "nc17": is_nc17,
+    }
+    matched: list[str] = []
+    if has_softcore:
+        matched.append("softcore")
+    if has_sexploitation:
+        matched.append("sexploitation")
+    if has_erotic:
+        matched.append("erotic_signal")
+    if has_nudity:
+        matched.append("nudity_signal")
+    if is_nc17:
         matched.append("cert:NC-17")
-    return matched
+    return signals, matched
 
 
 def classify_audience(row: pd.Series, overrides: dict[int, str]) -> tuple[str, str, str]:
     """Classify a film into explicit, mature, family, or general, with source and triggers."""
-    matched_triggers = get_matched_triggers(row)
+    signals, matched_triggers = get_matched_triggers(row)
     triggers_str = ", ".join(matched_triggers) if matched_triggers else "(none)"
 
     tid = pd.to_numeric(row["tmdb_id"], errors="coerce")
     if pd.notna(tid) and int(tid) in overrides:
         return overrides[int(tid)], "override", triggers_str
 
-    matched_words = {t for t in matched_triggers if not t.startswith("cert:")}
     genre_set = {g.strip() for g in str(row["genres"]).split(",") if g.strip()}
     cert = str(row["certification"]).strip().upper()
 
-    if (matched_words & EXPLICIT_WORDS) or ("erotic" in matched_words and cert == "NC-17"):
+    if (
+        signals["softcore"]
+        or signals["sexploitation"]
+        or (signals["erotic"] and (signals["nc17"] or signals["nudity"]))
+    ):
         return "explicit", "rule", triggers_str
-    if "erotic" in matched_words or cert == "NC-17":
+    if signals["erotic"] or signals["nudity"] or signals["nc17"]:
         return "mature", "rule", triggers_str
     if (
         "Family" in genre_set
@@ -276,13 +298,22 @@ def main() -> None:
     print()
 
     family_df = clean_df[clean_df["audience"] == "family"]
-    print(f"=== FAMILY TIER (FIRST 40 OF {len(family_df)} FILMS) ===")
-    if family_df.empty:
+    non_family_anim_mask = family_df["genres"].apply(
+        lambda g: "Family" not in {x.strip() for x in str(g).split(",") if x.strip()}
+        and "Animation" not in {x.strip() for x in str(g).split(",") if x.strip()}
+    )
+    family_edge_df = family_df[non_family_anim_mask]
+    print(
+        f"=== FAMILY FILMS WITHOUT 'Family' OR 'Animation' GENRE ({len(family_edge_df)} OF {len(family_df)} FILMS) ==="
+    )
+    if family_edge_df.empty:
         print("  (none)")
     else:
-        for _, row in family_df.head(40).iterrows():
+        for _, row in family_edge_df.iterrows():
             year = "" if pd.isna(row["release_year"]) else str(int(row["release_year"]))
-            print(f"  - [{int(row['tmdb_id'])}] {row['title']} ({year}, {row['original_language']})")
+            cert = row["certification"] if row["certification"] else "(none)"
+            genres = row["genres"] if row["genres"] else "(none)"
+            print(f"  - [{int(row['tmdb_id'])}] {row['title']} ({year}, cert={cert}, genres={genres})")
     print()
 
 

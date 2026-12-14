@@ -69,3 +69,13 @@
   - Added override in `data/audience_overrides.csv` for `tmdb_id=270303` (*It Follows* → `mature`).
 - **Audience counts (5,251 kept films):** `general`: 4,667, `family`: 541, `mature`: 38, `explicit`: 5.
 - **Versioned snapshot:** `data/snapshots/films_clean_v2_2026-12-14_r3.csv` (5,251 rows).
+
+### Phase 1, Task 6 (r4) — Refined Erotic/Nudity Signals & `2001` Override (`2026-12-14`)
+- **Updated trigger matching in `src/clean_films_v2.py`:**
+  - `erotic_signal`: word-start match (`\berotic`), catching `erotic`, `eroticism`, `erotica`, `erotic thriller`, etc., while ignoring `homoerotic` / `homoeroticism`.
+  - `nudity_signal`: whole word `nudity` or exact `"nude dancing"` (ignoring `nudism`, `nudist`, `nude swimming`).
+  - `explicit`: `softcore` or `sexploitation`, or `erotic_signal` + (`NC-17` or `nudity_signal`).
+  - `mature`: `erotic_signal`, `nudity_signal`, or `NC-17`.
+  - Added override in `data/audience_overrides.csv` for `tmdb_id=62` (*2001: A Space Odyssey* → `general`).
+- **Audience counts (5,251 kept films):** `general`: 4,650, `family`: 540, `mature`: 56, `explicit`: 5.
+- **Versioned snapshot:** `data/snapshots/films_clean_v2_2026-12-14_r4.csv` (5,251 rows).
