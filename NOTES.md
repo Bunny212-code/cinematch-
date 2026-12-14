@@ -93,3 +93,13 @@
   - Saved `(5251, 384)` float32 vectors to `data/features/embeddings_v1.npy` and matching `tmdb_id` order to `data/features/film_ids_v1.csv`.
   - `src/explore_neighbours.py`: Prints the top 8 raw cosine-similarity neighbours for 10 test titles (no filtering/rules yet) and saves them to `docs/neighbours_v1.txt`.
 - **Observations:** Sequels/franchises (*Toy Story*, *Harry Potter*, *Dune*) and remakes (*Drishyam* → *Papanasam* / *Drishyam 2013*) rank at the top, confirming we'll need the sequel/remake, audience, and weak-metadata rules in the next tasks.
+
+## Phase 2, Task 2 — Content-Based Recommender with Rules (`2026-12-14`)
+- **What we built:**
+  - `src/recommend.py`: `recommend(title_or_id, n=10)` returning `(recommendations, same_franchise, other_versions)`.
+  - Rules implemented:
+    - Excludes query film; separates `other_versions` (normalized title match or `sim >= 0.75` + different language + within 3 years) and `same_franchise` (same `collection_id`, up to 4).
+    - Audience guard (`family` ↔ `mature`/`explicit` blocked; `general` mixes with everything).
+    - Weak-metadata gate (drops candidates with both `missing_keywords` and `short_overview`).
+    - Scoring: `0.85 * similarity + 0.15 * min(1, log10(vote_count + 1) / 4)`.
+  - `src/test_recommend.py`: Ran the 5-film metadata spot check and all 13 test titles, saving the full report to `docs/recommendations_v1.txt`.

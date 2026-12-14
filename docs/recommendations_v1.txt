@@ -1,0 +1,237 @@
+=== READ-ONLY METADATA CHECK ===
+  - tmdb_id=330421 | Papanasam | cert=(none) | genres=Crime, Thriller, Drama, Family | audience=family | collection_id=(none)
+  - tmdb_id=15080 | Only Yesterday | cert=PG | genres=Animation, Drama | audience=family | collection_id=(none)
+  - tmdb_id=671 | Harry Potter and the Philosopher's Stone | cert=PG | genres=Adventure, Fantasy | audience=general | collection_id=1241
+  - tmdb_id=672 | Harry Potter and the Chamber of Secrets | cert=PG | genres=Adventure, Fantasy | audience=general | collection_id=1241
+  - tmdb_id=3082 | Modern Times | cert=G | genres=Comedy, Drama, Romance | audience=family | collection_id=(none)
+
+=== QUERY: Toy Story ===
+  Recommendations (10):
+    1. Inside Out (2015, en, audience=family, sim=0.6120, score=0.6702, low_votes=False)
+    2. The Lego Movie (2014, en, audience=family, sim=0.6129, score=0.6691, low_votes=False)
+    3. Monsters University (2013, en, audience=family, sim=0.6034, score=0.6629, low_votes=False)
+    4. Home Alone 2: Lost in New York (1992, en, audience=family, sim=0.5979, score=0.6582, low_votes=False)
+    5. Lightyear (2022, en, audience=family, sim=0.6078, score=0.6520, low_votes=False)
+    6. WALL·E (2008, en, audience=family, sim=0.5822, score=0.6448, low_votes=False)
+    7. Ted 2 (2015, en, audience=general, sim=0.5790, score=0.6392, low_votes=False)
+    8. The Secret Life of Pets (2016, en, audience=family, sim=0.5749, score=0.6366, low_votes=False)
+    9. Elf (2003, en, audience=family, sim=0.5815, score=0.6325, low_votes=False)
+    10. Big (1988, en, audience=general, sim=0.5827, score=0.6316, low_votes=False)
+  Same Franchise (4):
+    1. Toy Story 2 (1999, en, audience=family, sim=0.8742, score=0.8930, low_votes=False)
+    2. Toy Story 4 (2019, en, audience=family, sim=0.8249, score=0.8512, low_votes=False)
+    3. Toy Story 3 (2010, en, audience=family, sim=0.8012, score=0.8311, low_votes=False)
+    4. Toy Story 5 (2026, en, audience=family, sim=0.6941, score=0.7204, low_votes=False)
+  Other Versions (0):
+    (none)
+
+=== QUERY: The Dark Knight ===
+  Recommendations (10):
+    1. Batman (1989, en, audience=general, sim=0.8253, score=0.8499, low_votes=False)
+    2. The Batman (2022, en, audience=general, sim=0.7756, score=0.8093, low_votes=False)
+    3. Batman v Superman: Dawn of Justice (2016, en, audience=general, sim=0.7470, score=0.7850, low_votes=False)
+    4. Joker (2019, en, audience=general, sim=0.7064, score=0.7505, low_votes=False)
+    5. The Lego Batman Movie (2017, en, audience=family, sim=0.7117, score=0.7459, low_votes=False)
+    6. Batman & Robin (1997, en, audience=general, sim=0.6950, score=0.7316, low_votes=False)
+    7. Batman Forever (1995, en, audience=general, sim=0.6895, score=0.7275, low_votes=False)
+    8. Birds of Prey (and the Fantabulous Emancipation of One Harley Quinn) (2020, en, audience=general, sim=0.6573, score=0.7087, low_votes=False)
+    9. Pulp Fiction (1994, en, audience=general, sim=0.6566, score=0.7081, low_votes=False)
+    10. The Suicide Squad (2021, en, audience=general, sim=0.6529, score=0.7050, low_votes=False)
+  Same Franchise (2):
+    1. The Dark Knight Rises (2012, en, audience=general, sim=0.7964, score=0.8269, low_votes=False)
+    2. Batman Begins (2005, en, audience=general, sim=0.7604, score=0.7963, low_votes=False)
+  Other Versions (0):
+    (none)
+
+=== QUERY: Inception ===
+  Recommendations (10):
+    1. Limitless (2011, en, audience=general, sim=0.5879, score=0.6497, low_votes=False)
+    2. Tenet (2020, en, audience=general, sim=0.5872, score=0.6491, low_votes=False)
+    3. Sicario (2015, en, audience=general, sim=0.5790, score=0.6422, low_votes=False)
+    4. Kingsman: The Secret Service (2015, en, audience=general, sim=0.5787, score=0.6419, low_votes=False)
+    5. Face/Off (1997, en, audience=general, sim=0.5847, score=0.6395, low_votes=False)
+    6. Minority Report (2002, en, audience=general, sim=0.5736, score=0.6376, low_votes=False)
+    7. The Bourne Legacy (2012, en, audience=general, sim=0.5815, score=0.6371, low_votes=False)
+    8. The Beekeeper (2024, en, audience=general, sim=0.5787, score=0.6299, low_votes=False)
+    9. The Fate of the Furious (2017, en, audience=general, sim=0.5597, score=0.6257, low_votes=False)
+    10. GoldenEye (1995, en, audience=general, sim=0.5696, score=0.6216, low_votes=False)
+  Same Franchise (0):
+    (none)
+  Other Versions (0):
+    (none)
+
+=== QUERY: Parasite ===
+  Recommendations (10):
+    1. No Other Choice (2025, ko, audience=general, sim=0.7365, score=0.7446, low_votes=False)
+    2. The Yellow Sea (2010, ko, audience=general, sim=0.7416, score=0.7359, low_votes=False)
+    3. Oldboy (2003, ko, audience=general, sim=0.6550, score=0.7067, low_votes=False)
+    4. Modern Times (1936, en, audience=family, sim=0.6709, score=0.7065, low_votes=False)
+    5. John Wick: Chapter 4 (2023, en, audience=general, sim=0.6530, score=0.7027, low_votes=False)
+    6. Burn After Reading (2008, en, audience=general, sim=0.6592, score=0.7008, low_votes=False)
+    7. Memories of Murder (2003, ko, audience=general, sim=0.6526, score=0.6935, low_votes=False)
+    8. Seven Psychopaths (2012, en, audience=general, sim=0.6515, score=0.6909, low_votes=False)
+    9. American Beauty (1999, en, audience=general, sim=0.6288, score=0.6845, low_votes=False)
+    10. Shoplifters (2018, ja, audience=general, sim=0.6554, score=0.6841, low_votes=False)
+  Same Franchise (0):
+    (none)
+  Other Versions (0):
+    (none)
+
+=== QUERY: Spirited Away ===
+  Recommendations (10):
+    1. My Neighbor Totoro (1988, ja, audience=family, sim=0.7592, score=0.7942, low_votes=False)
+    2. Howl's Moving Castle (2004, ja, audience=family, sim=0.7069, score=0.7508, low_votes=False)
+    3. Kiki's Delivery Service (1989, ja, audience=family, sim=0.7118, score=0.7434, low_votes=False)
+    4. Suzume (2022, ja, audience=family, sim=0.7096, score=0.7263, low_votes=False)
+    5. Hotarubi no Mori e (2011, ja, audience=family, sim=0.7086, score=0.7189, low_votes=False)
+    6. Sucker Punch (2011, en, audience=general, sim=0.6747, score=0.7133, low_votes=False)
+    7. Mary and The Witch's Flower (2017, ja, audience=family, sim=0.7055, score=0.7116, low_votes=False)
+    8. Coraline (2009, en, audience=family, sim=0.6484, score=0.7009, low_votes=False)
+    9. Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train (2020, ja, audience=general, sim=0.6577, score=0.6971, low_votes=False)
+    10. Castle in the Sky (1986, ja, audience=family, sim=0.6449, score=0.6867, low_votes=False)
+  Same Franchise (0):
+    (none)
+  Other Versions (0):
+    (none)
+
+=== QUERY: Interstellar ===
+  Recommendations (10):
+    1. Star Trek Beyond (2016, en, audience=general, sim=0.6669, score=0.7120, low_votes=False)
+    2. Prometheus (2012, en, audience=general, sim=0.6589, score=0.7101, low_votes=False)
+    3. The Wandering Earth II (2023, zh, audience=general, sim=0.7035, score=0.7066, low_votes=False)
+    4. Passengers (2016, en, audience=general, sim=0.6383, score=0.6926, low_votes=False)
+    5. Arrival (2016, en, audience=general, sim=0.6345, score=0.6894, low_votes=False)
+    6. The Inhabited Island (2009, ru, audience=general, sim=0.7173, score=0.6882, low_votes=False)
+    7. The Fifth Element (1997, fr, audience=general, sim=0.6196, score=0.6766, low_votes=False)
+    8. Lightyear (2022, en, audience=family, sim=0.6361, score=0.6760, low_votes=False)
+    9. The Cloverfield Paradox (2018, en, audience=general, sim=0.6365, score=0.6752, low_votes=False)
+    10. Ad Astra (2019, en, audience=general, sim=0.6207, score=0.6731, low_votes=False)
+  Same Franchise (0):
+    (none)
+  Other Versions (0):
+    (none)
+
+=== QUERY: Harry Potter and the Philosopher's Stone ===
+  Recommendations (10):
+    1. Fantastic Beasts: The Crimes of Grindelwald (2018, en, audience=general, sim=0.6597, score=0.7108, low_votes=False)
+    2. The Wizard of Oz (1939, en, audience=family, sim=0.6666, score=0.7094, low_votes=False)
+    3. The Chronicles of Narnia: The Lion, the Witch and the Wardrobe (2005, en, audience=family, sim=0.6078, score=0.6666, low_votes=False)
+    4. Kiki's Delivery Service (1989, ja, audience=family, sim=0.6074, score=0.6547, low_votes=False)
+    5. Fantastic Beasts: The Secrets of Dumbledore (2022, en, audience=general, sim=0.6030, score=0.6526, low_votes=False)
+    6. Labyrinth (1986, en, audience=family, sim=0.6129, score=0.6510, low_votes=False)
+    7. Howl's Moving Castle (2004, ja, audience=family, sim=0.5699, score=0.6344, low_votes=False)
+    8. The NeverEnding Story (1984, de, audience=family, sim=0.5816, score=0.6317, low_votes=False)
+    9. The Spiderwick Chronicles (2008, en, audience=family, sim=0.5869, score=0.6294, low_votes=False)
+    10. The Sword in the Stone (1963, en, audience=family, sim=0.5761, score=0.6257, low_votes=False)
+  Same Franchise (4):
+    1. Harry Potter and the Prisoner of Azkaban (2004, en, audience=general, sim=0.7996, score=0.8296, low_votes=False)
+    2. Harry Potter and the Half-Blood Prince (2009, en, audience=general, sim=0.7751, score=0.8089, low_votes=False)
+    3. Harry Potter and the Goblet of Fire (2005, en, audience=general, sim=0.7683, score=0.8030, low_votes=False)
+    4. Harry Potter and the Deathly Hallows: Part 1 (2010, en, audience=general, sim=0.7623, score=0.7980, low_votes=False)
+  Other Versions (0):
+    (none)
+
+=== QUERY: Train to Busan ===
+  Recommendations (10):
+    1. Seoul Station (2016, ko, audience=general, sim=0.7818, score=0.7667, low_votes=False)
+    2. Dawn of the Dead (2004, en, audience=general, sim=0.6928, score=0.7272, low_votes=False)
+    3. 28 Days Later (2002, en, audience=general, sim=0.6513, score=0.7022, low_votes=False)
+    4. Resident Evil (2026, en, audience=general, sim=0.6670, score=0.6970, low_votes=False)
+    5. Zom 100: Bucket List of the Dead (2023, ja, audience=general, sim=0.6815, score=0.6848, low_votes=False)
+    6. Ziam (2025, th, audience=general, sim=0.6930, score=0.6828, low_votes=False)
+    7. Sars Wars: Bangkok Zombie Crisis (2004, th, audience=general, sim=0.7217, score=0.6671, low_votes=True)
+    8. #Alive (2020, ko, audience=general, sim=0.6295, score=0.6602, low_votes=False)
+    9. Resident Evil (2002, en, audience=general, sim=0.6053, score=0.6596, low_votes=False)
+    10. 28 Weeks Later (2007, en, audience=general, sim=0.6077, score=0.6585, low_votes=False)
+  Same Franchise (1):
+    1. Peninsula (2020, ko, audience=general, sim=0.7886, score=0.7993, low_votes=False)
+  Other Versions (0):
+    (none)
+
+=== QUERY: Dune (2021) ===
+  Recommendations (10):
+    1. Star Wars: Episode III - Revenge of the Sith (2005, en, audience=general, sim=0.6394, score=0.6935, low_votes=False)
+    2. Kingdom of the Planet of the Apes (2024, en, audience=general, sim=0.6297, score=0.6727, low_votes=False)
+    3. Mad Max: Fury Road (2015, en, audience=general, sim=0.6127, score=0.6708, low_votes=False)
+    4. The Chronicles of Riddick (2004, en, audience=general, sim=0.6191, score=0.6642, low_votes=False)
+    5. Star Wars: Episode I - The Phantom Menace (1999, en, audience=general, sim=0.6033, score=0.6628, low_votes=False)
+    6. Star Wars: The Force Awakens (2015, en, audience=general, sim=0.5906, score=0.6520, low_votes=False)
+    7. Return of the Jedi (1983, en, audience=general, sim=0.5897, score=0.6513, low_votes=False)
+    8. The Empire Strikes Back (1980, en, audience=general, sim=0.5896, score=0.6511, low_votes=False)
+    9. Ender's Game (2013, en, audience=general, sim=0.5849, score=0.6404, low_votes=False)
+    10. The Book of Eli (2010, en, audience=general, sim=0.5775, score=0.6353, low_votes=False)
+  Same Franchise (1):
+    1. Dune: Part Two (2024, en, audience=general, sim=0.8578, score=0.8779, low_votes=False)
+  Other Versions (1):
+    1. Dune (1984, en, audience=general, sim=0.5841, score=0.6301, low_votes=False)
+
+=== QUERY: Drishyam ===
+  Recommendations (10):
+    1. Death Wish (2018, en, audience=general, sim=0.7359, score=0.7556, low_votes=False)
+    2. Prisoners (2013, en, audience=general, sim=0.7002, score=0.7452, low_votes=False)
+    3. The Secret in Their Eyes (2009, es, audience=general, sim=0.7206, score=0.7432, low_votes=False)
+    4. Law Abiding Citizen (2009, en, audience=general, sim=0.7012, score=0.7377, low_votes=False)
+    5. A History of Violence (2005, en, audience=general, sim=0.7069, score=0.7360, low_votes=False)
+    6. Reservoir Dogs (1992, en, audience=general, sim=0.6832, score=0.7307, low_votes=False)
+    7. Insomnia (2002, en, audience=general, sim=0.6883, score=0.7259, low_votes=False)
+    8. A Hard Day (2014, ko, audience=general, sim=0.7326, score=0.7253, low_votes=False)
+    9. Inside Man (2006, en, audience=general, sim=0.6748, score=0.7172, low_votes=False)
+    10. Pulp Fiction (1994, en, audience=general, sim=0.6647, score=0.7150, low_votes=False)
+  Same Franchise (0):
+    (none)
+  Other Versions (2):
+    1. Papanasam (2015, ta, audience=family, sim=0.7589, score=0.7091, low_votes=False)
+    2. Drishyam (2013, ml, audience=general, sim=0.7235, score=0.7045, low_votes=False)
+
+=== QUERY: Frozen ===
+  Recommendations (10):
+    1. Snow White and the Seven Dwarfs (1938, en, audience=family, sim=0.7103, score=0.7506, low_votes=False)
+    2. Snow White and the Huntsman (2012, en, audience=general, sim=0.7075, score=0.7487, low_votes=False)
+    3. Sleeping Beauty (1959, en, audience=family, sim=0.7152, score=0.7487, low_votes=False)
+    4. Mirror Mirror (2012, en, audience=family, sim=0.7237, score=0.7474, low_votes=False)
+    5. Maleficent: Mistress of Evil (2019, en, audience=family, sim=0.6863, score=0.7269, low_votes=False)
+    6. Cinderella (1950, en, audience=family, sim=0.6781, score=0.7215, low_votes=False)
+    7. Tangled (2010, en, audience=family, sim=0.6691, score=0.7188, low_votes=False)
+    8. Maleficent (2014, en, audience=family, sim=0.6679, score=0.7177, low_votes=False)
+    9. Cinderella (2015, en, audience=family, sim=0.6654, score=0.7111, low_votes=False)
+    10. The Little Mermaid (1989, en, audience=family, sim=0.6572, score=0.7064, low_votes=False)
+  Same Franchise (1):
+    1. Frozen II (2019, en, audience=family, sim=0.7899, score=0.8214, low_votes=False)
+  Other Versions (1):
+    1. The Snow Queen (2012, ru, audience=family, sim=0.7563, score=0.7293, low_votes=False)
+
+=== QUERY: Fifty Shades of Grey ===
+  Recommendations (10):
+    1. Perfume: The Story of a Murderer (2006, en, audience=general, sim=0.6096, score=0.6578, low_votes=False)
+    2. Crimson Peak (2015, en, audience=general, sim=0.5703, score=0.6249, low_votes=False)
+    3. Nosferatu (2024, en, audience=mature, sim=0.5719, score=0.6222, low_votes=False)
+    4. The Kissing Booth 2 (2020, en, audience=general, sim=0.5637, score=0.6185, low_votes=False)
+    5. Knock Knock (2015, en, audience=mature, sim=0.5703, score=0.6184, low_votes=False)
+    6. The Fault in Our Stars (2014, en, audience=general, sim=0.5496, score=0.6172, low_votes=False)
+    7. Nightmare Alley (2021, en, audience=general, sim=0.5689, score=0.6169, low_votes=False)
+    8. After We Collided (2020, en, audience=general, sim=0.5570, score=0.6138, low_votes=False)
+    9. Misery (1990, en, audience=general, sim=0.5564, score=0.6134, low_votes=False)
+    10. Promising Young Woman (2020, en, audience=general, sim=0.5605, score=0.6114, low_votes=False)
+  Same Franchise (2):
+    1. Fifty Shades Freed (2018, en, audience=mature, sim=0.7275, score=0.7657, low_votes=False)
+    2. Fifty Shades Darker (2017, en, audience=mature, sim=0.6909, score=0.7338, low_votes=False)
+  Other Versions (0):
+    (none)
+
+=== QUERY: The Godfather ===
+  Recommendations (10):
+    1. The Traitor (2019, it, audience=general, sim=0.7213, score=0.7318, low_votes=False)
+    2. A Bronx Tale (1993, en, audience=general, sim=0.7016, score=0.7274, low_votes=False)
+    3. A History of Violence (2005, en, audience=general, sim=0.6905, score=0.7220, low_votes=False)
+    4. GoodFellas (1990, en, audience=general, sim=0.6707, score=0.7201, low_votes=False)
+    5. The Equalizer 3 (2023, en, audience=general, sim=0.6813, score=0.7145, low_votes=False)
+    6. Hannibal (2001, en, audience=general, sim=0.6744, score=0.7135, low_votes=False)
+    7. Natural Born Killers (1994, en, audience=general, sim=0.6797, score=0.7130, low_votes=False)
+    8. My Name Is Vendetta (2022, it, audience=general, sim=0.7119, score=0.7113, low_votes=False)
+    9. John Wick: Chapter 2 (2017, en, audience=general, sim=0.6505, score=0.7029, low_votes=False)
+    10. Mystic River (2003, en, audience=general, sim=0.6542, score=0.7023, low_votes=False)
+  Same Franchise (2):
+    1. The Godfather Part III (1990, en, audience=general, sim=0.7989, score=0.8238, low_votes=False)
+    2. The Godfather Part II (1974, en, audience=general, sim=0.7355, score=0.7751, low_votes=False)
+  Other Versions (0):
+    (none)
