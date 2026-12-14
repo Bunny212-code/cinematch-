@@ -48,3 +48,10 @@
 - **Output & snapshot:** `data/films_raw_v2.csv` and `data/snapshots/films_raw_v2_2026-12-14.csv` (**5,254 films**, **20 columns**, **22 languages**).
 - **Language balance:** English capped at 2,000; 17 languages hit their 180 cap; 8 languages (`bn`, `id`, `kn`, `ml`, `mr`, `ta`, `te`, `th`) used the lowered 20-vote minimum.
 - **Empty field check:** `keywords`: 561 empty, `overview`: 1 empty, `director`: 2 empty, `certification`: 2,100 empty.
+
+## Phase 1, Task 6 — Clean v2 Dataset & Save Snapshot (`2026-12-14`)
+- **What we did:** Wrote `src/clean_films_v2.py` (commit `c1eac37`), reusing `clean_text()` from `src/clean_films.py`.
+- **Outputs:**
+  - `data/films_clean_v2.csv` — **5,251 rows** kept across 22 languages (with 6 boolean flags: `low_votes`: 510, `short_overview`: 65, `missing_cast`: 8, `missing_keywords`: 559, `missing_certification`: 2,098, `possible_adult`: 66).
+  - `data/films_rejected_v2.csv` — **3 rows** rejected (`empty_director`: 2, `empty_overview`: 1).
+- **Versioned snapshot:** `data/snapshots/films_clean_v2_2026-12-14.csv` (5,251 rows).
