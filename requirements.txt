@@ -2,3 +2,6 @@
 python-dotenv
 requests
 pandas
+
+# Phase 2: Content-based engine
+sentence-transformers

@@ -1,0 +1,99 @@
+=== Toy Story (1995, en, audience=family) ===
+  1. Toy Story 2 (1999, en, audience=family, sim=0.8742)
+  2. Toy Story 4 (2019, en, audience=family, sim=0.8249)
+  3. Toy Story 3 (2010, en, audience=family, sim=0.8012)
+  4. Toy Story 5 (2026, en, audience=family, sim=0.6941)
+  5. The Lego Movie (2014, en, audience=family, sim=0.6129)
+  6. Inside Out (2015, en, audience=family, sim=0.6120)
+  7. Lightyear (2022, en, audience=family, sim=0.6078)
+  8. Monsters University (2013, en, audience=family, sim=0.6034)
+
+=== The Dark Knight (2008, en, audience=general) ===
+  1. Batman (1989, en, audience=general, sim=0.8253)
+  2. The Dark Knight Rises (2012, en, audience=general, sim=0.7964)
+  3. The Batman (2022, en, audience=general, sim=0.7756)
+  4. Batman Begins (2005, en, audience=general, sim=0.7604)
+  5. Batman v Superman: Dawn of Justice (2016, en, audience=general, sim=0.7470)
+  6. The Lego Batman Movie (2017, en, audience=family, sim=0.7117)
+  7. Joker (2019, en, audience=general, sim=0.7064)
+  8. Batman & Robin (1997, en, audience=general, sim=0.6950)
+
+=== Inception (2010, en, audience=general) ===
+  1. Yaksha: Ruthless Operations (2022, ko, audience=general, sim=0.5991)
+  2. Limitless (2011, en, audience=general, sim=0.5879)
+  3. Tenet (2020, en, audience=general, sim=0.5872)
+  4. Face/Off (1997, en, audience=general, sim=0.5847)
+  5. Hamilton: In the Interest of the Nation (2012, sv, audience=general, sim=0.5818)
+  6. The Bourne Legacy (2012, en, audience=general, sim=0.5815)
+  7. Sicario (2015, en, audience=general, sim=0.5790)
+  8. The Beekeeper (2024, en, audience=general, sim=0.5787)
+
+=== Parasite (2019, ko, audience=general) ===
+  1. The Yellow Sea (2010, ko, audience=general, sim=0.7416)
+  2. No Other Choice (2025, ko, audience=general, sim=0.7365)
+  3. 13: Game of Death (2006, th, audience=general, sim=0.6873)
+  4. Modern Times (1936, en, audience=family, sim=0.6709)
+  5. A Useful Ghost (2025, th, audience=general, sim=0.6696)
+  6. Only Yesterday (1991, ja, audience=family, sim=0.6632)
+  7. Burn After Reading (2008, en, audience=general, sim=0.6592)
+  8. Shoplifters (2018, ja, audience=general, sim=0.6554)
+
+=== Spirited Away (2001, ja, audience=family) ===
+  1. My Neighbor Totoro (1988, ja, audience=family, sim=0.7592)
+  2. Kiki's Delivery Service (1989, ja, audience=family, sim=0.7118)
+  3. Suzume (2022, ja, audience=family, sim=0.7096)
+  4. Hotarubi no Mori e (2011, ja, audience=family, sim=0.7086)
+  5. Howl's Moving Castle (2004, ja, audience=family, sim=0.7069)
+  6. Mary and The Witch's Flower (2017, ja, audience=family, sim=0.7055)
+  7. Sucker Punch (2011, en, audience=general, sim=0.6747)
+  8. The NeverEnding Story III (1994, de, audience=family, sim=0.6693)
+
+=== Interstellar (2014, en, audience=general) ===
+  1. The Inhabited Island (2009, ru, audience=general, sim=0.7173)
+  2. The Wandering Earth II (2023, zh, audience=general, sim=0.7035)
+  3. Star Trek Beyond (2016, en, audience=general, sim=0.6669)
+  4. The Colony (2021, de, audience=general, sim=0.6639)
+  5. Prometheus (2012, en, audience=general, sim=0.6589)
+  6. Aniara (2019, sv, audience=general, sim=0.6429)
+  7. We Are from the Future (2008, ru, audience=general, sim=0.6404)
+  8. Passengers (2016, en, audience=general, sim=0.6383)
+
+=== Harry Potter and the Philosopher's Stone (2001, en, audience=general) ===
+  1. Harry Potter and the Prisoner of Azkaban (2004, en, audience=general, sim=0.7996)
+  2. Harry Potter and the Half-Blood Prince (2009, en, audience=general, sim=0.7751)
+  3. Harry Potter and the Goblet of Fire (2005, en, audience=general, sim=0.7683)
+  4. Harry Potter and the Deathly Hallows: Part 1 (2010, en, audience=general, sim=0.7623)
+  5. Harry Potter and the Deathly Hallows: Part 2 (2011, en, audience=general, sim=0.7446)
+  6. Harry Potter and the Order of the Phoenix (2007, en, audience=general, sim=0.7337)
+  7. Harry Potter and the Chamber of Secrets (2002, en, audience=general, sim=0.6873)
+  8. The Wizard of Oz (1939, en, audience=family, sim=0.6666)
+
+=== Train to Busan (2016, ko, audience=general) ===
+  1. Peninsula (2020, ko, audience=general, sim=0.7886)
+  2. Seoul Station (2016, ko, audience=general, sim=0.7818)
+  3. Sars Wars: Bangkok Zombie Crisis (2004, th, audience=general, sim=0.7217)
+  4. Ziam (2025, th, audience=general, sim=0.6930)
+  5. Dawn of the Dead (2004, en, audience=general, sim=0.6928)
+  6. Zom 100: Bucket List of the Dead (2023, ja, audience=general, sim=0.6815)
+  7. Resident Evil (2026, en, audience=general, sim=0.6670)
+  8. 28 Days Later (2002, en, audience=general, sim=0.6513)
+
+=== Dune (2021, en, audience=general) ===
+  1. Dune: Part Two (2024, en, audience=general, sim=0.8578)
+  2. Star Wars: Episode III - Revenge of the Sith (2005, en, audience=general, sim=0.6394)
+  3. Kingdom of the Planet of the Apes (2024, en, audience=general, sim=0.6297)
+  4. The Chronicles of Riddick (2004, en, audience=general, sim=0.6191)
+  5. The Wandering Earth II (2023, zh, audience=general, sim=0.6182)
+  6. The Colony (2021, de, audience=general, sim=0.6140)
+  7. Mad Max: Fury Road (2015, en, audience=general, sim=0.6127)
+  8. Star Wars: Episode I - The Phantom Menace (1999, en, audience=general, sim=0.6033)
+
+=== Drishyam (2015, hi, audience=general) ===
+  1. Papanasam (2015, ta, audience=family, sim=0.7589)
+  2. Death Wish (2018, en, audience=general, sim=0.7359)
+  3. A Hard Day (2014, ko, audience=general, sim=0.7326)
+  4. Talaash (2012, hi, audience=general, sim=0.7319)
+  5. 10 Days of a Bad Man (2023, tr, audience=general, sim=0.7306)
+  6. Drishyam (2013, ml, audience=general, sim=0.7235)
+  7. Hwayi: A Monster Boy (2013, ko, audience=general, sim=0.7232)
+  8. Dhuruvangal Pathinaaru (2016, ta, audience=general, sim=0.7209)

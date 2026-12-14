@@ -85,3 +85,11 @@
 - **Added 11 overrides in `data/audience_overrides.csv`:** 5 `explicit` (*Caligula*, *In the Realm of the Senses*, *365 Days*, *Confessions of a Brazilian Call Girl*, *Diary of a Nymphomaniac*) and 6 `family` (*A Trip to the Moon*, *Singin' in the Rain*, *Modern Times*, *The Magic Flute*, *Born in China*, *Not One Less*).
 - **Audience counts (5,251 kept films):** `general`: 4,664, `family`: 526, `mature`: 51, `explicit`: 10 (14 former `r4` family films moved to `general`).
 - **Versioned snapshot:** `data/snapshots/films_clean_v2_2026-12-14_r5.csv` (5,251 rows).
+
+## Phase 2, Task 1 — Build Film Embeddings (`2026-12-14`)
+- **Environment:** Added `sentence-transformers` to `requirements.txt` and installed it in `.venv` (Python 3.13 on Windows).
+- **What we built:**
+  - `src/build_embeddings.py`: Encodes `"Genres: ... Keywords: ... Overview: ..."` (omitting empty parts) for all 5,251 clean films using `all-MiniLM-L6-v2` with L2 normalization.
+  - Saved `(5251, 384)` float32 vectors to `data/features/embeddings_v1.npy` and matching `tmdb_id` order to `data/features/film_ids_v1.csv`.
+  - `src/explore_neighbours.py`: Prints the top 8 raw cosine-similarity neighbours for 10 test titles (no filtering/rules yet) and saves them to `docs/neighbours_v1.txt`.
+- **Observations:** Sequels/franchises (*Toy Story*, *Harry Potter*, *Dune*) and remakes (*Drishyam* → *Papanasam* / *Drishyam 2013*) rank at the top, confirming we'll need the sequel/remake, audience, and weak-metadata rules in the next tasks.
