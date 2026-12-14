@@ -64,17 +64,17 @@ Films that fail remain searchable but are never recommended.
 
 ## Roadmap
 
-### Phase 1: Data foundation
+### Phase 1: Data foundation (Complete — `2026-12-14`)
 
 Tasks, one at a time:
-1. Project setup: folder structure, virtual environment, `.gitignore`, `.env` with a placeholder key.
-2. Fetch 500 popular films from TMDB and save them to a CSV (title, original title, year, languages, genres, overview, cast, director, vote count, TMDB ID).
-3. Look at the data: how many rows, how many missing plots, any duplicates.
-4. Cleaning script: apply the quality gate, remove duplicates, normalize languages and genres.
-5. Scale the fetch up gradually (5k, then 10k to 20k quality films).
-6. Save a versioned snapshot of the cleaned data.
+1. [x] Project setup: folder structure, virtual environment, `.gitignore`, `.env` with a placeholder key.
+2. [x] Fetch 500 popular films from TMDB and save them to a CSV (title, original title, year, languages, genres, overview, cast, director, vote count, TMDB ID).
+3. [x] Look at the data: how many rows, how many missing plots, any duplicates.
+4. [x] Cleaning script: apply the quality gate, remove duplicates, normalize languages and genres.
+5. [x] Scale the fetch up gradually (5k, then 10k to 20k quality films) — fetched 5,254 films across 22 languages in `data/films_raw_v2.csv`.
+6. [x] Save a versioned snapshot of the cleaned data — final dataset: `data/snapshots/films_clean_v2_2026-12-14_r5.csv` (5,251 clean films, identical to `data/films_clean_v2.csv`).
 
-Exit check: a clean dataset with documented counts and the rules used.
+Exit check: Passed — clean dataset with documented counts and rules in `NOTES.md`. Phase 2 should read from `data/snapshots/films_clean_v2_2026-12-14_r5.csv` (or `data/films_clean_v2.csv`).
 
 ### Phase 2: Content-based engine
 
