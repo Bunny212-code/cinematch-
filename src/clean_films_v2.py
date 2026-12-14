@@ -42,7 +42,7 @@ EROTIC_SIGNAL_PATTERN = re.compile(r"\berotic", re.IGNORECASE)
 NUDITY_WORD_PATTERN = re.compile(r"\bnudity\b", re.IGNORECASE)
 SOFTCORE_PATTERN = re.compile(r"\bsoftcore\b", re.IGNORECASE)
 SEXPLOITATION_PATTERN = re.compile(r"\bsexploitation\b", re.IGNORECASE)
-FAMILY_CERTIFICATIONS = {"G", "TV-Y", "TV-Y7", "TV-G"}
+FAMILY_CERTIFICATIONS = {"G", "PG", "TV-Y", "TV-Y7", "TV-G"}
 
 
 def is_truthy(value: object) -> bool:
@@ -180,11 +180,7 @@ def classify_audience(row: pd.Series, overrides: dict[int, str]) -> tuple[str, s
         return "explicit", "rule", triggers_str
     if signals["erotic"] or signals["nudity"] or signals["nc17"]:
         return "mature", "rule", triggers_str
-    if (
-        "Family" in genre_set
-        or cert in FAMILY_CERTIFICATIONS
-        or (cert == "PG" and "Animation" in genre_set)
-    ):
+    if "Family" in genre_set or ("Animation" in genre_set and cert in FAMILY_CERTIFICATIONS):
         return "family", "rule", triggers_str
     return "general", "rule", triggers_str
 

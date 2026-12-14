@@ -79,3 +79,9 @@
   - Added override in `data/audience_overrides.csv` for `tmdb_id=62` (*2001: A Space Odyssey* → `general`).
 - **Audience counts (5,251 kept films):** `general`: 4,650, `family`: 540, `mature`: 56, `explicit`: 5.
 - **Versioned snapshot:** `data/snapshots/films_clean_v2_2026-12-14_r4.csv` (5,251 rows).
+
+### Phase 1, Task 6 (r5) — Tightened Family Rule & Additional Overrides (`2026-12-14`)
+- **Updated `family` rule in `src/clean_films_v2.py`:** `genres` include `Family`, or (`genres` include `Animation` and `certification` is one of `G`, `PG`, `TV-Y`, `TV-Y7`, `TV-G`). Certification alone no longer classifies a film as `family`.
+- **Added 11 overrides in `data/audience_overrides.csv`:** 5 `explicit` (*Caligula*, *In the Realm of the Senses*, *365 Days*, *Confessions of a Brazilian Call Girl*, *Diary of a Nymphomaniac*) and 6 `family` (*A Trip to the Moon*, *Singin' in the Rain*, *Modern Times*, *The Magic Flute*, *Born in China*, *Not One Less*).
+- **Audience counts (5,251 kept films):** `general`: 4,664, `family`: 526, `mature`: 51, `explicit`: 10 (14 former `r4` family films moved to `general`).
+- **Versioned snapshot:** `data/snapshots/films_clean_v2_2026-12-14_r5.csv` (5,251 rows).
