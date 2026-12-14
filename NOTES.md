@@ -20,3 +20,18 @@
   9. `top_5_cast` — Top 5 billed cast members
   10. `vote_average` — Average TMDB user rating
   11. `vote_count` — Number of TMDB user votes
+
+## Phase 1, Task 3 — Inspect Raw Data (`2026-12-14`)
+- **What we did:** Wrote `src/inspect_films.py` (read-only) to check `data/films_raw.csv` before cleaning.
+- **Snapshot saved:** `data/snapshots/films_raw_2026-12-14.csv`.
+- **Key findings:**
+  - **Rows & columns:** 500 rows, 11 columns.
+  - **Missing values:** Only 1 missing cell across all columns (`top_5_cast` is empty for *Flow*).
+  - **Duplicates:** 0 duplicate `tmdb_id` values and 0 duplicate `(title, release_year)` pairs.
+  - **Languages:** 439 English (`en`), 13 Japanese (`ja`), 9 Korean (`ko`), 7 French (`fr`), 5 Spanish (`es`), 3 Thai (`th`), and 16 other languages with 1–2 films each.
+  - **Quality issues to clean in Task 4:**
+    - 34 films with `vote_count < 50`
+    - 3 films with `release_year >= 2027`
+    - 6 films with `overview < 15` words
+    - 1 film with empty `top_5_cast` (*Flow*)
+    - 6 films with `vote_average == 0`
