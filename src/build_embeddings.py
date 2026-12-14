@@ -1,5 +1,6 @@
 """Build normalized sentence-transformer embeddings for all films in data/films_clean_v2.csv."""
 
+import argparse
 from pathlib import Path
 import sys
 
@@ -8,9 +9,9 @@ import pandas as pd
 from sentence_transformers import SentenceTransformer
 
 INPUT_PATH = Path("data") / "films_clean_v2.csv"
-EMBEDDINGS_PATH = Path("data") / "features" / "embeddings_v1.npy"
+DEFAULT_EMBEDDINGS_PATH = Path("data") / "features" / "embeddings_v1.npy"
 IDS_PATH = Path("data") / "features" / "film_ids_v1.csv"
-MODEL_NAME = "all-MiniLM-L6-v2"
+DEFAULT_MODEL_NAME = "all-MiniLM-L6-v2"
 
 
 def build_film_text(row: pd.Series) -> str:
@@ -28,17 +29,23 @@ def build_film_text(row: pd.Series) -> str:
 
 
 def main() -> None:
-    """Encode film texts with all-MiniLM-L6-v2 and save vectors and matching tmdb_ids."""
+    """Encode film texts and save normalized vectors and matching tmdb_ids."""
+    parser = argparse.ArgumentParser(description="Build film text embeddings.")
+    parser.add_argument("--model", default=DEFAULT_MODEL_NAME, help="SentenceTransformer model name.")
+    parser.add_argument("--out", default=str(DEFAULT_EMBEDDINGS_PATH), help="Output .npy path.")
+    args = parser.parse_args()
+
     if not INPUT_PATH.exists():
         print(f"Error: {INPUT_PATH} not found.")
         sys.exit(1)
 
     df = pd.read_csv(INPUT_PATH)
     texts = df.apply(build_film_text, axis=1).tolist()
+    out_path = Path(args.out)
 
     print(f"Loaded {len(df)} films from {INPUT_PATH}.")
-    print(f"Loading model '{MODEL_NAME}' and encoding texts...")
-    model = SentenceTransformer(MODEL_NAME)
+    print(f"Loading model '{args.model}' and encoding texts...")
+    model = SentenceTransformer(args.model)
     embeddings = model.encode(
         texts,
         batch_size=64,
@@ -47,11 +54,11 @@ def main() -> None:
         convert_to_numpy=True,
     ).astype(np.float32)
 
-    EMBEDDINGS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    np.save(EMBEDDINGS_PATH, embeddings)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    np.save(out_path, embeddings)
     df[["tmdb_id"]].to_csv(IDS_PATH, index=False, encoding="utf-8")
 
-    print(f"Saved embeddings {embeddings.shape} to {EMBEDDINGS_PATH}")
+    print(f"Saved embeddings {embeddings.shape} to {out_path}")
     print(f"Saved matching IDs ({len(df)}) to {IDS_PATH}")
 
 

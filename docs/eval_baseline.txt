@@ -1,0 +1,55 @@
+=== EVALUATION: Baseline (v1 rules + MiniLM) ===
+
+Query: Inception
+  Found (0): (none)
+  Missing (4): Shutter Island, The Prestige, The Matrix, Memento
+  Violations (2): The Beekeeper, The Fate of the Furious
+
+Query: Interstellar
+  Found (1): Arrival
+  Missing (3): The Martian, Gravity, Contact
+  Violations (1): Lightyear
+
+Query: Parasite
+  Found (3): Shoplifters, Memories of Murder, Oldboy
+  Missing (1): Burning
+  Violations (2): Modern Times, John Wick: Chapter 4
+
+Query: The Dark Knight
+  Found (2): Joker, The Batman
+  Missing (1): Se7en
+  Violations (2): The Lego Batman Movie, Batman & Robin
+
+Query: Toy Story
+  Found (1): Inside Out
+  Missing (4): Monsters, Inc., Finding Nemo, Up, Coco
+  Violations (1): Ted 2
+
+Query: Frozen
+  Found (1): Tangled
+  Missing (3): Moana, Encanto, Beauty and the Beast
+  Violations (1): Snow White and the Huntsman
+
+Query: The Godfather
+  Found (1): GoodFellas
+  Missing (3): Scarface, Casino, Heat
+  Violations (2): The Equalizer 3, John Wick: Chapter 2
+
+Query: Spirited Away
+  Found (3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Missing (0): (none)
+  Violations (1): Sucker Punch
+
+Query: Train to Busan
+  Found (3): Seoul Station, #Alive, 28 Days Later
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Drishyam
+  Found (1): Prisoners
+  Missing (1): Talaash
+  Violations (0): (none)
+
+=== TOTALS ===
+Total hits: 16 / 36
+Total violations: 12

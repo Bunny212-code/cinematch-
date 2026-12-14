@@ -1,0 +1,42 @@
+{
+  "Inception": {
+    "should": ["Shutter Island", "The Prestige", "The Matrix", "Memento"],
+    "must_never": ["The Beekeeper", "The Fate of the Furious"]
+  },
+  "Interstellar": {
+    "should": ["The Martian", "Arrival", "Gravity", "Contact"],
+    "must_never": ["Lightyear", "Home Alone"]
+  },
+  "Parasite": {
+    "should": ["Burning", "Shoplifters", "Memories of Murder", "Oldboy"],
+    "must_never": ["Modern Times", "John Wick: Chapter 4"]
+  },
+  "The Dark Knight": {
+    "should": ["Joker", "The Batman", "Se7en"],
+    "must_never": ["The Lego Batman Movie", "Batman & Robin"]
+  },
+  "Toy Story": {
+    "should": ["Inside Out", "Monsters, Inc.", "Finding Nemo", "Up", "Coco"],
+    "must_never": ["Ted 2", "Pulp Fiction"]
+  },
+  "Frozen": {
+    "should": ["Tangled", "Moana", "Encanto", "Beauty and the Beast"],
+    "must_never": ["Snow White and the Huntsman"]
+  },
+  "The Godfather": {
+    "should": ["GoodFellas", "Scarface", "Casino", "Heat"],
+    "must_never": ["The Equalizer 3", "John Wick: Chapter 2"]
+  },
+  "Spirited Away": {
+    "should": ["My Neighbor Totoro", "Howl's Moving Castle", "Kiki's Delivery Service"],
+    "must_never": ["Sucker Punch"]
+  },
+  "Train to Busan": {
+    "should": ["Seoul Station", "#Alive", "28 Days Later"],
+    "must_never": ["Toy Story"]
+  },
+  "Drishyam": {
+    "should": ["Talaash", "Prisoners"],
+    "must_never": ["Toy Story"]
+  }
+}

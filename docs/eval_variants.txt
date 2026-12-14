@@ -1,0 +1,229 @@
+=== EVALUATION: V1: MiniLM + new rules ===
+
+Query: Inception
+  Found (1): The Matrix
+  Missing (3): Shutter Island, The Prestige, Memento
+  Violations (1): The Fate of the Furious
+
+Query: Interstellar
+  Found (2): The Martian, Arrival
+  Missing (2): Gravity, Contact
+  Violations (0): (none)
+
+Query: Parasite
+  Found (4): Burning, Shoplifters, Memories of Murder, Oldboy
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: The Dark Knight
+  Found (2): Joker, The Batman
+  Missing (1): Se7en
+  Violations (2): The Lego Batman Movie, Batman & Robin
+
+Query: Toy Story
+  Found (1): Inside Out
+  Missing (4): Monsters, Inc., Finding Nemo, Up, Coco
+  Violations (0): (none)
+
+Query: Frozen
+  Found (1): Tangled
+  Missing (3): Moana, Encanto, Beauty and the Beast
+  Violations (1): Snow White and the Huntsman
+
+Query: The Godfather
+  Found (1): GoodFellas
+  Missing (3): Scarface, Casino, Heat
+  Violations (0): (none)
+
+Query: Spirited Away
+  Found (3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Train to Busan
+  Found (3): Seoul Station, #Alive, 28 Days Later
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Drishyam
+  Found (2): Talaash, Prisoners
+  Missing (0): (none)
+  Violations (0): (none)
+
+=== TOTALS ===
+Total hits: 20 / 36
+Total violations: 4
+
+=== EVALUATION: V2: all-mpnet-base-v2 + new rules ===
+
+Query: Inception
+  Found (0): (none)
+  Missing (4): Shutter Island, The Prestige, The Matrix, Memento
+  Violations (0): (none)
+
+Query: Interstellar
+  Found (0): (none)
+  Missing (4): The Martian, Arrival, Gravity, Contact
+  Violations (0): (none)
+
+Query: Parasite
+  Found (2): Burning, Memories of Murder
+  Missing (2): Shoplifters, Oldboy
+  Violations (0): (none)
+
+Query: The Dark Knight
+  Found (2): Joker, The Batman
+  Missing (1): Se7en
+  Violations (1): The Lego Batman Movie
+
+Query: Toy Story
+  Found (3): Inside Out, Monsters, Inc., Up
+  Missing (2): Finding Nemo, Coco
+  Violations (0): (none)
+
+Query: Frozen
+  Found (2): Tangled, Beauty and the Beast
+  Missing (2): Moana, Encanto
+  Violations (1): Snow White and the Huntsman
+
+Query: The Godfather
+  Found (2): GoodFellas, Scarface
+  Missing (2): Casino, Heat
+  Violations (0): (none)
+
+Query: Spirited Away
+  Found (3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Train to Busan
+  Found (3): Seoul Station, #Alive, 28 Days Later
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Drishyam
+  Found (0): (none)
+  Missing (2): Talaash, Prisoners
+  Violations (0): (none)
+
+=== TOTALS ===
+Total hits: 17 / 36
+Total violations: 2
+
+=== EVALUATION: V3: V2 + 0.10*genre_jaccard + shared_genre_gate ===
+
+Query: Inception
+  Found (0): (none)
+  Missing (4): Shutter Island, The Prestige, The Matrix, Memento
+  Violations (0): (none)
+
+Query: Interstellar
+  Found (1): The Martian
+  Missing (3): Arrival, Gravity, Contact
+  Violations (0): (none)
+
+Query: Parasite
+  Found (3): Burning, Shoplifters, Memories of Murder
+  Missing (1): Oldboy
+  Violations (0): (none)
+
+Query: The Dark Knight
+  Found (2): Joker, The Batman
+  Missing (1): Se7en
+  Violations (0): (none)
+
+Query: Toy Story
+  Found (2): Inside Out, Up
+  Missing (3): Monsters, Inc., Finding Nemo, Coco
+  Violations (0): (none)
+
+Query: Frozen
+  Found (2): Tangled, Beauty and the Beast
+  Missing (2): Moana, Encanto
+  Violations (1): Snow White and the Huntsman
+
+Query: The Godfather
+  Found (3): GoodFellas, Scarface, Casino
+  Missing (1): Heat
+  Violations (0): (none)
+
+Query: Spirited Away
+  Found (3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Train to Busan
+  Found (3): Seoul Station, #Alive, 28 Days Later
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Drishyam
+  Found (1): Talaash
+  Missing (1): Prisoners
+  Violations (0): (none)
+
+=== TOTALS ===
+Total hits: 20 / 36
+Total violations: 1
+
+=== EVALUATION: V4: V3 + director(0.05) + cast(0.02 each, max 0.06) ===
+
+Query: Inception
+  Found (0): (none)
+  Missing (4): Shutter Island, The Prestige, The Matrix, Memento
+  Violations (0): (none)
+
+Query: Interstellar
+  Found (1): The Martian
+  Missing (3): Arrival, Gravity, Contact
+  Violations (0): (none)
+
+Query: Parasite
+  Found (2): Burning, Memories of Murder
+  Missing (2): Shoplifters, Oldboy
+  Violations (0): (none)
+
+Query: The Dark Knight
+  Found (2): Joker, The Batman
+  Missing (1): Se7en
+  Violations (0): (none)
+
+Query: Toy Story
+  Found (2): Inside Out, Up
+  Missing (3): Monsters, Inc., Finding Nemo, Coco
+  Violations (0): (none)
+
+Query: Frozen
+  Found (2): Tangled, Beauty and the Beast
+  Missing (2): Moana, Encanto
+  Violations (1): Snow White and the Huntsman
+
+Query: The Godfather
+  Found (3): GoodFellas, Scarface, Casino
+  Missing (1): Heat
+  Violations (0): (none)
+
+Query: Spirited Away
+  Found (3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Train to Busan
+  Found (3): Seoul Station, #Alive, 28 Days Later
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Drishyam
+  Found (1): Talaash
+  Missing (1): Prisoners
+  Violations (0): (none)
+
+=== TOTALS ===
+Total hits: 19 / 36
+Total violations: 1
+
+=== VARIANT COMPARISON SUMMARY ===
+  V1: MiniLM + new rules -> hits: 20/36, violations: 4
+  V2: all-mpnet-base-v2 + new rules -> hits: 17/36, violations: 2
+  V3: V2 + 0.10*genre_jaccard + shared_genre_gate -> hits: 20/36, violations: 1
+  V4: V3 + director(0.05) + cast(0.02 each, max 0.06) -> hits: 19/36, violations: 1

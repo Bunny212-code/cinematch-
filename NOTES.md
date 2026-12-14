@@ -103,3 +103,19 @@
     - Weak-metadata gate (drops candidates with both `missing_keywords` and `short_overview`).
     - Scoring: `0.85 * similarity + 0.15 * min(1, log10(vote_count + 1) / 4)`.
   - `src/test_recommend.py`: Ran the 5-film metadata spot check and all 13 test titles, saving the full report to `docs/recommendations_v1.txt`.
+
+## Phase 2, Task 3 — Rule Fixes, Gold Set Evaluation & Model Variants (`2026-12-14`)
+- **Part A (Data fix):** Added overrides for `330421` (*Papanasam* → `general`) and `15080` (*Only Yesterday* → `general`); saved snapshot `data/snapshots/films_clean_v2_2026-12-14_r6.csv` (`general`: 4,666, `family`: 524, `mature`: 51, `explicit`: 10).
+- **Part B (Gold set & baseline):** Created `docs/gold_set.json` (10 queries, 36 `should` titles, 17 `must_never` titles) and `src/evaluate.py`. Baseline (`embeddings_v1` + v1 rules) scored **16/36 hits, 12 violations** (`docs/eval_baseline.txt`).
+- **Part C (Rule fixes in `src/recommend.py`):**
+  - Blocked `R`/`NC-17`/`TV-MA`/`X` certs and `Horror` genre for `family` queries.
+  - Added franchise cap (`<= 2` per `collection_id` or title stem in `recommendations`).
+  - Switched quality score to per-language `vote_count` percentile rank (`0.85 * sim + 0.15 * quality`).
+  - Updated `other_versions` to normalized `title`/`original_title` match or same director + different language + `sim >= 0.75`.
+  - Added `-0.05` era penalty when release years differ by `> 40` years.
+- **Part D (Variants V1–V4 in `docs/eval_variants.txt`):**
+  - V1 (`all-MiniLM-L6-v2` + new rules): **20/36 hits, 4 violations**
+  - V2 (`all-mpnet-base-v2`, `data/features/embeddings_v2.npy` `(5251, 768)` + new rules): **17/36 hits, 2 violations**
+  - **V3 (V2 + `0.10 * genre_jaccard` + shared-genre gate): 20/36 hits, 1 violation** *(selected as default)*
+  - V4 (V3 + director `0.05` + cast `0.02` max `0.06`): **19/36 hits, 1 violation**
+- **Saved default output:** `docs/recommendations_v2.txt` for the 10 benchmark titles.
