@@ -18,6 +18,7 @@ except ImportError:
 INPUT_PATH = Path("data") / "films_raw_v2.csv"
 CLEAN_PATH = Path("data") / "films_clean_v2.csv"
 REJECTED_PATH = Path("data") / "films_rejected_v2.csv"
+OVERRIDES_PATH = Path("data") / "audience_overrides.csv"
 
 TEXT_COLUMNS = [
     "title",
@@ -34,8 +35,8 @@ TEXT_COLUMNS = [
     "certification",
 ]
 
-ADULT_KEYWORDS = ("erotic", "softcore", "sexploitation", "nudity", "sex scene")
-ADULT_CERTIFICATIONS = {"NC-17", "X"}
+EXPLICIT_KEYWORDS = {"softcore", "sexploitation", "nudity"}
+FAMILY_CERTIFICATIONS = {"G", "PG", "TV-Y", "TV-Y7", "TV-G"}
 
 
 def is_truthy(value: object) -> bool:
@@ -79,13 +80,53 @@ def get_reject_reasons(
     return reasons
 
 
-def is_possible_adult(row: pd.Series) -> bool:
-    """Flag films with NC-17/X certification or adult-related keywords."""
+def load_audience_overrides() -> dict[int, str]:
+    """Load manual audience overrides, creating an empty template if missing."""
+    if not OVERRIDES_PATH.exists():
+        OVERRIDES_PATH.parent.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame(columns=["tmdb_id", "audience", "note"]).to_csv(
+            OVERRIDES_PATH, index=False, encoding="utf-8"
+        )
+        return {}
+
+    overrides_df = pd.read_csv(OVERRIDES_PATH)
+    overrides: dict[int, str] = {}
+    for _, row in overrides_df.iterrows():
+        tid = pd.to_numeric(row.get("tmdb_id"), errors="coerce")
+        aud = str(row.get("audience", "")).strip().lower()
+        if pd.notna(tid) and aud:
+            overrides[int(tid)] = aud
+    return overrides
+
+
+def classify_audience(row: pd.Series, overrides: dict[int, str]) -> tuple[str, str]:
+    """Classify a film into explicit, mature, family, or general, with source."""
+    tid = pd.to_numeric(row["tmdb_id"], errors="coerce")
+    if pd.notna(tid) and int(tid) in overrides:
+        return overrides[int(tid)], "override"
+
+    kw_set = {k.strip().lower() for k in str(row["keywords"]).split(",") if k.strip()}
+    genre_set = {g.strip() for g in str(row["genres"]).split(",") if g.strip()}
     cert = str(row["certification"]).strip().upper()
-    if cert in ADULT_CERTIFICATIONS:
-        return True
-    kw_lower = str(row["keywords"]).lower()
-    return any(term in kw_lower for term in ADULT_KEYWORDS)
+
+    if (kw_set & EXPLICIT_KEYWORDS) or ("erotic" in kw_set and cert == "NC-17"):
+        return "explicit", "rule"
+    if "erotic" in kw_set or cert == "NC-17":
+        return "mature", "rule"
+    if "Family" in genre_set or cert in FAMILY_CERTIFICATIONS:
+        return "family", "rule"
+    return "general", "rule"
+
+
+def format_film_line(row: pd.Series) -> str:
+    """Format a film row for the audience tier report."""
+    year = "" if pd.isna(row["release_year"]) else str(int(row["release_year"]))
+    cert = row["certification"] if row["certification"] else "(none)"
+    genres = row["genres"] if row["genres"] else "(none)"
+    return (
+        f"  - [{int(row['tmdb_id'])}] {row['title']} "
+        f"({year}, {row['original_language']}, cert={cert}, genres={genres})"
+    )
 
 
 def main() -> None:
@@ -136,7 +177,13 @@ def main() -> None:
     clean_df["missing_cast"] = clean_df["top_5_cast"] == ""
     clean_df["missing_keywords"] = clean_df["keywords"] == ""
     clean_df["missing_certification"] = clean_df["certification"] == ""
-    clean_df["possible_adult"] = clean_df.apply(is_possible_adult, axis=1)
+
+    overrides = load_audience_overrides()
+    audience_results = clean_df.apply(
+        lambda r: classify_audience(r, overrides), axis=1
+    )
+    clean_df["audience"] = [res[0] for res in audience_results]
+    clean_df["audience_source"] = [res[1] for res in audience_results]
 
     # 5. Save outputs
     CLEAN_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -164,43 +211,38 @@ def main() -> None:
         "missing_cast",
         "missing_keywords",
         "missing_certification",
-        "possible_adult",
     ]
     print("=== CLEAN DATA FLAGS ===")
     for col in flag_cols:
         print(f"  {col}: {int(clean_df[col].sum())}")
     print()
 
+    print("=== AUDIENCE COUNTS ===")
+    for tier, count in clean_df["audience"].value_counts().items():
+        print(f"  {tier}: {count}")
+    print()
+
+    explicit_df = clean_df[clean_df["audience"] == "explicit"]
+    print(f"=== EXPLICIT TIER ({len(explicit_df)} FILMS) ===")
+    if explicit_df.empty:
+        print("  (none)")
+    else:
+        for _, row in explicit_df.iterrows():
+            print(format_film_line(row))
+    print()
+
+    family_df = clean_df[clean_df["audience"] == "family"]
+    print(f"=== FAMILY TIER (FIRST 40 OF {len(family_df)} FILMS) ===")
+    if family_df.empty:
+        print("  (none)")
+    else:
+        for _, row in family_df.head(40).iterrows():
+            print(format_film_line(row))
+    print()
+
     print("=== LANGUAGE COUNTS (CLEAN FILE) ===")
     for lang, count in clean_df["original_language"].value_counts().items():
         print(f"  {lang}: {count}")
-    print()
-
-    print("=== POSSIBLE ADULT TITLES ===")
-    adult_titles = clean_df.loc[clean_df["possible_adult"], "title"]
-    if adult_titles.empty:
-        print("  (none)")
-    else:
-        for title in adult_titles:
-            print(f"  - {title}")
-    print()
-
-    print("=== PER-LANGUAGE LOW_VOTES & MISSING_KEYWORDS (CLEAN FILE) ===")
-    lang_summary = (
-        clean_df.groupby("original_language")
-        .agg(
-            total=("tmdb_id", "count"),
-            low_votes=("low_votes", "sum"),
-            missing_keywords=("missing_keywords", "sum"),
-        )
-        .sort_values("total", ascending=False)
-    )
-    for lang, row in lang_summary.iterrows():
-        print(
-            f"  {lang}: total={int(row['total'])}, "
-            f"low_votes={int(row['low_votes'])}, "
-            f"missing_keywords={int(row['missing_keywords'])}"
-        )
 
 
 if __name__ == "__main__":

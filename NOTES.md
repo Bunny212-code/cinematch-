@@ -55,3 +55,8 @@
   - `data/films_clean_v2.csv` — **5,251 rows** kept across 22 languages (with 6 boolean flags: `low_votes`: 510, `short_overview`: 65, `missing_cast`: 8, `missing_keywords`: 559, `missing_certification`: 2,098, `possible_adult`: 66).
   - `data/films_rejected_v2.csv` — **3 rows** rejected (`empty_director`: 2, `empty_overview`: 1).
 - **Versioned snapshot:** `data/snapshots/films_clean_v2_2026-12-14.csv` (5,251 rows).
+
+### Phase 1, Task 6 (r2) — Audience Tiers & Overrides (`2026-12-14`)
+- **What changed in `src/clean_films_v2.py`:** Replaced `possible_adult` with `audience` (`explicit`, `mature`, `family`, `general`) using whole-keyword matching and added `audience_source` (`rule` or `override`) backed by `data/audience_overrides.csv`.
+- **Audience counts (5,251 kept films):** `general`: 4,527, `family`: 696, `mature`: 23, `explicit`: 5.
+- **Versioned snapshot:** `data/snapshots/films_clean_v2_2026-12-14_r2.csv` (5,251 rows).
