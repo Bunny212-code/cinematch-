@@ -35,3 +35,16 @@
     - 6 films with `overview < 15` words
     - 1 film with empty `top_5_cast` (*Flow*)
     - 6 films with `vote_average == 0`
+
+## Phase 1, Task 4 — Clean Raw Data (`2026-12-14`)
+- **What we did:** Wrote `src/clean_films.py` to clean `data/films_raw.csv` without modifying it.
+- **Outputs:**
+  - `data/films_clean.csv` — 494 kept rows with 3 quality flags (`low_votes`: 28, `short_overview`: 4, `missing_cast`: 1).
+  - `data/films_rejected.csv` — 6 rejected rows (`vote_count_0`: 6, `release_year_2027_or_later`: 3) with `reject_reason`.
+- **Rules applied:** Removed invisible/zero-width characters, collapsed spaces, normalized `cn` → `zh`, and enforced the quality gate.
+
+## Phase 1, Task 5 — Scale Up Fetch (`2026-12-14`)
+- **What we did:** Wrote `src/fetch_films_v2.py` using TMDB's `/discover/movie` endpoint (one language at a time, sorted by `vote_count.desc`, `include_adult=false`) with `append_to_response=credits,keywords,release_dates` and 100-film checkpointing.
+- **Output & snapshot:** `data/films_raw_v2.csv` and `data/snapshots/films_raw_v2_2026-12-14.csv` (**5,254 films**, **20 columns**, **22 languages**).
+- **Language balance:** English capped at 2,000; 17 languages hit their 180 cap; 8 languages (`bn`, `id`, `kn`, `ml`, `mr`, `ta`, `te`, `th`) used the lowered 20-vote minimum.
+- **Empty field check:** `keywords`: 561 empty, `overview`: 1 empty, `director`: 2 empty, `certification`: 2,100 empty.
