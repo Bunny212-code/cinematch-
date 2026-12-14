@@ -1,0 +1,22 @@
+# Environment variables (secrets like API keys)
+.env
+
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Large data files
+data/*.csv
+data/*.tsv
+data/*.parquet
+data/*.json
+data/*.sqlite
+data/*.db
+data/*.npy
+data/*.npz
+data/*.pkl
+data/*.pickle

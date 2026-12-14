@@ -1,0 +1,135 @@
+# PLAN.md: Film Recommendation System
+
+Read this file at the start of every session. Follow it strictly.
+
+## Project goal
+
+A professional, Netflix-style film recommendation website with a global catalog. The user either lists films they like or searches for a film, and the system recommends related films.
+
+Top priority: **precision over quantity**. If the system is not confident, it shows fewer recommendations instead of bad ones. A recommendation must never be unrelated to the input film.
+
+## About the developer (important)
+
+The developer is a beginner in coding, data science, and math, and works solo. Therefore:
+
+- Work on **one small task at a time**. Never build several phases at once.
+- After every task, **explain in simple words** what the code does and why, as if to a beginner. Avoid jargon, or define it right away.
+- Prefer well-known libraries over custom algorithms.
+- Keep code simple, readable, and commented.
+- If a task is big, split it and ask before proceeding.
+
+## Rules for the AI agent
+
+1. Do only the current task. Do not jump ahead to later phases.
+2. Never put API keys or secrets in code. Use a `.env` file that is listed in `.gitignore`.
+3. Before installing many packages, rewriting many files, or changing the architecture, stop and ask for confirmation, with a reason.
+4. Every feature gets a simple test or a check script.
+5. Never invent film data. All film data comes from the real sources in the data plan.
+6. Keep the project folder organized (`data/`, `src/`, `notebooks/`, `tests/`, `docs/`).
+7. Suggest a Git commit message after every working step.
+8. Record decisions and explanations in `NOTES.md`.
+
+## Tech stack
+
+- Python for data and the recommender (pandas, scikit-learn, sentence-transformers)
+- PostgreSQL later, with pgvector for similarity search (start with CSV or SQLite)
+- FastAPI for the backend API
+- React or Next.js for the website
+- Google Colab for heavy one-time computing, such as embedding thousands of plots
+
+## Data sources
+
+- Film metadata: TMDB API (check commercial-use terms and attribution before the client launch)
+- Ratings for development and benchmarking: MovieLens (non-commercial license, so for development only)
+- Own ratings: collected through onboarding and rating widgets on the site
+
+## Quality gate for recommendable films
+
+A film can be recommended only if it has all of these:
+- a real plot overview (not empty or tiny)
+- genres and a language
+- a minimum number of votes
+- a clean, deduplicated ID
+
+Films that fail remain searchable but are never recommended.
+
+## Strict relevance guardrails
+
+- Minimum similarity threshold. Below it, show fewer results.
+- Language, age-rating, and already-seen filters.
+- Franchise and remake rules defined explicitly.
+- Popularity-bias control so world cinema is not drowned out.
+- A confidence score and a short explanation for every recommendation.
+- A blocklist and manual override file for fixing bad matches without retraining.
+
+## Roadmap
+
+### Phase 1: Data foundation
+
+Tasks, one at a time:
+1. Project setup: folder structure, virtual environment, `.gitignore`, `.env` with a placeholder key.
+2. Fetch 500 popular films from TMDB and save them to a CSV (title, original title, year, languages, genres, overview, cast, director, vote count, TMDB ID).
+3. Look at the data: how many rows, how many missing plots, any duplicates.
+4. Cleaning script: apply the quality gate, remove duplicates, normalize languages and genres.
+5. Scale the fetch up gradually (5k, then 10k to 20k quality films).
+6. Save a versioned snapshot of the cleaned data.
+
+Exit check: a clean dataset with documented counts and the rules used.
+
+### Phase 2: Content-based engine
+
+Tasks:
+1. Turn each film (plot, genres, keywords) into a vector using a multilingual sentence-transformer model (run in Colab).
+2. Save the vectors.
+3. Write a function: given a film, find the most similar films using cosine similarity.
+4. Add the similarity threshold and filters.
+5. Add a short "reason" to each result (shared director, genres, themes).
+6. Write a script that prints recommendations for about 100 well-known films so they can be judged by eye.
+
+Exit check: spot checks look right, and results beat a "most popular films" baseline.
+
+### Phase 3: API and search
+
+Tasks:
+1. FastAPI endpoint: given a film ID, return recommendations with reasons and confidence.
+2. Search endpoint with typo tolerance.
+3. Cache precomputed "more like this" lists.
+4. Tests for the endpoints.
+
+Exit check: fast, tested endpoints.
+
+### Phase 4: Website MVP
+
+Tasks:
+1. Pages: home, search results, film detail with "More like this".
+2. Onboarding: pick 5 to 10 liked films.
+3. Accounts (simple email login), ratings, likes, dislikes, "not interested".
+4. Deploy on free tiers.
+
+Exit check: deployed site that works end to end.
+
+### Phase 5: Evaluation report
+
+1. Offline metrics: Precision@K, Recall@K, NDCG, coverage, diversity.
+2. Human review of a sample of recommendations.
+3. Write the report with results against agreed targets.
+
+### Later releases
+
+- Release 2: item-based collaborative filtering and a hybrid blend, once real ratings exist.
+- Release 3: matrix factorization for personalization, catalog expansion in gated batches, admin dashboard, monitoring, A/B testing support.
+
+## Learning path (concepts to understand before each phase)
+
+- Before Phase 1: what an API is, what a CSV is, what a dataframe is.
+- Before Phase 2: what a vector is, what an embedding is, what cosine similarity means.
+- Before Phase 3: what an API endpoint is, what caching is.
+- Before Release 2: what a rating matrix is, what "people who liked X also liked Y" means mathematically.
+- Evaluation: what precision and recall mean, in plain words.
+
+## Definition of done for each task
+
+- It runs without errors.
+- A check or test exists.
+- It is explained in `NOTES.md` in simple words.
+- It is committed to Git.

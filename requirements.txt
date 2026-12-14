@@ -1,0 +1,4 @@
+# Core packages for Phase 1 (Data foundation)
+python-dotenv
+requests
+pandas
