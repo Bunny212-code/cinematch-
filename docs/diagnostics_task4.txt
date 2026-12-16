@@ -1,0 +1,71 @@
+=== STEP 1A: INCEPTION (27205) FRANCHISE CAP DIAGNOSTICS ===
+Total candidates surviving filters before franchise cap: 879
+Total candidates removed by franchise cap (>2): 43
+  - Removed [605] The Matrix Revolutions (2003) | pre_cap_rank=21, score=0.6625, sim=0.5578, key='coll:2344' | Kept: [624860] The Matrix Resurrections (rank=7, score=0.7008); [604] The Matrix Reloaded (rank=18, score=0.6665)
+  - Removed [49026] The Dark Knight Rises (2012) | pre_cap_rank=51, score=0.6428, sim=0.5220, key='coll:263' | Kept: [272] Batman Begins (rank=20, score=0.6632); [155] The Dark Knight (rank=37, score=0.6511)
+  - Removed [49040] The Bourne Legacy (2012) | pre_cap_rank=103, score=0.6197, sim=0.5627, key='coll:31562' | Kept: [324668] Jason Bourne (rank=42, score=0.6478); [2501] The Bourne Identity (rank=87, score=0.6250)
+  - Removed [603] The Matrix (1999) | pre_cap_rank=127, score=0.6143, sim=0.4684, key='coll:2344' | Kept: [624860] The Matrix Resurrections (rank=7, score=0.7008); [604] The Matrix Reloaded (rank=18, score=0.6665)
+  - Removed [2502] The Bourne Supremacy (2004) | pre_cap_rank=129, score=0.6131, sim=0.5446, key='coll:31562' | Kept: [324668] Jason Bourne (rank=42, score=0.6478); [2501] The Bourne Identity (rank=87, score=0.6250)
+  - Removed [294254] Maze Runner: The Scorch Trials (2015) | pre_cap_rank=173, score=0.6008, sim=0.4972, key='coll:295130' | Kept: [198663] The Maze Runner (rank=36, score=0.6513); [336843] Maze Runner: The Death Cure (rank=164, score=0.6040)
+  - Removed [15472] The Girl with the Dragon Tattoo (2009) | pre_cap_rank=185, score=0.5988, sim=0.5197, key='coll:24761' | Kept: [33613] The Girl Who Kicked the Hornet's Nest (rank=91, score=0.6234); [24253] The Girl Who Played with Fire (rank=138, score=0.6114)
+  - Removed [13804] Fast & Furious (2009) | pre_cap_rank=186, score=0.5982, sim=0.4939, key='coll:9485' | Kept: [337339] The Fate of the Furious (rank=23, score=0.6616); [51497] Fast Five (rank=86, score=0.6252)
+  - Removed [168259] Furious 7 (2015) | pre_cap_rank=199, score=0.5956, sim=0.4784, key='coll:9485' | Kept: [337339] The Fate of the Furious (rank=23, score=0.6616); [51497] Fast Five (rank=86, score=0.6252)
+  - Removed [262504] Allegiant (2016) | pre_cap_rank=202, score=0.5938, sim=0.4957, key='coll:283579' | Kept: [262500] Insurgent (rank=25, score=0.6597); [157350] Divergent (rank=97, score=0.6208)
+  - Removed [10764] Quantum of Solace (2008) | pre_cap_rank=226, score=0.5882, sim=0.5135, key='coll:645' | Kept: [206647] Spectre (rank=214, score=0.5916); [37724] Skyfall (rank=219, score=0.5901)
+  - Removed [385687] Fast X (2023) | pre_cap_rank=244, score=0.5859, sim=0.4913, key='coll:9485' | Kept: [337339] The Fate of the Furious (rank=23, score=0.6616); [51497] Fast Five (rank=86, score=0.6252)
+  - Removed [56292] Mission: Impossible - Ghost Protocol (2011) | pre_cap_rank=259, score=0.5840, sim=0.5012, key='coll:87359' | Kept: [956] Mission: Impossible III (rank=102, score=0.6198); [954] Mission: Impossible (rank=193, score=0.5970)
+  - Removed [458156] John Wick: Chapter 3 - Parabellum (2019) | pre_cap_rank=284, score=0.5794, sim=0.4578, key='coll:404609' | Kept: [324552] John Wick: Chapter 2 (rank=80, score=0.6275); [603692] John Wick: Chapter 4 (rank=89, score=0.6239)
+  - Removed [2503] The Bourne Ultimatum (2007) | pre_cap_rank=307, score=0.5759, sim=0.5037, key='coll:31562' | Kept: [324668] Jason Bourne (rank=42, score=0.6478); [2501] The Bourne Identity (rank=87, score=0.6250)
+  - Removed [245891] John Wick (2014) | pre_cap_rank=315, score=0.5744, sim=0.4725, key='coll:404609' | Kept: [324552] John Wick: Chapter 2 (rank=80, score=0.6275); [603692] John Wick: Chapter 4 (rank=89, score=0.6239)
+  - Removed [385128] F9 (2021) | pre_cap_rank=319, score=0.5740, sim=0.4665, key='coll:9485' | Kept: [337339] The Fate of the Furious (rank=23, score=0.6616); [51497] Fast Five (rank=86, score=0.6252)
+  - Removed [584] 2 Fast 2 Furious (2003) | pre_cap_rank=325, score=0.5729, sim=0.4622, key='coll:9485' | Kept: [337339] The Fate of the Furious (rank=23, score=0.6616); [51497] Fast Five (rank=86, score=0.6252)
+  - Removed [11917] Saw V (2008) | pre_cap_rank=363, score=0.5660, sim=0.5375, key='coll:656' | Kept: [176] Saw (rank=121, score=0.6153); [214] Saw III (rank=243, score=0.5861)
+  - Removed [663] Saw IV (2007) | pre_cap_rank=376, score=0.5633, sim=0.5279, key='coll:656' | Kept: [176] Saw (rank=121, score=0.6153); [214] Saw III (rank=243, score=0.5861)
+  - Removed [575265] Mission: Impossible - The Final Reckoning (2025) | pre_cap_rank=405, score=0.5594, sim=0.5421, key='coll:87359' | Kept: [956] Mission: Impossible III (rank=102, score=0.6198); [954] Mission: Impossible (rank=193, score=0.5970)
+  - Removed [955] Mission: Impossible II (2000) | pre_cap_rank=416, score=0.5581, sim=0.4830, key='coll:87359' | Kept: [956] Mission: Impossible III (rank=102, score=0.6198); [954] Mission: Impossible (rank=193, score=0.5970)
+  - Removed [177677] Mission: Impossible - Rogue Nation (2015) | pre_cap_rank=431, score=0.5549, sim=0.4636, key='coll:87359' | Kept: [956] Mission: Impossible III (rank=102, score=0.6198); [954] Mission: Impossible (rank=193, score=0.5970)
+  - Removed [8681] Taken (2008) | pre_cap_rank=434, score=0.5539, sim=0.4569, key='coll:135483' | Kept: [260346] Taken 3 (rank=55, score=0.6410); [82675] Taken 2 (rank=211, score=0.5919)
+  - Removed [41439] Saw 3D (2010) | pre_cap_rank=465, score=0.5490, sim=0.5229, key='coll:656' | Kept: [176] Saw (rank=121, score=0.6153); [214] Saw III (rank=243, score=0.5861)
+  - Removed [163] Ocean's Twelve (2004) | pre_cap_rank=468, score=0.5485, sim=0.4641, key='coll:304' | Kept: [161] Ocean's Eleven (rank=93, score=0.6220); [298] Ocean's Thirteen (rank=268, score=0.5830)
+  - Removed [9740] Hannibal (2001) | pre_cap_rank=484, score=0.5464, sim=0.4909, key='coll:9743' | Kept: [274] The Silence of the Lambs (rank=196, score=0.5965); [9533] Red Dragon (rank=477, score=0.5470)
+  - Removed [942] Lethal Weapon 2 (1989) | pre_cap_rank=506, score=0.5436, sim=0.4761, key='coll:945' | Kept: [943] Lethal Weapon 3 (rank=435, score=0.5539); [941] Lethal Weapon (rank=478, score=0.5469)
+  - Removed [575264] Mission: Impossible - Dead Reckoning Part One (2023) | pre_cap_rank=509, score=0.5434, sim=0.4861, key='coll:87359' | Kept: [956] Mission: Impossible III (rank=102, score=0.6198); [954] Mission: Impossible (rank=193, score=0.5970)
+  - Removed [17478] Dhoom (2004) | pre_cap_rank=523, score=0.5411, sim=0.4811, key='coll:44976' | Kept: [14194] Dhoom 2 (rank=235, score=0.5867); [44977] Dhoom 3 (rank=399, score=0.5607)
+  - Removed [710] GoldenEye (1995) | pre_cap_rank=535, score=0.5396, sim=0.4947, key='coll:645' | Kept: [206647] Spectre (rank=214, score=0.5916); [37724] Skyfall (rank=219, score=0.5901)
+  - Removed [290859] Terminator: Dark Fate (2019) | pre_cap_rank=543, score=0.5380, sim=0.4526, key='coll:528' | Kept: [87101] Terminator Genisys (rank=81, score=0.6271); [534] Terminator Salvation (rank=203, score=0.5931)
+  - Removed [21072] Zero Tolerance (1999) | pre_cap_rank=550, score=0.5376, sim=0.5171, key='coll:24717' | Kept: [21041] The Third Wave (rank=169, score=0.6022); [21040] Executive Protection (rank=499, score=0.5443)
+  - Removed [47964] A Good Day to Die Hard (2013) | pre_cap_rank=589, score=0.5313, sim=0.4534, key='coll:1570' | Kept: [562] Die Hard (rank=360, score=0.5666); [1571] Live Free or Die Hard (rank=380, score=0.5629)
+  - Removed [476669] The King's Man (2021) | pre_cap_rank=595, score=0.5303, sim=0.4732, key='coll:391860' | Kept: [207703] Kingsman: The Secret Service (rank=112, score=0.6171); [343668] Kingsman: The Golden Circle (rank=142, score=0.6103)
+  - Removed [36669] Die Another Day (2002) | pre_cap_rank=612, score=0.5282, sim=0.4906, key='coll:645' | Kept: [206647] Spectre (rank=214, score=0.5916); [37724] Skyfall (rank=219, score=0.5901)
+  - Removed [244049] Drishyam (2013) | pre_cap_rank=628, score=0.5259, sim=0.4553, key='coll:787649' | Kept: [706872] Drishyam 2 (rank=305, score=0.5761); [847742] Drishyam 3 (rank=539, score=0.5392)
+  - Removed [714] Tomorrow Never Dies (1997) | pre_cap_rank=701, score=0.5152, sim=0.4840, key='coll:645' | Kept: [206647] Spectre (rank=214, score=0.5916); [37724] Skyfall (rank=219, score=0.5901)
+  - Removed [36643] The World Is Not Enough (1999) | pre_cap_rank=736, score=0.5088, sim=0.4809, key='coll:645' | Kept: [206647] Spectre (rank=214, score=0.5916); [37724] Skyfall (rank=219, score=0.5901)
+  - Removed [811945] HIT: The 2nd Case (2022) | pre_cap_rank=744, score=0.5074, sim=0.4621, key='coll:918344' | Kept: [1060046] HIT: The Third Case (rank=225, score=0.5885); [678391] HIT: The First Case (rank=557, score=0.5369)
+  - Removed [658] Goldfinger (1964) | pre_cap_rank=840, score=0.4781, sim=0.4885, key='coll:645' | Kept: [206647] Spectre (rank=214, score=0.5916); [37724] Skyfall (rank=219, score=0.5901)
+  - Removed [657] From Russia with Love (1963) | pre_cap_rank=848, score=0.4734, sim=0.4962, key='coll:645' | Kept: [206647] Spectre (rank=214, score=0.5916); [37724] Skyfall (rank=219, score=0.5901)
+  - Removed [660] Thunderball (1965) | pre_cap_rank=879, score=0.4331, sim=0.4683, key='coll:645' | Kept: [206647] Spectre (rank=214, score=0.5916); [37724] Skyfall (rank=219, score=0.5901)
+
+=== STEP 1B: 23 FILMS WITH < 5 RECOMMENDATIONS (STAGE-BY-STAGE COUNTS) ===
+  [728123] I Am Greta (sv, genres=Documentary) -> sim>=0.45: 5, genre_gate: 0, audience: 0, family_cert: 0, weak_meta: 0, franchise_cap: 0
+  [636565] Rose Island (it, genres=Adventure,Comedy) -> sim>=0.45: 0, genre_gate: 0, audience: 0, family_cert: 0, weak_meta: 0, franchise_cap: 0
+  [310307] The Founder (en, genres=Drama,History) -> sim>=0.45: 0, genre_gate: 0, audience: 0, family_cert: 0, weak_meta: 0, franchise_cap: 0
+  [526477] Debi (bn, genres=Drama,Mystery) -> sim>=0.45: 1, genre_gate: 1, audience: 1, family_cert: 1, weak_meta: 1, franchise_cap: 1
+  [551572] Everything for a Pop Star (pt, genres=Comedy,Music) -> sim>=0.45: 4, genre_gate: 1, audience: 1, family_cert: 1, weak_meta: 1, franchise_cap: 1
+  [137] Groundhog Day (en, genres=Comedy,Fantasy,Romance) -> sim>=0.45: 2, genre_gate: 1, audience: 1, family_cert: 1, weak_meta: 1, franchise_cap: 1
+  [57276] Pina (de, genres=Documentary) -> sim>=0.45: 11, genre_gate: 1, audience: 1, family_cert: 1, weak_meta: 1, franchise_cap: 1
+  [489763] The Keeper (de, genres=Drama,History,War) -> sim>=0.45: 1, genre_gate: 1, audience: 1, family_cert: 1, weak_meta: 1, franchise_cap: 1
+  [424694] Bohemian Rhapsody (en, genres=Drama,Music) -> sim>=0.45: 2, genre_gate: 2, audience: 2, family_cert: 2, weak_meta: 2, franchise_cap: 2
+  [31855] Destined for Blues (pl, genres=Drama,History,Music) -> sim>=0.45: 2, genre_gate: 2, audience: 2, family_cert: 2, weak_meta: 2, franchise_cap: 2
+  [39266] Triumph of the Will (de, genres=Documentary) -> sim>=0.45: 100, genre_gate: 2, audience: 2, family_cert: 2, weak_meta: 2, franchise_cap: 2
+  [429197] Vice (en, genres=Drama) -> sim>=0.45: 6, genre_gate: 2, audience: 2, family_cert: 2, weak_meta: 2, franchise_cap: 2
+  [436931] Pokémon the Movie: I Choose You! (ja, genres=Adventure,Animation,Family,Fantasy) -> sim>=0.45: 7, genre_gate: 7, audience: 7, family_cert: 4, weak_meta: 4, franchise_cap: 3
+  [315009] Rudhramadevi (te, genres=Action,Drama,History) -> sim>=0.45: 3, genre_gate: 3, audience: 3, family_cert: 3, weak_meta: 3, franchise_cap: 3
+  [248507] Superchondriac (fr, genres=Comedy) -> sim>=0.45: 4, genre_gate: 3, audience: 3, family_cert: 3, weak_meta: 3, franchise_cap: 3
+  [84254] The Adventures of Sherlock Holmes and Dr. Watson: The Hound of the Baskervilles - Part 1 (ru, genres=Adventure,Crime,Mystery,TV Movie) -> sim>=0.45: 3, genre_gate: 3, audience: 3, family_cert: 3, weak_meta: 3, franchise_cap: 3
+  [45269] The King's Speech (en, genres=Drama,History) -> sim>=0.45: 3, genre_gate: 3, audience: 3, family_cert: 3, weak_meta: 3, franchise_cap: 3
+  [379998] Becoming Zlatan (sv, genres=Documentary) -> sim>=0.45: 22, genre_gate: 4, audience: 4, family_cert: 4, weak_meta: 4, franchise_cap: 4
+  [26317] Man with a Movie Camera (ru, genres=Documentary) -> sim>=0.45: 132, genre_gate: 4, audience: 4, family_cert: 4, weak_meta: 4, franchise_cap: 4
+  [828508] Return (es, genres=Documentary) -> sim>=0.45: 12, genre_gate: 4, audience: 4, family_cert: 4, weak_meta: 4, franchise_cap: 4
+  [49098] Talking Heads (pl, genres=Documentary) -> sim>=0.45: 53, genre_gate: 4, audience: 4, family_cert: 4, weak_meta: 4, franchise_cap: 4
+  [303542] The Invisible Boy (it, genres=Family,Fantasy,Science Fiction) -> sim>=0.45: 38, genre_gate: 10, audience: 10, family_cert: 4, weak_meta: 4, franchise_cap: 4
+  [9398] Zoolander (en, genres=Comedy) -> sim>=0.45: 6, genre_gate: 4, audience: 4, family_cert: 4, weak_meta: 4, franchise_cap: 4

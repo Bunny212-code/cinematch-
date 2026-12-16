@@ -1,0 +1,633 @@
+=== EVALUATION: gate=hard | QUALITY_WEIGHT=0.15 ===
+
+Query: Inception [tmdb_id=27205]
+  Found (all lists, 0): (none)
+  Found (main list, 0): (none)
+  Missing (4): Shutter Island, The Prestige, The Matrix, Memento
+  Violations (0): (none)
+
+Query: Interstellar [tmdb_id=157336]
+  Found (all lists, 1): The Martian
+  Found (main list, 1): The Martian
+  Missing (3): Arrival, Gravity, Contact
+  Violations (0): (none)
+
+Query: Parasite [tmdb_id=496243]
+  Found (all lists, 3): Burning, Shoplifters, Memories of Murder
+  Found (main list, 3): Burning, Shoplifters, Memories of Murder
+  Missing (1): Oldboy
+  Violations (0): (none)
+
+Query: The Dark Knight [tmdb_id=155]
+  Found (all lists, 2): Joker, The Batman
+  Found (main list, 2): Joker, The Batman
+  Missing (1): Se7en
+  Violations (0): (none)
+
+Query: Toy Story [tmdb_id=862]
+  Found (all lists, 2): Inside Out, Up
+  Found (main list, 2): Inside Out, Up
+  Missing (3): Monsters, Inc., Finding Nemo, Coco
+  Violations (0): (none)
+
+Query: Frozen [tmdb_id=109445]
+  Found (all lists, 2): Tangled, Beauty and the Beast
+  Found (main list, 2): Tangled, Beauty and the Beast
+  Missing (2): Moana, Encanto
+  Violations (0): (none)
+
+Query: The Godfather [tmdb_id=238]
+  Found (all lists, 3): GoodFellas, Scarface, Casino
+  Found (main list, 3): GoodFellas, Scarface, Casino
+  Missing (1): Heat
+  Violations (0): (none)
+
+Query: Spirited Away [tmdb_id=129]
+  Found (all lists, 3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Found (main list, 3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Train to Busan [tmdb_id=396535]
+  Found (all lists, 3): Seoul Station, #Alive, 28 Days Later
+  Found (main list, 3): Seoul Station, #Alive, 28 Days Later
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Drishyam [tmdb_id=352173]
+  Found (all lists, 1): Talaash
+  Found (main list, 1): Talaash
+  Missing (1): Prisoners
+  Violations (0): (none)
+
+=== TOTALS ===
+Total hits (all lists): 20 / 36
+Total hits (main list): 20 / 36
+Total violations:       0
+Low-votes in top-10s:   1
+Top-20 main hits (diagnostic): 21 / 36
+
+=== EVALUATION: gate=hard | QUALITY_WEIGHT=0.25 ===
+
+Query: Inception [tmdb_id=27205]
+  Found (all lists, 0): (none)
+  Found (main list, 0): (none)
+  Missing (4): Shutter Island, The Prestige, The Matrix, Memento
+  Violations (0): (none)
+
+Query: Interstellar [tmdb_id=157336]
+  Found (all lists, 1): The Martian
+  Found (main list, 1): The Martian
+  Missing (3): Arrival, Gravity, Contact
+  Violations (0): (none)
+
+Query: Parasite [tmdb_id=496243]
+  Found (all lists, 3): Burning, Shoplifters, Memories of Murder
+  Found (main list, 3): Burning, Shoplifters, Memories of Murder
+  Missing (1): Oldboy
+  Violations (0): (none)
+
+Query: The Dark Knight [tmdb_id=155]
+  Found (all lists, 2): Joker, The Batman
+  Found (main list, 2): Joker, The Batman
+  Missing (1): Se7en
+  Violations (0): (none)
+
+Query: Toy Story [tmdb_id=862]
+  Found (all lists, 2): Inside Out, Up
+  Found (main list, 2): Inside Out, Up
+  Missing (3): Monsters, Inc., Finding Nemo, Coco
+  Violations (0): (none)
+
+Query: Frozen [tmdb_id=109445]
+  Found (all lists, 2): Tangled, Beauty and the Beast
+  Found (main list, 2): Tangled, Beauty and the Beast
+  Missing (2): Moana, Encanto
+  Violations (0): (none)
+
+Query: The Godfather [tmdb_id=238]
+  Found (all lists, 3): GoodFellas, Scarface, Casino
+  Found (main list, 3): GoodFellas, Scarface, Casino
+  Missing (1): Heat
+  Violations (0): (none)
+
+Query: Spirited Away [tmdb_id=129]
+  Found (all lists, 3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Found (main list, 3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Train to Busan [tmdb_id=396535]
+  Found (all lists, 3): Seoul Station, #Alive, 28 Days Later
+  Found (main list, 3): Seoul Station, #Alive, 28 Days Later
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Drishyam [tmdb_id=352173]
+  Found (all lists, 1): Talaash
+  Found (main list, 1): Talaash
+  Missing (1): Prisoners
+  Violations (0): (none)
+
+=== TOTALS ===
+Total hits (all lists): 20 / 36
+Total hits (main list): 20 / 36
+Total violations:       0
+Low-votes in top-10s:   0
+Top-20 main hits (diagnostic): 22 / 36
+
+=== EVALUATION: gate=hard | QUALITY_WEIGHT=0.35 ===
+
+Query: Inception [tmdb_id=27205]
+  Found (all lists, 0): (none)
+  Found (main list, 0): (none)
+  Missing (4): Shutter Island, The Prestige, The Matrix, Memento
+  Violations (0): (none)
+
+Query: Interstellar [tmdb_id=157336]
+  Found (all lists, 1): The Martian
+  Found (main list, 1): The Martian
+  Missing (3): Arrival, Gravity, Contact
+  Violations (0): (none)
+
+Query: Parasite [tmdb_id=496243]
+  Found (all lists, 3): Burning, Shoplifters, Memories of Murder
+  Found (main list, 3): Burning, Shoplifters, Memories of Murder
+  Missing (1): Oldboy
+  Violations (0): (none)
+
+Query: The Dark Knight [tmdb_id=155]
+  Found (all lists, 2): Joker, The Batman
+  Found (main list, 2): Joker, The Batman
+  Missing (1): Se7en
+  Violations (0): (none)
+
+Query: Toy Story [tmdb_id=862]
+  Found (all lists, 3): Inside Out, Monsters, Inc., Up
+  Found (main list, 3): Inside Out, Monsters, Inc., Up
+  Missing (2): Finding Nemo, Coco
+  Violations (0): (none)
+
+Query: Frozen [tmdb_id=109445]
+  Found (all lists, 2): Tangled, Beauty and the Beast
+  Found (main list, 2): Tangled, Beauty and the Beast
+  Missing (2): Moana, Encanto
+  Violations (0): (none)
+
+Query: The Godfather [tmdb_id=238]
+  Found (all lists, 3): GoodFellas, Scarface, Casino
+  Found (main list, 3): GoodFellas, Scarface, Casino
+  Missing (1): Heat
+  Violations (0): (none)
+
+Query: Spirited Away [tmdb_id=129]
+  Found (all lists, 3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Found (main list, 3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Train to Busan [tmdb_id=396535]
+  Found (all lists, 3): Seoul Station, #Alive, 28 Days Later
+  Found (main list, 3): Seoul Station, #Alive, 28 Days Later
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Drishyam [tmdb_id=352173]
+  Found (all lists, 0): (none)
+  Found (main list, 0): (none)
+  Missing (2): Talaash, Prisoners
+  Violations (0): (none)
+
+=== TOTALS ===
+Total hits (all lists): 20 / 36
+Total hits (main list): 20 / 36
+Total violations:       0
+Low-votes in top-10s:   0
+Top-20 main hits (diagnostic): 24 / 36
+
+=== EVALUATION: gate=related | QUALITY_WEIGHT=0.15 ===
+
+Query: Inception [tmdb_id=27205]
+  Found (all lists, 0): (none)
+  Found (main list, 0): (none)
+  Missing (4): Shutter Island, The Prestige, The Matrix, Memento
+  Violations (0): (none)
+
+Query: Interstellar [tmdb_id=157336]
+  Found (all lists, 1): The Martian
+  Found (main list, 1): The Martian
+  Missing (3): Arrival, Gravity, Contact
+  Violations (0): (none)
+
+Query: Parasite [tmdb_id=496243]
+  Found (all lists, 3): Burning, Shoplifters, Memories of Murder
+  Found (main list, 3): Burning, Shoplifters, Memories of Murder
+  Missing (1): Oldboy
+  Violations (0): (none)
+
+Query: The Dark Knight [tmdb_id=155]
+  Found (all lists, 2): Joker, The Batman
+  Found (main list, 2): Joker, The Batman
+  Missing (1): Se7en
+  Violations (0): (none)
+
+Query: Toy Story [tmdb_id=862]
+  Found (all lists, 2): Inside Out, Up
+  Found (main list, 2): Inside Out, Up
+  Missing (3): Monsters, Inc., Finding Nemo, Coco
+  Violations (0): (none)
+
+Query: Frozen [tmdb_id=109445]
+  Found (all lists, 2): Tangled, Beauty and the Beast
+  Found (main list, 2): Tangled, Beauty and the Beast
+  Missing (2): Moana, Encanto
+  Violations (0): (none)
+
+Query: The Godfather [tmdb_id=238]
+  Found (all lists, 3): GoodFellas, Scarface, Casino
+  Found (main list, 3): GoodFellas, Scarface, Casino
+  Missing (1): Heat
+  Violations (0): (none)
+
+Query: Spirited Away [tmdb_id=129]
+  Found (all lists, 3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Found (main list, 3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Train to Busan [tmdb_id=396535]
+  Found (all lists, 3): Seoul Station, #Alive, 28 Days Later
+  Found (main list, 3): Seoul Station, #Alive, 28 Days Later
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Drishyam [tmdb_id=352173]
+  Found (all lists, 1): Talaash
+  Found (main list, 1): Talaash
+  Missing (1): Prisoners
+  Violations (0): (none)
+
+=== TOTALS ===
+Total hits (all lists): 20 / 36
+Total hits (main list): 20 / 36
+Total violations:       0
+Low-votes in top-10s:   1
+Top-20 main hits (diagnostic): 21 / 36
+
+=== EVALUATION: gate=related | QUALITY_WEIGHT=0.25 ===
+
+Query: Inception [tmdb_id=27205]
+  Found (all lists, 0): (none)
+  Found (main list, 0): (none)
+  Missing (4): Shutter Island, The Prestige, The Matrix, Memento
+  Violations (0): (none)
+
+Query: Interstellar [tmdb_id=157336]
+  Found (all lists, 1): The Martian
+  Found (main list, 1): The Martian
+  Missing (3): Arrival, Gravity, Contact
+  Violations (0): (none)
+
+Query: Parasite [tmdb_id=496243]
+  Found (all lists, 3): Burning, Shoplifters, Memories of Murder
+  Found (main list, 3): Burning, Shoplifters, Memories of Murder
+  Missing (1): Oldboy
+  Violations (0): (none)
+
+Query: The Dark Knight [tmdb_id=155]
+  Found (all lists, 2): Joker, The Batman
+  Found (main list, 2): Joker, The Batman
+  Missing (1): Se7en
+  Violations (0): (none)
+
+Query: Toy Story [tmdb_id=862]
+  Found (all lists, 2): Inside Out, Up
+  Found (main list, 2): Inside Out, Up
+  Missing (3): Monsters, Inc., Finding Nemo, Coco
+  Violations (0): (none)
+
+Query: Frozen [tmdb_id=109445]
+  Found (all lists, 2): Tangled, Beauty and the Beast
+  Found (main list, 2): Tangled, Beauty and the Beast
+  Missing (2): Moana, Encanto
+  Violations (0): (none)
+
+Query: The Godfather [tmdb_id=238]
+  Found (all lists, 3): GoodFellas, Scarface, Casino
+  Found (main list, 3): GoodFellas, Scarface, Casino
+  Missing (1): Heat
+  Violations (0): (none)
+
+Query: Spirited Away [tmdb_id=129]
+  Found (all lists, 3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Found (main list, 3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Train to Busan [tmdb_id=396535]
+  Found (all lists, 3): Seoul Station, #Alive, 28 Days Later
+  Found (main list, 3): Seoul Station, #Alive, 28 Days Later
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Drishyam [tmdb_id=352173]
+  Found (all lists, 1): Talaash
+  Found (main list, 1): Talaash
+  Missing (1): Prisoners
+  Violations (0): (none)
+
+=== TOTALS ===
+Total hits (all lists): 20 / 36
+Total hits (main list): 20 / 36
+Total violations:       0
+Low-votes in top-10s:   0
+Top-20 main hits (diagnostic): 22 / 36
+
+=== EVALUATION: gate=related | QUALITY_WEIGHT=0.35 ===
+
+Query: Inception [tmdb_id=27205]
+  Found (all lists, 0): (none)
+  Found (main list, 0): (none)
+  Missing (4): Shutter Island, The Prestige, The Matrix, Memento
+  Violations (0): (none)
+
+Query: Interstellar [tmdb_id=157336]
+  Found (all lists, 1): The Martian
+  Found (main list, 1): The Martian
+  Missing (3): Arrival, Gravity, Contact
+  Violations (0): (none)
+
+Query: Parasite [tmdb_id=496243]
+  Found (all lists, 3): Burning, Shoplifters, Memories of Murder
+  Found (main list, 3): Burning, Shoplifters, Memories of Murder
+  Missing (1): Oldboy
+  Violations (0): (none)
+
+Query: The Dark Knight [tmdb_id=155]
+  Found (all lists, 2): Joker, The Batman
+  Found (main list, 2): Joker, The Batman
+  Missing (1): Se7en
+  Violations (0): (none)
+
+Query: Toy Story [tmdb_id=862]
+  Found (all lists, 3): Inside Out, Monsters, Inc., Up
+  Found (main list, 3): Inside Out, Monsters, Inc., Up
+  Missing (2): Finding Nemo, Coco
+  Violations (0): (none)
+
+Query: Frozen [tmdb_id=109445]
+  Found (all lists, 2): Tangled, Beauty and the Beast
+  Found (main list, 2): Tangled, Beauty and the Beast
+  Missing (2): Moana, Encanto
+  Violations (0): (none)
+
+Query: The Godfather [tmdb_id=238]
+  Found (all lists, 3): GoodFellas, Scarface, Casino
+  Found (main list, 3): GoodFellas, Scarface, Casino
+  Missing (1): Heat
+  Violations (0): (none)
+
+Query: Spirited Away [tmdb_id=129]
+  Found (all lists, 3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Found (main list, 3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Train to Busan [tmdb_id=396535]
+  Found (all lists, 3): Seoul Station, #Alive, 28 Days Later
+  Found (main list, 3): Seoul Station, #Alive, 28 Days Later
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Drishyam [tmdb_id=352173]
+  Found (all lists, 0): (none)
+  Found (main list, 0): (none)
+  Missing (2): Talaash, Prisoners
+  Violations (0): (none)
+
+=== TOTALS ===
+Total hits (all lists): 20 / 36
+Total hits (main list): 20 / 36
+Total violations:       0
+Low-votes in top-10s:   0
+Top-20 main hits (diagnostic): 24 / 36
+
+=== EVALUATION: gate=off | QUALITY_WEIGHT=0.15 ===
+
+Query: Inception [tmdb_id=27205]
+  Found (all lists, 0): (none)
+  Found (main list, 0): (none)
+  Missing (4): Shutter Island, The Prestige, The Matrix, Memento
+  Violations (0): (none)
+
+Query: Interstellar [tmdb_id=157336]
+  Found (all lists, 1): The Martian
+  Found (main list, 1): The Martian
+  Missing (3): Arrival, Gravity, Contact
+  Violations (0): (none)
+
+Query: Parasite [tmdb_id=496243]
+  Found (all lists, 3): Burning, Shoplifters, Memories of Murder
+  Found (main list, 3): Burning, Shoplifters, Memories of Murder
+  Missing (1): Oldboy
+  Violations (0): (none)
+
+Query: The Dark Knight [tmdb_id=155]
+  Found (all lists, 2): Joker, The Batman
+  Found (main list, 2): Joker, The Batman
+  Missing (1): Se7en
+  Violations (0): (none)
+
+Query: Toy Story [tmdb_id=862]
+  Found (all lists, 2): Inside Out, Up
+  Found (main list, 2): Inside Out, Up
+  Missing (3): Monsters, Inc., Finding Nemo, Coco
+  Violations (0): (none)
+
+Query: Frozen [tmdb_id=109445]
+  Found (all lists, 2): Tangled, Beauty and the Beast
+  Found (main list, 2): Tangled, Beauty and the Beast
+  Missing (2): Moana, Encanto
+  Violations (0): (none)
+
+Query: The Godfather [tmdb_id=238]
+  Found (all lists, 3): GoodFellas, Scarface, Casino
+  Found (main list, 3): GoodFellas, Scarface, Casino
+  Missing (1): Heat
+  Violations (0): (none)
+
+Query: Spirited Away [tmdb_id=129]
+  Found (all lists, 3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Found (main list, 3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Train to Busan [tmdb_id=396535]
+  Found (all lists, 3): Seoul Station, #Alive, 28 Days Later
+  Found (main list, 3): Seoul Station, #Alive, 28 Days Later
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Drishyam [tmdb_id=352173]
+  Found (all lists, 1): Talaash
+  Found (main list, 1): Talaash
+  Missing (1): Prisoners
+  Violations (0): (none)
+
+=== TOTALS ===
+Total hits (all lists): 20 / 36
+Total hits (main list): 20 / 36
+Total violations:       0
+Low-votes in top-10s:   1
+Top-20 main hits (diagnostic): 21 / 36
+
+=== EVALUATION: gate=off | QUALITY_WEIGHT=0.25 ===
+
+Query: Inception [tmdb_id=27205]
+  Found (all lists, 0): (none)
+  Found (main list, 0): (none)
+  Missing (4): Shutter Island, The Prestige, The Matrix, Memento
+  Violations (0): (none)
+
+Query: Interstellar [tmdb_id=157336]
+  Found (all lists, 1): The Martian
+  Found (main list, 1): The Martian
+  Missing (3): Arrival, Gravity, Contact
+  Violations (0): (none)
+
+Query: Parasite [tmdb_id=496243]
+  Found (all lists, 3): Burning, Shoplifters, Memories of Murder
+  Found (main list, 3): Burning, Shoplifters, Memories of Murder
+  Missing (1): Oldboy
+  Violations (0): (none)
+
+Query: The Dark Knight [tmdb_id=155]
+  Found (all lists, 2): Joker, The Batman
+  Found (main list, 2): Joker, The Batman
+  Missing (1): Se7en
+  Violations (0): (none)
+
+Query: Toy Story [tmdb_id=862]
+  Found (all lists, 2): Inside Out, Up
+  Found (main list, 2): Inside Out, Up
+  Missing (3): Monsters, Inc., Finding Nemo, Coco
+  Violations (0): (none)
+
+Query: Frozen [tmdb_id=109445]
+  Found (all lists, 2): Tangled, Beauty and the Beast
+  Found (main list, 2): Tangled, Beauty and the Beast
+  Missing (2): Moana, Encanto
+  Violations (0): (none)
+
+Query: The Godfather [tmdb_id=238]
+  Found (all lists, 3): GoodFellas, Scarface, Casino
+  Found (main list, 3): GoodFellas, Scarface, Casino
+  Missing (1): Heat
+  Violations (0): (none)
+
+Query: Spirited Away [tmdb_id=129]
+  Found (all lists, 3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Found (main list, 3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Train to Busan [tmdb_id=396535]
+  Found (all lists, 3): Seoul Station, #Alive, 28 Days Later
+  Found (main list, 3): Seoul Station, #Alive, 28 Days Later
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Drishyam [tmdb_id=352173]
+  Found (all lists, 1): Talaash
+  Found (main list, 1): Talaash
+  Missing (1): Prisoners
+  Violations (0): (none)
+
+=== TOTALS ===
+Total hits (all lists): 20 / 36
+Total hits (main list): 20 / 36
+Total violations:       0
+Low-votes in top-10s:   0
+Top-20 main hits (diagnostic): 22 / 36
+
+=== EVALUATION: gate=off | QUALITY_WEIGHT=0.35 ===
+
+Query: Inception [tmdb_id=27205]
+  Found (all lists, 0): (none)
+  Found (main list, 0): (none)
+  Missing (4): Shutter Island, The Prestige, The Matrix, Memento
+  Violations (0): (none)
+
+Query: Interstellar [tmdb_id=157336]
+  Found (all lists, 1): The Martian
+  Found (main list, 1): The Martian
+  Missing (3): Arrival, Gravity, Contact
+  Violations (0): (none)
+
+Query: Parasite [tmdb_id=496243]
+  Found (all lists, 3): Burning, Shoplifters, Memories of Murder
+  Found (main list, 3): Burning, Shoplifters, Memories of Murder
+  Missing (1): Oldboy
+  Violations (0): (none)
+
+Query: The Dark Knight [tmdb_id=155]
+  Found (all lists, 2): Joker, The Batman
+  Found (main list, 2): Joker, The Batman
+  Missing (1): Se7en
+  Violations (0): (none)
+
+Query: Toy Story [tmdb_id=862]
+  Found (all lists, 3): Inside Out, Monsters, Inc., Up
+  Found (main list, 3): Inside Out, Monsters, Inc., Up
+  Missing (2): Finding Nemo, Coco
+  Violations (0): (none)
+
+Query: Frozen [tmdb_id=109445]
+  Found (all lists, 2): Tangled, Beauty and the Beast
+  Found (main list, 2): Tangled, Beauty and the Beast
+  Missing (2): Moana, Encanto
+  Violations (0): (none)
+
+Query: The Godfather [tmdb_id=238]
+  Found (all lists, 3): GoodFellas, Scarface, Casino
+  Found (main list, 3): GoodFellas, Scarface, Casino
+  Missing (1): Heat
+  Violations (0): (none)
+
+Query: Spirited Away [tmdb_id=129]
+  Found (all lists, 3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Found (main list, 3): My Neighbor Totoro, Howl's Moving Castle, Kiki's Delivery Service
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Train to Busan [tmdb_id=396535]
+  Found (all lists, 3): Seoul Station, #Alive, 28 Days Later
+  Found (main list, 3): Seoul Station, #Alive, 28 Days Later
+  Missing (0): (none)
+  Violations (0): (none)
+
+Query: Drishyam [tmdb_id=352173]
+  Found (all lists, 0): (none)
+  Found (main list, 0): (none)
+  Missing (2): Talaash, Prisoners
+  Violations (0): (none)
+
+=== TOTALS ===
+Total hits (all lists): 20 / 36
+Total hits (main list): 20 / 36
+Total violations:       0
+Low-votes in top-10s:   0
+Top-20 main hits (diagnostic): 24 / 36
+
+=== STEP 5: 9-COMBINATION GRID (GENRE_GATE_MODE x QUALITY_WEIGHT) ===
+  gate=hard | QUALITY_WEIGHT=0.15      -> main_hits=20/36, violations=0, low_votes=1, top20_hits=21/36
+  gate=hard | QUALITY_WEIGHT=0.25      -> main_hits=20/36, violations=0, low_votes=0, top20_hits=22/36
+  gate=hard | QUALITY_WEIGHT=0.35      -> main_hits=20/36, violations=0, low_votes=0, top20_hits=24/36
+  gate=related | QUALITY_WEIGHT=0.15   -> main_hits=20/36, violations=0, low_votes=1, top20_hits=21/36
+  gate=related | QUALITY_WEIGHT=0.25   -> main_hits=20/36, violations=0, low_votes=0, top20_hits=22/36
+  gate=related | QUALITY_WEIGHT=0.35   -> main_hits=20/36, violations=0, low_votes=0, top20_hits=24/36
+  gate=off | QUALITY_WEIGHT=0.15       -> main_hits=20/36, violations=0, low_votes=1, top20_hits=21/36
+  gate=off | QUALITY_WEIGHT=0.25       -> main_hits=20/36, violations=0, low_votes=0, top20_hits=22/36
+  gate=off | QUALITY_WEIGHT=0.35       -> main_hits=20/36, violations=0, low_votes=0, top20_hits=24/36
+
+Selected best: gate=related, QUALITY_WEIGHT=0.15 (main_hits=20/36, violations=0, low_votes=1, top20_hits=21/36)

@@ -38,9 +38,20 @@ OTHER_VERSION_MIN_SIM = 0.75
 
 # Minimum similarity thresholds and relative confidence cutoffs
 MIN_SIMILARITY = 0.45
+FALLBACK_MIN_SIMILARITY = 0.35
+MIN_RESULTS_BEFORE_FALLBACK = 5
 RELATIVE_CUTOFF = 0.0
 RELATIVE_CONFIDENCE_HIGH = 0.90
 RELATIVE_CONFIDENCE_MEDIUM = 0.80
+
+# Genre gate modes: "hard", "related", or "off"
+GENRE_GATE_MODE = "related"
+GENRE_GROUPS = (
+    {"Thriller", "Mystery", "Crime", "Horror"},
+    {"Science Fiction", "Fantasy", "Adventure", "Action", "Western"},
+    {"Drama", "Romance", "History", "War", "Music"},
+    {"Animation", "Family", "Comedy"},
+)
 
 # Franchise caps
 MAX_SAME_FRANCHISE = 4
@@ -54,11 +65,12 @@ FAMILY_BLOCKED_CERTS_V1 = {"R", "NC-17", "TV-MA", "X"}
 FAMILY_BLOCKED_CERTS = {"R", "NC-17", "TV-MA", "X", "PG-13", "TV-14"}
 FAMILY_BLOCKED_GENRE = "Horror"
 
-# Default variant (V3b: 20/36 hits, 0 violations)
+# Default variant (updated after Task 4 Step 5 evaluation)
 DEFAULT_EMBEDDINGS_PATH = EMBEDDINGS_V2_PATH
 DEFAULT_GENRE_WEIGHT = GENRE_JACCARD_WEIGHT
 DEFAULT_KEYWORD_WEIGHT = 0.0
-DEFAULT_REQUIRE_SHARED_GENRE = True
+DEFAULT_GENRE_GATE_MODE = GENRE_GATE_MODE
+DEFAULT_QUALITY_WEIGHT = QUALITY_WEIGHT
 DEFAULT_USE_PART_B = True
 DEFAULT_RELATIVE_CUTOFF = RELATIVE_CUTOFF
 DEFAULT_DIRECTOR_BONUS = 0.0
@@ -255,12 +267,24 @@ def build_reason(q_rec: dict, c_rec: dict, kw_doc_freq: Counter) -> str:
     return " | ".join(parts)
 
 
+def passes_genre_gate(q_genres: set[str], c_genres: set[str], mode: str) -> bool:
+    """Check whether candidate genres pass the configured genre gate mode."""
+    if mode == "off":
+        return True
+    if q_genres & c_genres:
+        return True
+    if mode == "related":
+        return any((q_genres & grp) and (c_genres & grp) for grp in GENRE_GROUPS)
+    return False
+
+
 def format_result(
     rec: dict,
     sim: float,
     score: float,
     q_rec: dict,
     kw_doc_freq: Counter,
+    fallback: bool = False,
 ) -> dict:
     """Build a standardized result dictionary for a candidate film."""
     return {
@@ -274,42 +298,50 @@ def format_result(
         "confidence": "low",
         "low_votes": rec["low_votes"],
         "limited_data": rec["missing_keywords"] or rec["low_votes"],
+        "fallback": fallback,
+        "no_good_matches": False,
         "reason": build_reason(q_rec, rec, kw_doc_freq),
         "_franchise_key": rec["franchise_key"],
     }
 
 
-def finalize_list(items: list[dict], best_sim: float) -> None:
-    """Assign relative confidence labels in-place and strip internal keys."""
+def finalize_list(
+    items: list[dict],
+    best_sim: float,
+    no_good_matches: bool = False,
+) -> None:
+    """Assign relative confidence labels (keeping fallback='low') and strip internal keys."""
     for item in items:
-        item["confidence"] = get_relative_confidence(item["similarity"], best_sim)
+        if item.get("fallback"):
+            item["confidence"] = "low"
+        else:
+            item["confidence"] = get_relative_confidence(item["similarity"], best_sim)
+        item["no_good_matches"] = no_good_matches
         item.pop("_franchise_key", None)
 
 
-def recommend(
-    title_or_id: str | int,
-    n: int = 10,
-    embeddings_path: Path | str = DEFAULT_EMBEDDINGS_PATH,
-    genre_weight: float = DEFAULT_GENRE_WEIGHT,
-    keyword_weight: float = DEFAULT_KEYWORD_WEIGHT,
-    require_shared_genre: bool = DEFAULT_REQUIRE_SHARED_GENRE,
-    use_part_b: bool = DEFAULT_USE_PART_B,
-    relative_cutoff: float = DEFAULT_RELATIVE_CUTOFF,
-    director_bonus: float = DEFAULT_DIRECTOR_BONUS,
-    actor_bonus: float = DEFAULT_ACTOR_BONUS,
-    max_actor_bonus: float = DEFAULT_MAX_ACTOR_BONUS,
-    min_similarity: float = MIN_SIMILARITY,
-    exclude_ids: set[int] | None = None,
-    languages: set[str] | None = None,
-    max_audience: str | None = None,
+def _collect_candidates(
+    q_idx: int,
+    q_rec: dict,
+    records: list[dict],
+    sims: np.ndarray,
+    kw_sims: np.ndarray | None,
+    kw_doc_freq: Counter,
+    genre_weight: float,
+    keyword_weight: float,
+    quality_weight: float,
+    genre_gate_mode: str,
+    use_part_b: bool,
+    director_bonus: float,
+    actor_bonus: float,
+    max_actor_bonus: float,
+    min_similarity: float,
+    seen_exclude: set[int],
+    allowed_langs: set[str] | None,
+    max_aud_rank: int | None,
+    fallback: bool = False,
 ) -> tuple[list[dict], list[dict], list[dict]]:
-    """Return (recommendations, same_franchise, other_versions) for a film."""
-    df, embeddings, tfidf_matrix, records, kw_doc_freq = load_catalog(str(embeddings_path))
-    q_idx = find_query_index(df, title_or_id)
-    if q_idx is None:
-        raise ValueError(f"Film not found: {title_or_id}")
-
-    q_rec = records[q_idx]
+    """Collect candidates, same_franchise, and other_versions for one pass."""
     q_titles = q_rec["norm_titles"]
     q_lang = q_rec["lang"]
     q_year = q_rec["year"]
@@ -319,32 +351,20 @@ def recommend(
     q_directors = q_rec["directors_set"]
     q_cast = q_rec["cast_set"]
 
-    sims = embeddings @ embeddings[q_idx]
-    kw_sims = (
-        (tfidf_matrix @ tfidf_matrix[q_idx].T).toarray().ravel()
-        if keyword_weight > 0.0
-        else None
-    )
+    audience_rank = {"family": 0, "general": 1, "mature": 2, "explicit": 3}
+    blocked_certs = FAMILY_BLOCKED_CERTS if use_part_b else FAMILY_BLOCKED_CERTS_V1
 
     other_versions: list[dict] = []
     same_franchise: list[dict] = []
     candidates: list[dict] = []
 
-    seen_exclude = set(exclude_ids) if exclude_ids else set()
-    allowed_langs = {l.strip().lower() for l in languages} if languages else None
-    audience_rank = {"family": 0, "general": 1, "mature": 2, "explicit": 3}
-    max_aud_rank = audience_rank.get(max_audience.strip().lower()) if max_audience else None
-    blocked_certs = FAMILY_BLOCKED_CERTS if use_part_b else FAMILY_BLOCKED_CERTS_V1
-
     for idx, c_rec in enumerate(records):
-        if idx == q_idx:
-            continue
-        if c_rec["tmdb_id"] in seen_exclude:
+        if idx == q_idx or c_rec["tmdb_id"] in seen_exclude:
             continue
 
         sim = float(sims[idx])
         quality = c_rec["quality_part_b"] if use_part_b else c_rec["quality_v3"]
-        score = SIMILARITY_WEIGHT * sim + QUALITY_WEIGHT * quality
+        score = SIMILARITY_WEIGHT * sim + quality_weight * quality
 
         c_year = c_rec["year"]
         if q_year is not None and c_year is not None and abs(c_year - q_year) > ERA_PENALTY_MAX_YEAR_DIFF:
@@ -368,15 +388,15 @@ def recommend(
         same_director = bool(q_directors & c_rec["directors_set"])
         diff_lang = c_rec["lang"] != q_lang
         if same_title or (same_director and diff_lang and sim >= OTHER_VERSION_MIN_SIM):
-            other_versions.append(format_result(c_rec, sim, score, q_rec, kw_doc_freq))
+            other_versions.append(format_result(c_rec, sim, score, q_rec, kw_doc_freq, fallback))
             continue
 
         # 2. Same franchise
         if q_coll and c_rec["coll_id"] == q_coll:
-            same_franchise.append(format_result(c_rec, sim, score, q_rec, kw_doc_freq))
+            same_franchise.append(format_result(c_rec, sim, score, q_rec, kw_doc_freq, fallback))
             continue
 
-        # 3. Audience compatibility guard
+        # 3. Audience compatibility guard (never relaxed)
         cand_audience = c_rec["audience"]
         if q_audience == "family":
             if (
@@ -388,12 +408,12 @@ def recommend(
         if q_audience in ("mature", "explicit") and cand_audience == "family":
             continue
 
-        # 4. Weak-metadata gate
+        # 4. Weak-metadata gate (never relaxed)
         if c_rec["missing_keywords"] and c_rec["short_overview"]:
             continue
 
-        # 5. Shared-genre gate
-        if require_shared_genre and not shared_genres:
+        # 5. Genre gate
+        if not passes_genre_gate(q_genres, c_genres, genre_gate_mode):
             continue
 
         # 6. Absolute minimum similarity & optional user filters
@@ -404,7 +424,74 @@ def recommend(
         if max_aud_rank is not None and audience_rank.get(cand_audience, 1) > max_aud_rank:
             continue
 
-        candidates.append(format_result(c_rec, sim, score, q_rec, kw_doc_freq))
+        candidates.append(format_result(c_rec, sim, score, q_rec, kw_doc_freq, fallback))
+
+    return candidates, same_franchise, other_versions
+
+
+def recommend(
+    title_or_id: str | int,
+    n: int = 10,
+    embeddings_path: Path | str = DEFAULT_EMBEDDINGS_PATH,
+    genre_weight: float = DEFAULT_GENRE_WEIGHT,
+    keyword_weight: float = DEFAULT_KEYWORD_WEIGHT,
+    quality_weight: float = DEFAULT_QUALITY_WEIGHT,
+    genre_gate_mode: str = DEFAULT_GENRE_GATE_MODE,
+    require_shared_genre: bool | None = None,
+    use_part_b: bool = DEFAULT_USE_PART_B,
+    relative_cutoff: float = DEFAULT_RELATIVE_CUTOFF,
+    director_bonus: float = DEFAULT_DIRECTOR_BONUS,
+    actor_bonus: float = DEFAULT_ACTOR_BONUS,
+    max_actor_bonus: float = DEFAULT_MAX_ACTOR_BONUS,
+    min_similarity: float = MIN_SIMILARITY,
+    enable_fallback: bool = True,
+    exclude_ids: set[int] | None = None,
+    languages: set[str] | None = None,
+    max_audience: str | None = None,
+) -> tuple[list[dict], list[dict], list[dict]]:
+    """Return (recommendations, same_franchise, other_versions) for a film."""
+    if require_shared_genre is not None:
+        genre_gate_mode = "hard" if require_shared_genre else "off"
+
+    df, embeddings, tfidf_matrix, records, kw_doc_freq = load_catalog(str(embeddings_path))
+    q_idx = find_query_index(df, title_or_id)
+    if q_idx is None:
+        raise ValueError(f"Film not found: {title_or_id}")
+
+    q_rec = records[q_idx]
+    sims = embeddings @ embeddings[q_idx]
+    kw_sims = (
+        (tfidf_matrix @ tfidf_matrix[q_idx].T).toarray().ravel()
+        if keyword_weight > 0.0
+        else None
+    )
+
+    seen_exclude = set(exclude_ids) if exclude_ids else set()
+    allowed_langs = {l.strip().lower() for l in languages} if languages else None
+    audience_rank = {"family": 0, "general": 1, "mature": 2, "explicit": 3}
+    max_aud_rank = audience_rank.get(max_audience.strip().lower()) if max_audience else None
+
+    candidates, same_franchise, other_versions = _collect_candidates(
+        q_idx,
+        q_rec,
+        records,
+        sims,
+        kw_sims,
+        kw_doc_freq,
+        genre_weight,
+        keyword_weight,
+        quality_weight,
+        genre_gate_mode,
+        use_part_b,
+        director_bonus,
+        actor_bonus,
+        max_actor_bonus,
+        min_similarity,
+        seen_exclude,
+        allowed_langs,
+        max_aud_rank,
+        fallback=False,
+    )
 
     best_sim = max((c["similarity"] for c in candidates), default=0.0)
     if relative_cutoff > 0.0 and best_sim > 0.0:
@@ -418,18 +505,54 @@ def recommend(
     candidates.sort(key=lambda r: r["score"], reverse=True)
     recommendations: list[dict] = []
     franchise_counts: dict[str, int] = {}
+    selected_ids: set[int] = set()
     for item in candidates:
         fkey = item["_franchise_key"]
         if franchise_counts.get(fkey, 0) >= MAX_PER_FRANCHISE_IN_RECS:
             continue
         franchise_counts[fkey] = franchise_counts.get(fkey, 0) + 1
         recommendations.append(item)
+        selected_ids.add(item["tmdb_id"])
         if len(recommendations) >= n:
             break
 
+    # Step 4: Fallback if fewer than MIN_RESULTS_BEFORE_FALLBACK (5)
+    if enable_fallback and len(recommendations) < min(n, MIN_RESULTS_BEFORE_FALLBACK):
+        fb_candidates, _, _ = _collect_candidates(
+            q_idx,
+            q_rec,
+            records,
+            sims,
+            kw_sims,
+            kw_doc_freq,
+            genre_weight,
+            keyword_weight,
+            quality_weight,
+            "off",
+            use_part_b,
+            director_bonus,
+            actor_bonus,
+            max_actor_bonus,
+            min(min_similarity, FALLBACK_MIN_SIMILARITY),
+            seen_exclude | selected_ids,
+            allowed_langs,
+            max_aud_rank,
+            fallback=True,
+        )
+        fb_candidates.sort(key=lambda r: r["score"], reverse=True)
+        for item in fb_candidates:
+            fkey = item["_franchise_key"]
+            if franchise_counts.get(fkey, 0) >= MAX_PER_FRANCHISE_IN_RECS:
+                continue
+            franchise_counts[fkey] = franchise_counts.get(fkey, 0) + 1
+            recommendations.append(item)
+            if len(recommendations) >= n:
+                break
+
+    no_good = len(recommendations) < min(n, MIN_RESULTS_BEFORE_FALLBACK)
     ref_sim = best_sim if best_sim > 0.0 else 1.0
-    finalize_list(recommendations, ref_sim)
-    finalize_list(same_franchise, ref_sim)
-    finalize_list(other_versions, ref_sim)
+    finalize_list(recommendations, ref_sim, no_good_matches=no_good)
+    finalize_list(same_franchise, ref_sim, no_good_matches=False)
+    finalize_list(other_versions, ref_sim, no_good_matches=False)
 
     return recommendations, same_franchise, other_versions

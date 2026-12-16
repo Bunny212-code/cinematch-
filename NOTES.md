@@ -150,3 +150,17 @@
   - Checked all **5,251** films: **0** self-recommendations, **0** audience mismatches, **0** duplicate IDs, **0** franchise-cap violations, **0** weak-metadata leaks.
   - Low-votes top-10 slots: **1,041 / 52,229 (1.99%)**; average list length: **9.95**; films with `< 5` recommendations: **23**.
 - **Evaluation re-check:** `src/evaluate.py` confirmed **20/36 hits, 0 violations** unchanged.
+
+## Phase 2, Task 4 (Finishing) — Genre Gate Modes, Quality Weight & Fallback (`2026-12-16`)
+- **Step 1 (Diagnostics → `docs/diagnostics_task4.txt`):**
+  - *Inception* (`27205`): Franchise cap (`> 2`) removed 43 candidates; *The Matrix* (`603`, pre-cap rank 127, score `0.6143`) was dropped because `coll:2344` slots were taken by *The Matrix Resurrections* (rank 7, `0.7008`) and *The Matrix Reloaded* (rank 18, `0.6665`).
+  - Of the 23 short-list films (`< 5` recs), lists were emptied either by `sim >= 0.45` leaving 0–4 films or by `hard` genre gate on `Documentary` films (e.g., *I Am Greta*: `5 → 0`, *Triumph of the Will*: `100 → 2`, *Man with a Movie Camera*: `132 → 4`).
+- **Steps 2–4 (`src/recommend.py`):**
+  - Added `GENRE_GATE_MODE` (`"hard"`, `"related"`, `"off"`) with 4 genre groups, keeping `GENRE_JACCARD_WEIGHT = 0.10`.
+  - Exposed `QUALITY_WEIGHT` (`0.15`) as a named constant and parameter.
+  - Added fallback when `< 5` results: re-runs with genre gate `"off"` and `FALLBACK_MIN_SIMILARITY = 0.35` (never relaxing audience, family cert, or weak-metadata rules), marking fallback items `confidence="low"`, `fallback=True`, and setting `no_good_matches=True` if still `< 5`.
+- **Step 5 (9-combination grid → `docs/eval_task4.txt`):**
+  - All 9 combinations achieved `20/36` main-list hits and `0` violations (`QUALITY_WEIGHT=0.35` reached `24/36` in top-20).
+  - Selected **`GENRE_GATE_MODE="related"`** + **`QUALITY_WEIGHT=0.15`** per tie-breaker (lower quality weight, then `related` over `off`) as default.
+- **Re-run `src/check_all.py` (`docs/check_all.txt`):** **0** invariant violations across all 5,251 films, **0** films with `< 5` recommendations (down from 23), avg length **9.98**, low-votes **1.97%**.
+- **Saved default output:** `docs/recommendations_v4.txt` for 6 benchmark titles.
