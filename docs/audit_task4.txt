@@ -1,0 +1,315 @@
+=== STEP 1: GATE WIRING AUDIT (INCEPTION=27205, QUALITY_WEIGHT=0.15) ===
+
+Mode: hard (candidates passing genre gate=2222/5250, wired to recommend()=True, returned=836)
+  - [11324] Shutter Island (genres=Drama,Mystery,Thriller): sim=0.4711, sim_rank=1000/5250, removed_by=genre_gate (hard)
+  - [77] Memento (genres=Mystery,Thriller): sim=0.5467, sim_rank=233/5250, removed_by=genre_gate (hard)
+
+Mode: related (candidates passing genre gate=3425/5250, wired to recommend()=True, returned=1127)
+  - [11324] Shutter Island (genres=Drama,Mystery,Thriller): sim=0.4711, sim_rank=1000/5250, final_rank=491
+  - [77] Memento (genres=Mystery,Thriller): sim=0.5467, sim_rank=233/5250, final_rank=149
+
+Mode: off (candidates passing genre gate=5250/5250, wired to recommend()=True, returned=1273)
+  - [11324] Shutter Island (genres=Drama,Mystery,Thriller): sim=0.4711, sim_rank=1000/5250, final_rank=503
+  - [77] Memento (genres=Mystery,Thriller): sim=0.5467, sim_rank=233/5250, final_rank=150
+
+=== STEP 2: FALLBACK AUDIT (DEFAULT: gate=related, QUALITY_WEIGHT=0.15) ===
+Total films with >=1 fallback item: 22 / 5251
+Total films with no_good_matches:   0 / 5251
+Breakdown by language (lang: fallback_count / total, no_good_matches):
+  en: fallback=6/2000, no_good_matches=0
+  hi: fallback=0/180, no_good_matches=0
+  ta: fallback=0/180, no_good_matches=0
+  te: fallback=1/180, no_good_matches=0
+  ml: fallback=0/180, no_good_matches=0
+  ja: fallback=1/180, no_good_matches=0
+  zh: fallback=0/180, no_good_matches=0
+  fr: fallback=1/180, no_good_matches=0
+  es: fallback=1/180, no_good_matches=0
+  it: fallback=1/180, no_good_matches=0
+  de: fallback=3/180, no_good_matches=0
+  pt: fallback=1/180, no_good_matches=0
+  ru: fallback=2/180, no_good_matches=0
+  sv: fallback=2/180, no_good_matches=0
+  pl: fallback=2/180, no_good_matches=0
+  ko: fallback=0/179, no_good_matches=0
+  tr: fallback=0/179, no_good_matches=0
+  th: fallback=0/179, no_good_matches=0
+  id: fallback=0/104, no_good_matches=0
+  bn: fallback=1/53, no_good_matches=0
+  kn: fallback=0/29, no_good_matches=0
+  mr: fallback=0/8, no_good_matches=0
+
+Fallback results for 8 named + 17 random (seed=42) films:
+  Query [310307] The Founder (2016, en) -> 10 fallback items:
+    - BlacKkKlansman (2018, en, sim=0.4200, reason='Shares: Drama, History | Keywords: biography, based on true story | Language: en')
+    - The Irishman (2019, en, sim=0.4147, reason='Shares: Drama, History | Keywords: 1950s | Language: en')
+    - Ford v Ferrari (2019, en, sim=0.4015, reason='Shares: Drama, History | Keywords: biography, based on true story | Language: en')
+    - The Wolf of Wall Street (2013, en, sim=0.4318, reason='Shares: Drama | Keywords: biography, based on true story | Language: en')
+    - The Big Short (2015, en, sim=0.4299, reason='Shares: Drama | Keywords: biography, based on true story | Language: en')
+    - Once Upon a Time in... Hollywood (2019, en, sim=0.4218, reason='Shares: Drama | Keywords: based on true story | Language: en')
+    - The Pursuit of Happyness (2006, en, sim=0.3947, reason='Shares: Drama | Keywords: salesman, biography | Language: en')
+    - Steve Jobs (2015, en, sim=0.3824, reason='Shares: Drama, History | Keywords: biography, based on true story | Language: en')
+    - Apollo 13 (1995, en, sim=0.3518, reason='Shares: Drama, History | Keywords: based on true story | Language: en')
+    - Coach Carter (2005, en, sim=0.3932, reason='Shares: Drama, History | Keywords: based on true story | Language: en')
+  Query [636565] Rose Island (2020, it) -> 10 fallback items:
+    - Welcome to the South (2010, it, sim=0.3754, reason='Shares: Comedy | Language: it')
+    - It’s the Law (2017, it, sim=0.4201, reason='Shares: Comedy | Language: it')
+    - Mediterraneo (1991, it, sim=0.4251, reason='Shares: Comedy | Language: it')
+    - Bianco, rosso e Verdone (1981, it, sim=0.4031, reason='Shares: Comedy | Language: it')
+    - Welcome to the North (2012, it, sim=0.3611, reason='Shares: Comedy | Language: it')
+    - The Postman (1994, it, sim=0.3937, reason='Shares: Comedy | Language: it')
+    - Like a Cat on a Highway (2017, it, sim=0.4001, reason='Shares: Comedy | Language: it')
+    - The Mafia Kills Only in Summer (2013, it, sim=0.3997, reason='Shares: Comedy | Language: it')
+    - The Traitor (2019, it, sim=0.4123, reason='Keywords: italian history, based on true story | Language: it')
+    - Cinema Paradiso (1988, it, sim=0.3825, reason='Language: it')
+  Query [728123] I Am Greta (2020, sv) -> 10 fallback items:
+    - The Day After Tomorrow (2004, en, sim=0.5140, reason='Keywords: climate crisis, climate change')
+    - The Great Flood (2025, ko, sim=0.5304, reason='Keywords: climate change')
+    - Don't Look Up (2021, en, sim=0.4862, reason='Keywords: climate change')
+    - The Specials (2019, fr, sim=0.5607, reason='Keywords: autism')
+    - Return (2018, es, sim=0.4149, reason='Shares: Documentary')
+    - Isle of Flowers (1989, pt, sim=0.3857, reason='Shares: Documentary')
+    - My Name Is Khan (2010, hi, sim=0.4591, reason='Keywords: asperger's syndrome, autism')
+    - Children of Men (2006, en, sim=0.4430, reason='')
+    - Rooting for Roona (2020, bn, sim=0.4048, reason='Shares: Documentary')
+    - Persepolis (2007, fr, sim=0.4161, reason='')
+  Query [39266] Triumph of the Will (1935, de) -> 8 fallback items:
+    - Labyrinth of Lies (2014, de, sim=0.6680, reason='Keywords: germany | Language: de')
+    - Rome, Open City (1945, it, sim=0.6078, reason='Keywords: nsdap (nazi party)')
+    - The Great Dictator (1940, en, sim=0.5987, reason='Keywords: propaganda, inspirational')
+    - Schindler's List (1993, en, sim=0.5835, reason='')
+    - Downfall (2004, de, sim=0.5865, reason='Keywords: adolf hitler | Language: de')
+    - Sophie Scholl: The Final Days (2005, de, sim=0.6376, reason='Keywords: germany | Language: de')
+    - The Tin Drum (1979, de, sim=0.6223, reason='Keywords: 1920s, 1930s | Language: de')
+    - The Enigma of Kaspar Hauser (1974, de, sim=0.5775, reason='Keywords: nuremberg, germany | Language: de')
+  Query [26317] Man with a Movie Camera (1929, ru) -> 6 fallback items:
+    - Battleship Potemkin (1925, ru, sim=0.5952, reason='Keywords: soviet realism, silent film | Language: ru')
+    - Camera Buff (1979, pl, sim=0.6665, reason='')
+    - Ivan the Terrible, Part I (1944, ru, sim=0.5991, reason='Language: ru')
+    - Mirror (1975, ru, sim=0.5875, reason='Keywords: russia | Language: ru')
+    - October (Ten Days that Shook the World) (1928, ru, sim=0.5495, reason='Keywords: soviet realism, silent film | Language: ru')
+    - Ivan's Childhood (1962, ru, sim=0.5014, reason='Keywords: black and white | Language: ru')
+  Query [49098] Talking Heads (1980, pl) -> 6 fallback items:
+    - Camera Buff (1979, pl, sim=0.6527, reason='Keywords: poland | Director: Krzysztof Kieślowski | Language: pl')
+    - The Pianist (2002, en, sim=0.5597, reason='Keywords: poland')
+    - The Plagues of Breslau (2018, pl, sim=0.5712, reason='Keywords: poland | Language: pl')
+    - Warsaw 44 (2014, pl, sim=0.5698, reason='Keywords: poland | Language: pl')
+    - Katyn (2007, pl, sim=0.5581, reason='Keywords: poland | Language: pl')
+    - Ashes and Diamonds (1958, pl, sim=0.5531, reason='Language: pl')
+  Query [526477] Debi (2018, bn) -> 9 fallback items:
+    - Burning Betrayal (2023, pt, sim=0.3740, reason='Shares: Drama, Mystery')
+    - My Name Is Khan (2010, hi, sim=0.3716, reason='Shares: Drama')
+    - Hunting Season (2010, tr, sim=0.4024, reason='Shares: Mystery')
+    - Innocence (1997, tr, sim=0.3855, reason='Shares: Drama')
+    - Alibi.com (2017, fr, sim=0.4136, reason='')
+    - Audition (2000, ja, sim=0.3689, reason='Shares: Drama')
+    - Barfi! (2012, hi, sim=0.3808, reason='Shares: Drama')
+    - Dangal (2016, hi, sim=0.3514, reason='Shares: Drama')
+    - ...Re (2016, kn, sim=0.3865, reason='Shares: Drama')
+  Query [137] Groundhog Day (1993, en) -> 8 fallback items:
+    - Midnight in Paris (2011, en, sim=0.4124, reason='Shares: Comedy, Fantasy, Romance | Keywords: magic realism | Language: en')
+    - (500) Days of Summer (2009, en, sim=0.4345, reason='Shares: Comedy, Romance | Language: en')
+    - Weathering with You (2019, ja, sim=0.4258, reason='Shares: Fantasy, Romance')
+    - Eternal Sunshine of the Spotless Mind (2004, en, sim=0.4113, reason='Shares: Romance | Keywords: deja vu | Language: en')
+    - Palm Springs (2020, en, sim=0.4375, reason='Shares: Comedy, Romance | Keywords: groundhog day, time loop | Language: en')
+    - Edward Scissorhands (1990, en, sim=0.3749, reason='Shares: Fantasy, Romance | Language: en')
+    - Ghostbusters II (1989, en, sim=0.3985, reason='Shares: Comedy, Fantasy | Cast: Bill Murray | Language: en')
+    - Donnie Darko (2001, en, sim=0.4073, reason='Shares: Fantasy | Language: en')
+  Query [551572] Everything for a Pop Star (2018, pt) -> 6 fallback items:
+    - Ó Paí, Ó: Look at This (2007, pt, sim=0.4126, reason='Shares: Comedy, Music | Language: pt')
+    - Pitch Perfect 3 (2017, en, sim=0.4168, reason='Shares: Comedy, Music')
+    - Lisbela and the Prisoner (2003, pt, sim=0.4263, reason='Shares: Comedy | Language: pt')
+    - A Dog's Will (2000, pt, sim=0.4144, reason='Shares: Comedy | Language: pt')
+    - Climax (2018, fr, sim=0.4104, reason='Shares: Music')
+    - City of God (2002, pt, sim=0.4151, reason='Language: pt')
+  Query [45269] The King's Speech (2010, en) -> 7 fallback items:
+    - The Favourite (2018, en, sim=0.4439, reason='Shares: Drama, History | Keywords: british monarchy, great britain | Language: en')
+    - Mirror (1975, ru, sim=0.3667, reason='Shares: Drama, History | Keywords: 1930s, world war ii')
+    - Barry Lyndon (1975, en, sim=0.3990, reason='Shares: Drama, History | Keywords: palace | Language: en')
+    - The Father (2020, en, sim=0.4239, reason='Shares: Drama | Language: en')
+    - Ran (1985, ja, sim=0.3662, reason='Shares: Drama, History | Keywords: historical fiction, period drama')
+    - The Elephant Man (1980, en, sim=0.3524, reason='Shares: Drama, History | Keywords: period drama, biography | Language: en')
+    - The Butler (2013, en, sim=0.4222, reason='Shares: Drama | Keywords: 1930s, based on true story | Language: en')
+  Query [424694] Bohemian Rhapsody (2018, en) -> 8 fallback items:
+    - Leto (2018, ru, sim=0.4348, reason='Shares: Drama, Music | Keywords: rock band')
+    - Michael (2026, en, sim=0.4089, reason='Shares: Drama, Music | Keywords: singer, 1970s | Language: en')
+    - Yesterday (2019, en, sim=0.4463, reason='Shares: Music | Keywords: musician, england | Language: en')
+    - Dallas Buyers Club (2013, en, sim=0.3846, reason='Shares: Drama | Keywords: hiv, aids | Language: en')
+    - Inside Llewyn Davis (2013, en, sim=0.3580, reason='Shares: Drama, Music | Language: en')
+    - Elvis (2022, en, sim=0.3612, reason='Shares: Drama, Music | Keywords: singer, biography | Language: en')
+    - Berlin Calling (2008, de, sim=0.3611, reason='Shares: Drama, Music')
+    - Rockstar (2011, hi, sim=0.3522, reason='Shares: Drama, Music')
+  Query [315009] Rudhramadevi (2015, te) -> 7 fallback items:
+    - Bāhubali: The Beginning (2015, te, sim=0.4265, reason='Shares: Action, Drama | Cast: Anushka Shetty, Rana Daggubati | Language: te')
+    - Dilwale Dulhania Le Jayenge (1995, hi, sim=0.4118, reason='Shares: Drama')
+    - Ponniyin Selvan: Part II (2023, ta, sim=0.4273, reason='Shares: Action, Drama, History')
+    - Ponniyin Selvan: Part I (2022, ta, sim=0.4239, reason='Shares: Action, History')
+    - Roja (1992, ta, sim=0.4277, reason='Shares: Action, Drama')
+    - Bajirao Mastani (2015, hi, sim=0.4042, reason='Shares: Drama, History')
+    - Raya and the Last Dragon (2021, en, sim=0.4194, reason='Shares: Action')
+  Query [429197] Vice (2018, en) -> 8 fallback items:
+    - Captain America: Brave New World (2025, en, sim=0.5390, reason='Keywords: the white house | Language: en')
+    - The Social Network (2010, en, sim=0.3513, reason='Shares: Drama | Keywords: biography | Language: en')
+    - The Ides of March (2011, en, sim=0.4376, reason='Shares: Drama | Keywords: politics | Language: en')
+    - Argo (2012, en, sim=0.4142, reason='Shares: Drama | Keywords: biography | Language: en')
+    - Olympus Has Fallen (2013, en, sim=0.4800, reason='Keywords: the white house, washington dc | Language: en')
+    - Zero Dark Thirty (2012, en, sim=0.4339, reason='Shares: Drama | Language: en')
+    - The Wolf of Wall Street (2013, en, sim=0.3957, reason='Shares: Drama | Keywords: biography | Language: en')
+    - Blind Chance (1987, pl, sim=0.3501, reason='Shares: Drama')
+  Query [489763] The Keeper (2018, de) -> 9 fallback items:
+    - The Champion (2021, pl, sim=0.3642, reason='Shares: Drama, History, War')
+    - The Hand of God (2021, it, sim=0.3839, reason='Shares: Drama')
+    - Invictus (2009, en, sim=0.3630, reason='Shares: Drama, History | Keywords: sports, based on true story')
+    - Bigil (2019, ta, sim=0.4157, reason='Shares: Drama')
+    - Three Seconds (2017, ru, sim=0.3927, reason='Shares: Drama | Keywords: sports')
+    - Breaking the Limits (2017, pl, sim=0.3572, reason='Shares: Drama, History | Keywords: sports, biography')
+    - Europa (1991, de, sim=0.3940, reason='Shares: Drama | Language: de')
+    - I Am Zlatan (2021, sv, sim=0.3735, reason='Shares: Drama | Keywords: football (soccer)')
+    - Concussion (2015, en, sim=0.3769, reason='Shares: Drama | Keywords: biography, based on true story')
+  Query [9398] Zoolander (2001, en) -> 6 fallback items:
+    - The Intern (2015, en, sim=0.4007, reason='Shares: Comedy | Language: en')
+    - Anchorman: The Legend of Ron Burgundy (2004, en, sim=0.4177, reason='Shares: Comedy | Cast: Will Ferrell | Language: en')
+    - Borat: Cultural Learnings of America for Make Benefit Glorious Nation of Kazakhstan (2006, en, sim=0.4010, reason='Shares: Comedy | Language: en')
+    - Recep Ivedik (2008, tr, sim=0.3951, reason='Shares: Comedy')
+    - Three Men and a Leg (1997, it, sim=0.3580, reason='Shares: Comedy')
+    - Love Tactics (2022, tr, sim=0.4206, reason='Shares: Comedy')
+  Query [436931] Pokémon the Movie: I Choose You! (2017, ja) -> 7 fallback items:
+    - The Super Mario Bros. Movie (2023, en, sim=0.4082, reason='Shares: Adventure, Animation, Family, Fantasy | Keywords: based on video game')
+    - Ponyo (2008, ja, sim=0.4040, reason='Shares: Animation, Family, Fantasy | Keywords: anime | Language: ja')
+    - The Cat Returns (2002, ja, sim=0.4072, reason='Shares: Adventure, Animation, Family, Fantasy | Keywords: anime | Language: ja')
+    - Monsters, Inc. (2001, en, sim=0.4017, reason='Shares: Animation, Family, Fantasy')
+    - Shrek (2001, en, sim=0.3660, reason='Shares: Adventure, Animation, Family, Fantasy')
+    - Tangled (2010, en, sim=0.3693, reason='Shares: Adventure, Animation, Family | Keywords: adventurer')
+    - Monsters University (2013, en, sim=0.3667, reason='Shares: Animation, Family, Fantasy')
+  Query [84254] The Adventures of Sherlock Holmes and Dr. Watson: The Hound of the Baskervilles - Part 1 (1981, ru) -> 7 fallback items:
+    - Enola Holmes (2020, en, sim=0.4374, reason='Shares: Adventure, Crime, Mystery | Keywords: based on novel or book')
+    - Murder on the Orient Express (2017, en, sim=0.4389, reason='Shares: Crime, Mystery | Keywords: based on novel or book')
+    - The Adventures of Tintin (2011, en, sim=0.4414, reason='Shares: Adventure, Mystery')
+    - The Girl in the Fog (2017, it, sim=0.4431, reason='Shares: Crime, Mystery | Keywords: based on novel or book')
+    - Fantastic Mr. Fox (2009, en, sim=0.4372, reason='Shares: Adventure | Keywords: based on novel or book')
+    - Beauty and the Beast (2017, en, sim=0.4085, reason='')
+    - Major Grom: Plague Doctor (2021, ru, sim=0.4123, reason='Shares: Adventure | Language: ru')
+  Query [31855] Destined for Blues (2005, pl) -> 8 fallback items:
+    - Elvis (2022, en, sim=0.3973, reason='Shares: Drama, History, Music | Keywords: biography')
+    - Latin Blood – The Ballad of Ney Matogrosso (2025, pt, sim=0.4064, reason='Shares: Drama, History, Music | Keywords: biography')
+    - The Pianist (2002, en, sim=0.4196, reason='Shares: Drama | Keywords: biography')
+    - Rocketman (2019, en, sim=0.3966, reason='Shares: Drama, Music | Keywords: biography')
+    - The Disciple (2020, mr, sim=0.4148, reason='Shares: Drama, Music')
+    - Amadeus (1984, en, sim=0.3507, reason='Shares: Drama, History, Music')
+    - Rockstar (2011, hi, sim=0.4236, reason='Shares: Drama, Music')
+    - Almost Famous (2000, en, sim=0.4074, reason='Shares: Drama, Music')
+  Query [248507] Superchondriac (2014, fr) -> 7 fallback items:
+    - Recep Ivedik 3 (2010, tr, sim=0.4373, reason='Shares: Comedy')
+    - Fantozzi (1975, it, sim=0.4027, reason='Shares: Comedy')
+    - Ask Me If I'm Happy (2000, it, sim=0.3559, reason='Shares: Comedy')
+    - Youth (2015, it, sim=0.4038, reason='Shares: Comedy')
+    - Like Crazy (2016, it, sim=0.4185, reason='Shares: Comedy')
+    - Oh Dear (2010, tr, sim=0.3648, reason='Shares: Comedy')
+    - The Intouchables (2011, fr, sim=0.3543, reason='Shares: Comedy | Language: fr')
+  Query [828508] Return (2018, es) -> 6 fallback items:
+    - Honeyland (2019, tr, sim=0.4134, reason='Shares: Documentary')
+    - Period. End of Sentence. (2018, hi, sim=0.4180, reason='Shares: Documentary')
+    - I Am Greta (2020, sv, sim=0.4149, reason='Shares: Documentary')
+    - The Trapped 13: How We Survived The Thai Cave (2022, th, sim=0.3858, reason='Shares: Documentary')
+    - Pelé (2021, pt, sim=0.3881, reason='Shares: Documentary')
+    - Cannibal Holocaust (1980, it, sim=0.4624, reason='')
+  Query [379998] Becoming Zlatan (2015, sv) -> 6 fallback items:
+    - I Am Zlatan (2021, sv, sim=0.8238, reason='Language: sv')
+    - The Trapped 13: How We Survived The Thai Cave (2022, th, sim=0.4378, reason='Shares: Documentary')
+    - Money Heist: The Phenomenon (2020, es, sim=0.4132, reason='Shares: Documentary')
+    - Bigil (2019, ta, sim=0.5510, reason='')
+    - The Hand of God (2021, it, sim=0.5022, reason='')
+    - Lev Yashin. The Dream Goalkeeper (2019, ru, sim=0.5902, reason='Keywords: sports, biography')
+  Query [57276] Pina (2011, de) -> 9 fallback items:
+    - Suspiria (1977, it, sim=0.4978, reason='')
+    - Let Go (2024, sv, sim=0.5305, reason='')
+    - The Elephant Whisperers (2022, ta, sim=0.3818, reason='Shares: Documentary')
+    - The Edge of Democracy (2019, pt, sim=0.3769, reason='Shares: Documentary')
+    - Black Swan (2010, en, sim=0.4553, reason='')
+    - Pelé (2021, pt, sim=0.3883, reason='Shares: Documentary')
+    - Harry Potter 20th Anniversary: Return to Hogwarts (2022, en, sim=0.3976, reason='Shares: Documentary')
+    - Tango (1985, pl, sim=0.5153, reason='')
+    - Suspiria (2018, en, sim=0.5016, reason='Keywords: choreographer, choreography')
+
+=== STEP 3: POPULARITY & DIVERSITY CHECK (DEFAULT GATE=related) ===
+
+QUALITY_WEIGHT = 0.15:
+  Avg vote_count:    5313.0 | Median vote_count: 3127.0
+  English share:     23700/52417 (45.21%)
+  Non-EN same-lang:  8593/32432 (26.50%)
+  Catalog coverage:  4427 / 5251 (84.31%)
+  Top 20 most frequently recommended films:
+     1. [51608] The Man from Nowhere (2010, ko, votes=1608) -> 432
+     2. [383367] Sairat (2016, mr, votes=78) -> 222
+     3. [680] Pulp Fiction (1994, en, votes=31552) -> 196
+     4. [11423] Memories of Murder (2003, ko, votes=5026) -> 181
+     5. [449992] The Night Comes For Us (2018, id, votes=911) -> 178
+     6. [19404] Dilwale Dulhania Le Jayenge (1995, hi, votes=4659) -> 162
+     7. [345887] The Equalizer 2 (2018, en, votes=6336) -> 154
+     8. [49018] Insidious (2011, en, votes=7834) -> 148
+     9. [493922] Hereditary (2018, en, votes=9207) -> 143
+    10. [348678] A Man Called Ove (2015, sv, votes=1419) -> 137
+    11. [180299] The Raid 2 (2014, id, votes=2771) -> 125
+    12. [629] The Usual Suspects (1995, en, votes=12062) -> 123
+    13. [11807] Jab We Met (2007, hi, votes=360) -> 117
+    14. [4951] 10 Things I Hate About You (1999, en, votes=9383) -> 114
+    15. [818647] Through My Window (2022, es, votes=3406) -> 113
+    16. [148265] Eega (2012, te, votes=280) -> 111
+    17. [39514] RED (2010, en, votes=7460) -> 110
+    18. [146] Crouching Tiger, Hidden Dragon (2000, zh, votes=3843) -> 109
+    19. [8355] Ice Age: Dawn of the Dinosaurs (2009, en, votes=9250) -> 108
+    20. [500] Reservoir Dogs (1992, en, votes=16162) -> 106
+
+QUALITY_WEIGHT = 0.25:
+  Avg vote_count:    6768.0 | Median vote_count: 4815.0
+  English share:     25868/52417 (49.35%)
+  Non-EN same-lang:  7659/32432 (23.62%)
+  Catalog coverage:  3772 / 5251 (71.83%)
+  Top 20 most frequently recommended films:
+     1. [51608] The Man from Nowhere (2010, ko, votes=1608) -> 497
+     2. [680] Pulp Fiction (1994, en, votes=31552) -> 323
+     3. [11423] Memories of Murder (2003, ko, votes=5026) -> 289
+     4. [383367] Sairat (2016, mr, votes=78) -> 225
+     5. [19404] Dilwale Dulhania Le Jayenge (1995, hi, votes=4659) -> 223
+     6. [449992] The Night Comes For Us (2018, id, votes=911) -> 212
+     7. [180299] The Raid 2 (2014, id, votes=2771) -> 207
+     8. [348678] A Man Called Ove (2015, sv, votes=1419) -> 195
+     9. [818647] Through My Window (2022, es, votes=3406) -> 181
+    10. [664413] 365 Days (2020, pl, votes=9653) -> 178
+    11. [787] Mr. & Mrs. Smith (2005, en, votes=11788) -> 177
+    12. [496243] Parasite (2019, ko, votes=21939) -> 175
+    13. [493922] Hereditary (2018, en, votes=9207) -> 173
+    14. [313369] La La Land (2016, en, votes=18875) -> 172
+    15. [19913] (500) Days of Summer (2009, en, votes=11525) -> 167
+    16. [49018] Insidious (2011, en, votes=7834) -> 167
+    17. [629] The Usual Suspects (1995, en, votes=12062) -> 166
+    18. [272] Batman Begins (2005, en, votes=23701) -> 166
+    19. [210577] Gone Girl (2014, en, votes=20841) -> 166
+    20. [419430] Get Out (2017, en, votes=19810) -> 165
+
+QUALITY_WEIGHT = 0.35:
+  Avg vote_count:    8080.8 | Median vote_count: 6641.0
+  English share:     27689/52417 (52.82%)
+  Non-EN same-lang:  6795/32432 (20.95%)
+  Catalog coverage:  3132 / 5251 (59.65%)
+  Top 20 most frequently recommended films:
+     1. [51608] The Man from Nowhere (2010, ko, votes=1608) -> 497
+     2. [680] Pulp Fiction (1994, en, votes=31552) -> 434
+     3. [11423] Memories of Murder (2003, ko, votes=5026) -> 355
+     4. [496243] Parasite (2019, ko, votes=21939) -> 300
+     5. [664413] 365 Days (2020, pl, votes=9653) -> 291
+     6. [19404] Dilwale Dulhania Le Jayenge (1995, hi, votes=4659) -> 285
+     7. [313369] La La Land (2016, en, votes=18875) -> 270
+     8. [180299] The Raid 2 (2014, id, votes=2771) -> 260
+     9. [348678] A Man Called Ove (2015, sv, votes=1419) -> 246
+    10. [272] Batman Begins (2005, en, votes=23701) -> 242
+    11. [787] Mr. & Mrs. Smith (2005, en, votes=11788) -> 242
+    12. [419430] Get Out (2017, en, votes=19810) -> 240
+    13. [818647] Through My Window (2022, es, votes=3406) -> 238
+    14. [19913] (500) Days of Summer (2009, en, votes=11525) -> 237
+    15. [210577] Gone Girl (2014, en, votes=20841) -> 228
+    16. [449992] The Night Comes For Us (2018, id, votes=911) -> 223
+    17. [383367] Sairat (2016, mr, votes=78) -> 205
+    18. [146] Crouching Tiger, Hidden Dragon (2000, zh, votes=3843) -> 203
+    19. [500] Reservoir Dogs (1992, en, votes=16162) -> 201
+    20. [629] The Usual Suspects (1995, en, votes=12062) -> 199
