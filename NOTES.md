@@ -164,3 +164,14 @@
   - Selected **`GENRE_GATE_MODE="related"`** + **`QUALITY_WEIGHT=0.15`** per tie-breaker (lower quality weight, then `related` over `off`) as default.
 - **Re-run `src/check_all.py` (`docs/check_all.txt`):** **0** invariant violations across all 5,251 films, **0** films with `< 5` recommendations (down from 23), avg length **9.98**, low-votes **1.97%**.
 - **Saved default output:** `docs/recommendations_v4.txt` for 6 benchmark titles.
+
+## Phase 2, Task 6 — Spot-Check Set & Popularity Baseline (`2026-12-17`)
+- **Step 1 (`src/baseline.py`):** Added `popular_baseline(film_id, n=5)` returning highest-`vote_count` films passing the same genre, audience, family cert, weak-metadata, and franchise rules (no similarity).
+- **Steps 2–3 (`src/make_review_sheet.py`):** Built a 100-film blind review sheet (`docs/review/review_sheet.csv`) and answer key (`docs/review/answer_key.csv`) with `seed=42`, round-robin across 5 balanced groups (`English`, `Hindi`, `South_Indian`, `East_SE_Asian`, `Other` — 20 each), stratified by `vote_count` terciles and audience. Excluded 908 `limited_data`/fallback films (`docs/review/excluded_films.csv`).
+- **Step 4 (`src/score_review.py`):** Built blind scorer computing Precision@5 overall and per group plus win/tie/loss counts (skipping `know_it == 'n'`). Verified on a temporary random copy, then deleted the copy.
+- **Step 5 (`docs/review/quality_sweep.txt`):**
+  - `QUALITY_WEIGHT=0.0`: avg votes `3,102.3`, median `774.0`, EN `36.91%`, non-EN same-lang `29.86%`, coverage `91.96%`, gold hits `14/36` (`0` violations).
+  - `QUALITY_WEIGHT=0.05`: avg votes `3,794.8`, median `1,354.0`, EN `39.99%`, non-EN same-lang `29.05%`, coverage `91.14%`, gold hits `17/36` (`1` violation).
+  - `QUALITY_WEIGHT=0.10`: avg votes `4,534.9`, median `2,014.0`, EN `42.72%`, non-EN same-lang `28.08%`, coverage `88.44%`, gold hits `19/36` (`1` violation).
+  - At default `0.15`, recorded zero-appearance counts per language (`en`: 201/2000, `hi`: 26/180, `ta`: 25/180, `te`: 43/180, `ml`: 59/180, `ko`: 20/179, etc.).
+- **Step 6 (`PLAN.md`):** Ticked Phase 2 Tasks 1–5 and updated Phase 1 Task 6 snapshot reference to `r6`.

@@ -72,18 +72,18 @@ Tasks, one at a time:
 3. [x] Look at the data: how many rows, how many missing plots, any duplicates.
 4. [x] Cleaning script: apply the quality gate, remove duplicates, normalize languages and genres.
 5. [x] Scale the fetch up gradually (5k, then 10k to 20k quality films) — fetched 5,254 films across 22 languages in `data/films_raw_v2.csv`.
-6. [x] Save a versioned snapshot of the cleaned data — final dataset: `data/snapshots/films_clean_v2_2026-12-14_r5.csv` (5,251 clean films, identical to `data/films_clean_v2.csv`).
+6. [x] Save a versioned snapshot of the cleaned data — final dataset: `data/snapshots/films_clean_v2_2026-12-14_r6.csv` (5,251 clean films, identical to `data/films_clean_v2.csv`).
 
-Exit check: Passed — clean dataset with documented counts and rules in `NOTES.md`. Phase 2 should read from `data/snapshots/films_clean_v2_2026-12-14_r5.csv` (or `data/films_clean_v2.csv`).
+Exit check: Passed — clean dataset with documented counts and rules in `NOTES.md`. Phase 2 should read from `data/snapshots/films_clean_v2_2026-12-14_r6.csv` (or `data/films_clean_v2.csv`).
 
 ### Phase 2: Content-based engine
 
 Tasks:
-1. Turn each film (plot, genres, keywords) into a vector using a multilingual sentence-transformer model (run in Colab).
-2. Save the vectors.
-3. Write a function: given a film, find the most similar films using cosine similarity.
-4. Add the similarity threshold and filters.
-5. Add a short "reason" to each result (shared director, genres, themes).
+1. [x] Turn each film (plot, genres, keywords) into a vector using a multilingual sentence-transformer model (run in Colab).
+2. [x] Save the vectors.
+3. [x] Write a function: given a film, find the most similar films using cosine similarity.
+4. [x] Add the similarity threshold and filters.
+5. [x] Add a short "reason" to each result (shared director, genres, themes).
 6. Write a script that prints recommendations for about 100 well-known films so they can be judged by eye.
 
 Exit check: spot checks look right, and results beat a "most popular films" baseline.

@@ -1,0 +1,101 @@
+row,tmdb_id,film,language_group,X_is,Y_is
+1,863,"Toy Story 2 (1999, en)",English,system,baseline
+2,19670,"Golmaal: Fun Unlimited (2006, hi)",Hindi,system,baseline
+3,858485,"Kantara (2022, kn)",South_Indian,system,baseline
+4,10228,"Pokémon: The First Movie (1998, ja)",East_SE_Asian,system,baseline
+5,39024,"The Forbidden Door (2009, id)",Other,system,baseline
+6,307081,"Southpaw (2015, en)",English,baseline,system
+7,13986,"Dil To Pagal Hai (1997, hi)",Hindi,baseline,system
+8,1398359,"Tourist Family (2025, ta)",South_Indian,baseline,system
+9,17809,"Fist of Legend (1994, zh)",East_SE_Asian,system,baseline
+10,274109,"Palm Trees in the Snow (2015, es)",Other,baseline,system
+11,62211,"Monsters University (2013, en)",English,system,baseline
+12,480,"Monsoon Wedding (2001, hi)",Hindi,system,baseline
+13,1166133,"Bramayugam (2024, ml)",South_Indian,baseline,system
+14,396263,"GANTZ:O (2016, ja)",East_SE_Asian,baseline,system
+15,368940,"Robinson Crusoe (2016, de)",Other,system,baseline
+16,258216,"Nymphomaniac: Vol. I (2013, en)",English,system,baseline
+17,70590,"Singham (2011, hi)",Hindi,system,baseline
+18,29971,"Nayakan (1987, ta)",South_Indian,system,baseline
+19,4588,"Lust, Caution (2007, zh)",East_SE_Asian,system,baseline
+20,658777,"Freaks - You're One of Us (2020, de)",Other,system,baseline
+21,76025,"Shame (2011, en)",English,baseline,system
+22,534075,"Super 30 (2019, hi)",Hindi,system,baseline
+23,63647,"Ghilli (2004, ta)",South_Indian,baseline,system
+24,571891,"Pokémon the Movie: Mewtwo Strikes Back - Evolution (2019, ja)",East_SE_Asian,baseline,system
+25,12127,"Pippi in the South Seas (1970, sv)",Other,baseline,system
+26,162,"Edward Scissorhands (1990, en)",English,baseline,system
+27,1163194,"Lost Ladies (2024, hi)",Hindi,system,baseline
+28,640052,"Helen (2019, ml)",South_Indian,baseline,system
+29,1279,"Samaritan Girl (2004, ko)",East_SE_Asian,baseline,system
+30,72215,"Once Upon a Time, There Lived a Dog (1982, ru)",Other,baseline,system
+31,1084244,"Toy Story 5 (2026, en)",English,system,baseline
+32,338065,"Dil Dhadakne Do (2015, hi)",Hindi,baseline,system
+33,268660,"Bangalore Days (2014, ml)",South_Indian,system,baseline
+34,5879,"In the Realm of the Senses (1976, ja)",East_SE_Asian,system,baseline
+35,664413,"365 Days (2020, pl)",Other,system,baseline
+36,185,"A Clockwork Orange (1971, en)",English,baseline,system
+37,118628,"English Vinglish (2012, hi)",Hindi,baseline,system
+38,204261,"ABCD: American-Born Confused Desi (2013, ml)",South_Indian,system,baseline
+39,1107387,"Hachiko (2023, zh)",East_SE_Asian,system,baseline
+40,47397,"Anita, Swedish Nymphet (1973, sv)",Other,baseline,system
+41,4523,"Enchanted (2007, en)",English,baseline,system
+42,360814,"Dangal (2016, hi)",Hindi,baseline,system
+43,68016,"Aadukalam (2011, ta)",South_Indian,baseline,system
+44,607844,"Escape from Mogadishu (2021, ko)",East_SE_Asian,baseline,system
+45,31648,"12 Chairs (1971, ru)",Other,baseline,system
+46,1830,"Lord of War (2005, en)",English,baseline,system
+47,85985,"Ek Tha Tiger (2012, hi)",Hindi,system,baseline
+48,47940,"Padayappa (1999, ta)",South_Indian,system,baseline
+49,377447,"Railroad Tigers (2016, zh)",East_SE_Asian,baseline,system
+50,152584,"Blue Is the Warmest Color (2013, fr)",Other,system,baseline
+51,159824,"Hotel Transylvania 2 (2015, en)",English,baseline,system
+52,374173,"Kapoor & Sons (2016, hi)",Hindi,system,baseline
+53,381691,"Maheshinte Prathikaaram (2016, ml)",South_Indian,baseline,system
+54,800345,"Carter (2022, ko)",East_SE_Asian,system,baseline
+55,8689,"Cannibal Holocaust (1980, it)",Other,system,baseline
+56,718789,"Lightyear (2022, en)",English,system,baseline
+57,58128,"Andaz Apna Apna (1994, hi)",Hindi,baseline,system
+58,253533,"Manam (2014, te)",South_Indian,baseline,system
+59,25649,"Bad Guy (2002, ko)",East_SE_Asian,baseline,system
+60,1151949,"The Shadow Strays (2024, id)",Other,system,baseline
+61,131634,"The Hunger Games: Mockingjay - Part 2 (2015, en)",English,system,baseline
+62,611359,"Tu Jhoothi Main Makkaar (2023, hi)",Hindi,system,baseline
+63,1265827,"Retro (2025, ta)",South_Indian,baseline,system
+64,1218925,"Chainsaw Man - The Movie: Reze Arc (2025, ja)",East_SE_Asian,baseline,system
+65,21348,"Kirikou and the Sorceress (1998, fr)",Other,system,baseline
+66,419680,"Daddy's Home 2 (2017, en)",English,baseline,system
+67,86004,"Talaash (2012, hi)",Hindi,system,baseline
+68,369925,"Oopiri (2016, te)",South_Indian,baseline,system
+69,68507,"Jan Dara (2001, th)",East_SE_Asian,system,baseline
+70,19173,"Diary of a Nymphomaniac (2008, es)",Other,baseline,system
+71,402,"Basic Instinct (1992, en)",English,baseline,system
+72,1291608,"Dhurandhar (2025, hi)",Hindi,baseline,system
+73,1149791,"Premalu (2024, ml)",South_Indian,system,baseline
+74,315465,"The Boy and the Beast (2015, ja)",East_SE_Asian,baseline,system
+75,582494,"The Resistance Fighter (2019, pl)",Other,system,baseline
+76,426063,"Nosferatu (2024, en)",English,system,baseline
+77,467106,"Bareilly Ki Barfi (2017, hi)",Hindi,system,baseline
+78,660046,"Ponniyin Selvan: Part I (2022, ta)",South_Indian,baseline,system
+79,408355,"Throne of Elves (2016, zh)",East_SE_Asian,system,baseline
+80,1156593,"Your Fault (2024, es)",Other,system,baseline
+81,257091,"Get Hard (2015, en)",English,system,baseline
+82,44977,"Dhoom 3 (2013, hi)",Hindi,system,baseline
+83,376440,"Si 3 (2017, ta)",South_Indian,baseline,system
+84,290098,"The Handmaiden (2016, ko)",East_SE_Asian,baseline,system
+85,27181,"O Fantasma (2000, pt)",Other,system,baseline
+86,68722,"The Master (2012, en)",English,baseline,system
+87,1160018,"KILL (2024, hi)",Hindi,baseline,system
+88,673692,"Doctor (2021, ta)",South_Indian,system,baseline
+89,39102,"Dragon Ball Z: Lord Slug (1991, ja)",East_SE_Asian,system,baseline
+90,1472638,"Buen Camino (2025, it)",Other,system,baseline
+91,97367,"The Place Beyond the Pines (2013, en)",English,system,baseline
+92,19666,"Lagaan: Once Upon a Time in India (2001, hi)",Hindi,system,baseline
+93,1136423,"Meiyazhagan (2024, ta)",South_Indian,system,baseline
+94,573699,"White Snake (2019, zh)",East_SE_Asian,baseline,system
+95,1001311,"Under Paris (2024, fr)",Other,baseline,system
+96,270303,"It Follows (2015, en)",English,baseline,system
+97,15772,"Guru (2007, hi)",Hindi,baseline,system
+98,628241,"Ala Vaikunthapurramuloo (2020, te)",South_Indian,baseline,system
+99,1249423,"Black Dog (2024, zh)",East_SE_Asian,baseline,system
+100,319337,"13 Minutes (2015, de)",Other,system,baseline

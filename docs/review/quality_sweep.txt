@@ -1,0 +1,46 @@
+=== STEP 5: QUALITY_WEIGHT SWEEP (0.0, 0.05, 0.10) ===
+
+QUALITY_WEIGHT = 0.0:
+  Avg vote_count:    3102.3 | Median vote_count: 774.0
+  English share:     19347/52417 (36.91%)
+  Non-EN same-lang:  9684/32432 (29.86%)
+  Catalog coverage:  4829 / 5251 (91.96%)
+  Gold-set main hits:14/36 | top-20 hits: 19/36 | violations: 0
+
+QUALITY_WEIGHT = 0.05:
+  Avg vote_count:    3794.8 | Median vote_count: 1354.0
+  English share:     20959/52417 (39.99%)
+  Non-EN same-lang:  9420/32432 (29.05%)
+  Catalog coverage:  4786 / 5251 (91.14%)
+  Gold-set main hits:17/36 | top-20 hits: 20/36 | violations: 1
+
+QUALITY_WEIGHT = 0.1:
+  Avg vote_count:    4534.9 | Median vote_count: 2014.0
+  English share:     22395/52417 (42.72%)
+  Non-EN same-lang:  9108/32432 (28.08%)
+  Catalog coverage:  4644 / 5251 (88.44%)
+  Gold-set main hits:19/36 | top-20 hits: 20/36 | violations: 1
+
+=== DEFAULT QUALITY_WEIGHT = 0.15: ZERO-APPEARANCE FILMS PER LANGUAGE ===
+  en: never_appeared=201/2000 (10.1%)
+  hi: never_appeared=26/180 (14.4%)
+  ta: never_appeared=25/180 (13.9%)
+  te: never_appeared=43/180 (23.9%)
+  ml: never_appeared=59/180 (32.8%)
+  ja: never_appeared=28/180 (15.6%)
+  zh: never_appeared=24/180 (13.3%)
+  fr: never_appeared=22/180 (12.2%)
+  es: never_appeared=23/180 (12.8%)
+  it: never_appeared=27/180 (15.0%)
+  de: never_appeared=33/180 (18.3%)
+  pt: never_appeared=37/180 (20.6%)
+  ru: never_appeared=34/180 (18.9%)
+  sv: never_appeared=37/180 (20.6%)
+  pl: never_appeared=45/180 (25.0%)
+  ko: never_appeared=20/179 (11.2%)
+  tr: never_appeared=30/179 (16.8%)
+  th: never_appeared=42/179 (23.5%)
+  id: never_appeared=35/104 (33.7%)
+  bn: never_appeared=20/53 (37.7%)
+  kn: never_appeared=11/29 (37.9%)
+  mr: never_appeared=2/8 (25.0%)
