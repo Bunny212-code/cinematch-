@@ -175,3 +175,11 @@
   - `QUALITY_WEIGHT=0.10`: avg votes `4,534.9`, median `2,014.0`, EN `42.72%`, non-EN same-lang `28.08%`, coverage `88.44%`, gold hits `19/36` (`1` violation).
   - At default `0.15`, recorded zero-appearance counts per language (`en`: 201/2000, `hi`: 26/180, `ta`: 25/180, `te`: 43/180, `ml`: 59/180, `ko`: 20/179, etc.).
 - **Step 6 (`PLAN.md`):** Ticked Phase 2 Tasks 1–5 and updated Phase 1 Task 6 snapshot reference to `r6`.
+
+### Phase 2, Task 6 (Revision) — Same-Language Baseline & Tighter Blind Sheet (`2026-12-17`)
+- **Moved old files:** Archived prior `review_sheet.csv` and `answer_key.csv` into `docs/review/old/`.
+- **Step 1 (`src/baseline.py`):** Updated `popular_baseline(film_id, n=5)` to require same `original_language` and rank by `(shared_genres, vote_count)` descending, filling from most-voted same-language films if `< 5` remain.
+- **Steps 2–3 (`src/make_review_sheet.py`):** Kept the 100-film sample while capping `mature`/`explicit` at `6` (replaced 18 extras from same language group & popularity tercile with `seed=42`) and regenerated `docs/review/review_sheet.csv` and `docs/review/answer_key.csv` with `seed=43` for `X`/`Y`.
+  - **Blindness check:** **96 distinct baseline lists** out of 100; **1** list appeared `> 3` times (count=4, Hindi romance-dramas); **0** rows needed the fill-in rule.
+- **Step 4 (`docs/review/language_check.txt`):** Across 80 non-English sample films, system top-5 averaged **1.57/5** same-language recommendations and **36/80** rows had `>= 3` third-language recommendations (`East_SE_Asian`: 2.00/5, 4; `Other`: 1.90/5, 4; `Hindi`: 1.60/5, 10; `South_Indian`: 0.80/5, 18).
+- **Step 5:** Verified `src/score_review.py` on a temporary random copy (columns unchanged), then deleted the copy.

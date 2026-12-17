@@ -1,0 +1,23 @@
+=== STEP 4: AUTOMATIC LANGUAGE CHECK (NON-ENGLISH SAMPLE FILMS) ===
+  ALL_NON_EN     | rows=80 | avg_same_lang=1.57/5 | rows_with_>=3_third_lang=36
+  East_SE_Asian  | rows=20 | avg_same_lang=2.00/5 | rows_with_>=3_third_lang=4
+  Hindi          | rows=20 | avg_same_lang=1.60/5 | rows_with_>=3_third_lang=10
+  Other          | rows=20 | avg_same_lang=1.90/5 | rows_with_>=3_third_lang=4
+  South_Indian   | rows=20 | avg_same_lang=0.80/5 | rows_with_>=3_third_lang=18
+
+=== 15 WORST ROWS (MOST THIRD-LANGUAGE RECOMMENDATIONS) ===
+  Row  2 [Hindi] Golmaal: Fun Unlimited (hi) | same=0/5, third=5/5 -> Os Parças (pt); Njan Prakashan (ml); The Invisible Woman (pt); Tokatçı (tr); Carrossel: O Filme (pt)
+  Row  3 [South_Indian] Kantara (kn) | same=0/5, third=5/5 -> Bāhubali: The Epic (te); Varisu (ta); War (hi); Amaran (ta); Vishwaroopam (ta)
+  Row 35 [Other] 365 Days (pl) | same=0/5, third=5/5 -> The Man from Nowhere (ko); 3-Iron (ko); Rocco and His Brothers (it); Revanche (de); A Wolf at the Door (pt)
+  Row 43 [South_Indian] Aadukalam (ta) | same=0/5, third=5/5 -> The Protector (th); Crouching Tiger, Hidden Dragon (zh); Ong Bak 2 (th); Ong-Bak (th); Pushpa 2 - The Rule (te)
+  Row 48 [South_Indian] Padayappa (ta) | same=0/5, third=5/5 -> Devasuram (ml); Srimanthudu (te); Nannaku Prematho... (te); Pushpa 2 - The Rule (te); Bharat Ane Nenu (te)
+  Row 52 [Hindi] Kapoor & Sons (hi) | same=0/5, third=5/5 -> Hi Nanna (te); In Good Hands (tr); Center of My World (de); Neşeli Günler (tr); Bethlehem Kudumba Unit (ml)
+  Row 57 [Hindi] Andaz Apna Apna (hi) | same=0/5, third=5/5 -> Squared Love (pl); Deliha (tr); S.O.S.: Women to the Sea (pt); Everything's Gonna Be Great (tr); Love Tactics (tr)
+  Row 62 [Hindi] Tu Jhoothi Main Makkaar (hi) | same=0/5, third=5/5 -> Rich in Love (pt); S.O.S.: Women to the Sea (pt); Squared Love (pl); Till Luck Do Us Part (pt); Hi Nanna (te)
+  Row 68 [South_Indian] Oopiri (te) | same=0/5, third=5/5 -> Miracle in Cell No. 7 (tr); Anbe Sivam (ta); Oasis (ko); That's Life (it); Bangalore Days (ml)
+  Row 73 [South_Indian] Premalu (ml) | same=0/5, third=5/5 -> Dilwale Dulhania Le Jayenge (hi); Chennai Express (hi); Eega (te); Geetha Govindam (te); Sairat (mr)
+  Row 78 [South_Indian] Ponniyin Selvan: Part I (ta) | same=0/5, third=5/5 -> Bāhubali: The Beginning (te); Padmaavat (hi); Curse of the Golden Flower (zh); Aśoka (hi); Jodhaa Akbar (hi)
+  Row 93 [South_Indian] Meiyazhagan (ta) | same=0/5, third=5/5 -> Dilwale Dulhania Le Jayenge (hi); My Father and My Son (tr); Sairat (mr); How to Make Millions Before Grandma Dies (th); We (id)
+  Row 28 [South_Indian] Helen (ml) | same=0/5, third=4/5 -> Hi Nanna (te); The Last Song (en); A Wolf at the Door (pt); 20th Century Girl (ko); Let Go (sv)
+  Row 53 [South_Indian] Maheshinte Prathikaaram (ml) | same=0/5, third=4/5 -> Crouching Tiger, Hidden Dragon (zh); Fearless (zh); Dragon (zh); Mr. & Mrs. Smith (en); Yi Yi (zh)
+  Row 63 [South_Indian] Retro (ta) | same=0/5, third=4/5 -> My Dearest Assassin (th); The Man from Nowhere (ko); Batman Begins (en); A Dirty Carnival (ko); Dogman (fr)

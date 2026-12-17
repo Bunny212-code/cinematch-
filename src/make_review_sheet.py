@@ -1,5 +1,6 @@
-"""Build a 100-film blind review sheet (system vs popularity baseline) in docs/review/."""
+"""Build a 100-film blind review sheet (system vs same-language baseline) in docs/review/."""
 
+from collections import Counter
 import csv
 from pathlib import Path
 import random
@@ -15,10 +16,13 @@ from src.recommend import CLEAN_PATH, load_catalog, recommend
 OUT_DIR = Path("docs") / "review"
 SHEET_PATH = OUT_DIR / "review_sheet.csv"
 KEY_PATH = OUT_DIR / "answer_key.csv"
+OLD_KEY_PATH = OUT_DIR / "old" / "answer_key.csv"
 EXCLUDED_PATH = OUT_DIR / "excluded_films.csv"
 
-SEED = 42
+SAMPLE_SEED = 42
+XY_SEED = 43
 PER_GROUP = 20
+MAX_MATURE_EXPLICIT = 6
 
 GROUPS: list[tuple[str, set[str] | None]] = [
     ("English", {"en"}),
@@ -43,101 +47,95 @@ def fmt_film(item: dict) -> str:
     return f"{item['title']} ({item['year']}, {lang})"
 
 
-def pick_stratified_20(group_df: pd.DataFrame, rng: random.Random) -> list[int]:
-    """Pick 20 tmdb_ids spread across vote_count terciles and audience tiers."""
-    if len(group_df) <= PER_GROUP:
-        ids = group_df["tmdb_id"].astype(int).tolist()
-        rng.shuffle(ids)
-        return ids
-
+def get_tercile_map(group_df: pd.DataFrame) -> dict[int, int]:
+    """Map each tmdb_id in a group to its popularity tercile (0, 1, or 2)."""
     df_sorted = group_df.sort_values("vote_count").reset_index(drop=True)
     n = len(df_sorted)
-    terciles = [
-        df_sorted.iloc[: n // 3],
-        df_sorted.iloc[n // 3 : (2 * n) // 3],
-        df_sorted.iloc[(2 * n) // 3 :],
-    ]
-    quotas = [7, 7, 6]
-    chosen: list[int] = []
-
-    for sub, quota in zip(terciles, quotas):
-        # Spread across audience values inside each tercile
-        aud_buckets: dict[str, list[int]] = {}
-        for _, row in sub.iterrows():
-            aud_buckets.setdefault(str(row["audience"]), []).append(int(row["tmdb_id"]))
-        for lst in aud_buckets.values():
-            rng.shuffle(lst)
-
-        picked_here: list[int] = []
-        aud_keys = list(aud_buckets.keys())
-        rng.shuffle(aud_keys)
-        while len(picked_here) < quota and any(aud_buckets.values()):
-            for k in aud_keys:
-                if aud_buckets[k] and len(picked_here) < quota:
-                    picked_here.append(aud_buckets[k].pop())
-        chosen.extend(picked_here)
-
-    rng.shuffle(chosen)
-    return chosen
+    t_map: dict[int, int] = {}
+    for pos, row in df_sorted.iterrows():
+        if pos < n // 3:
+            t_map[int(row["tmdb_id"])] = 0
+        elif pos < (2 * n) // 3:
+            t_map[int(row["tmdb_id"])] = 1
+        else:
+            t_map[int(row["tmdb_id"])] = 2
+    return t_map
 
 
 def main() -> None:
-    """Sample 100 films round-robin and write blind review_sheet.csv and answer_key.csv."""
-    rng = random.Random(SEED)
+    """Regenerate the 100-row blind sheet keeping <=6 mature/explicit and seed 43 for X/Y."""
+    sample_rng = random.Random(SAMPLE_SEED)
+    xy_rng = random.Random(XY_SEED)
+
     df = pd.read_csv(CLEAN_PATH)
     _, _, _, records, _ = load_catalog()
     rec_by_id = {r["tmdb_id"]: r for r in records}
 
-    # Check which films are limited_data or trigger fallback
-    excluded_rows: list[dict] = []
-    eligible_ids: set[int] = set()
+    # Load excluded_films.csv if present, otherwise recompute eligibility
+    if EXCLUDED_PATH.exists():
+        excluded_ids = set(pd.read_csv(EXCLUDED_PATH)["tmdb_id"].astype(int))
+        eligible_df = df[~df["tmdb_id"].isin(excluded_ids)].copy()
+    else:
+        eligible_ids: set[int] = set()
+        for _, row in df.iterrows():
+            tid = int(row["tmdb_id"])
+            r_meta = rec_by_id[tid]
+            if r_meta["missing_keywords"] or r_meta["low_votes"]:
+                continue
+            sys_recs, _, _ = recommend(tid, n=5)
+            if any(x.get("fallback") for x in sys_recs) or len(sys_recs) < 5:
+                continue
+            eligible_ids.add(tid)
+        eligible_df = df[df["tmdb_id"].isin(eligible_ids)].copy()
 
-    print("Checking eligibility (excluding limited_data or fallback queries)...")
-    for _, row in df.iterrows():
-        tid = int(row["tmdb_id"])
-        r_meta = rec_by_id[tid]
-        is_limited = r_meta["missing_keywords"] or r_meta["low_votes"]
-        if is_limited:
-            excluded_rows.append(
-                {
-                    "tmdb_id": tid,
-                    "title": row["title"],
-                    "original_language": row["original_language"],
-                    "reason": "limited_data",
-                }
-            )
-            continue
-        sys_recs, _, _ = recommend(tid, n=5)
-        if any(x.get("fallback") for x in sys_recs) or len(sys_recs) < 5:
-            excluded_rows.append(
-                {
-                    "tmdb_id": tid,
-                    "title": row["title"],
-                    "original_language": row["original_language"],
-                    "reason": "fallback_or_short",
-                }
-            )
-            continue
-        eligible_ids.add(tid)
-
-    eligible_df = df[df["tmdb_id"].isin(eligible_ids)].copy()
     eligible_df["group"] = eligible_df["original_language"].map(assign_group)
 
-    group_picks: dict[str, list[int]] = {}
-    for group_name, _ in GROUPS:
-        sub = eligible_df[eligible_df["group"] == group_name]
-        group_picks[group_name] = pick_stratified_20(sub, rng)
-        print(f"  {group_name}: eligible={len(sub)}, picked={len(group_picks[group_name])}")
+    # Start from the previous 100 films in docs/review/old/answer_key.csv
+    old_key = pd.read_csv(OLD_KEY_PATH)
+    ordered_ids: list[tuple[int, str]] = [
+        (int(r["tmdb_id"]), str(r["language_group"])) for _, r in old_key.iterrows()
+    ]
+    used_ids = {tid for tid, _ in ordered_ids}
 
-    # Round-robin order across the 5 groups
-    ordered_ids: list[tuple[int, str]] = []
-    for idx in range(PER_GROUP):
-        for group_name, _ in GROUPS:
-            if idx < len(group_picks[group_name]):
-                ordered_ids.append((group_picks[group_name][idx], group_name))
+    # Check how many are mature or explicit
+    me_positions = [
+        idx
+        for idx, (tid, _) in enumerate(ordered_ids)
+        if rec_by_id[tid]["audience"] in ("mature", "explicit")
+    ]
+    print(f"Previous sample mature/explicit count: {len(me_positions)}")
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(excluded_rows).to_csv(EXCLUDED_PATH, index=False, encoding="utf-8")
+    if len(me_positions) > MAX_MATURE_EXPLICIT:
+        keep_me = set(sample_rng.sample(me_positions, MAX_MATURE_EXPLICIT))
+        to_replace = [idx for idx in me_positions if idx not in keep_me]
+
+        tercile_by_group = {
+            g: get_tercile_map(eligible_df[eligible_df["group"] == g])
+            for g, _ in GROUPS
+        }
+
+        for idx in to_replace:
+            old_tid, gname = ordered_ids[idx]
+            target_tercile = tercile_by_group[gname][old_tid]
+            pool_df = eligible_df[
+                (eligible_df["group"] == gname)
+                & (~eligible_df["tmdb_id"].isin(used_ids))
+                & (eligible_df["audience"].isin(["general", "family"]))
+            ]
+            same_tercile_ids = [
+                int(tid)
+                for tid in pool_df["tmdb_id"].astype(int)
+                if tercile_by_group[gname].get(tid) == target_tercile
+            ]
+            candidates = same_tercile_ids if same_tercile_ids else pool_df["tmdb_id"].astype(int).tolist()
+            new_tid = sample_rng.choice(candidates)
+            used_ids.add(new_tid)
+            ordered_ids[idx] = (new_tid, gname)
+            print(
+                f"  Replaced row {idx + 1} ({gname}, tercile={target_tercile}): "
+                f"[{old_tid}] {rec_by_id[old_tid]['title']} -> "
+                f"[{new_tid}] {rec_by_id[new_tid]['title']} ({rec_by_id[new_tid]['audience']})"
+            )
 
     sheet_cols = [
         "row", "film", "know_it",
@@ -146,6 +144,9 @@ def main() -> None:
         "better", "notes",
     ]
     key_cols = ["row", "tmdb_id", "film", "language_group", "X_is", "Y_is"]
+
+    baseline_list_counts: Counter = Counter()
+    fill_in_rows = 0
 
     with SHEET_PATH.open("w", newline="", encoding="utf-8") as sf, KEY_PATH.open(
         "w", newline="", encoding="utf-8"
@@ -159,9 +160,14 @@ def main() -> None:
             q_rec = rec_by_id[tid]
             film_str = fmt_film(q_rec)
             sys_top5 = [fmt_film(x) for x in recommend(tid, n=5)[0]]
-            base_top5 = [fmt_film(x) for x in popular_baseline(tid, n=5)]
+            base_raw = popular_baseline(tid, n=5)
+            base_top5 = [fmt_film(x) for x in base_raw]
 
-            if rng.random() < 0.5:
+            baseline_list_counts[tuple(base_top5)] += 1
+            if any(x.get("fill_in") for x in base_raw):
+                fill_in_rows += 1
+
+            if xy_rng.random() < 0.5:
                 x_list, y_list = sys_top5, base_top5
                 x_is, y_is = "system", "baseline"
             else:
@@ -192,8 +198,14 @@ def main() -> None:
                 }
             )
 
-    print(f"Saved {len(ordered_ids)} rows to {SHEET_PATH} and {KEY_PATH}")
-    print(f"Saved {len(excluded_rows)} excluded films to {EXCLUDED_PATH}")
+    print(f"\nSaved {len(ordered_ids)} rows to {SHEET_PATH} and {KEY_PATH}")
+    print("\n=== STEP 3: BLINDNESS CHECK ===")
+    print(f"Distinct baseline lists (out of 100): {len(baseline_list_counts)}")
+    repeated = [(lst, cnt) for lst, cnt in baseline_list_counts.most_common() if cnt > 3]
+    print(f"Baseline lists appearing > 3 times:   {len(repeated)}")
+    for lst, cnt in repeated:
+        print(f"  count={cnt}: {' | '.join(lst)}")
+    print(f"Rows where baseline used fill-in rule: {fill_in_rows}")
 
 
 if __name__ == "__main__":

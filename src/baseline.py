@@ -1,4 +1,4 @@
-"""Popularity-only baseline recommender with the same safety/metadata gates as recommend()."""
+"""Same-language genre-ranked popularity baseline recommender."""
 
 from pathlib import Path
 import sys
@@ -15,7 +15,11 @@ from src.recommend import (
 
 
 def popular_baseline(film_id: int | str, n: int = 5) -> list[dict]:
-    """Return top-n highest vote_count films passing genre, audience, cert, weak-meta, and franchise rules."""
+    """Return top-n same-language films ranked by (shared_genres, vote_count).
+
+    Falls back to most-voted same-language films regardless of genre if fewer than n match,
+    marking those items with fill_in=True.
+    """
     df, _, _, records, _ = load_catalog(str(DEFAULT_EMBEDDINGS_PATH))
     q_idx = find_query_index(df, film_id)
     if q_idx is None:
@@ -23,6 +27,7 @@ def popular_baseline(film_id: int | str, n: int = 5) -> list[dict]:
 
     q_rec = records[q_idx]
     q_id = q_rec["tmdb_id"]
+    q_lang = q_rec["lang"]
     q_genres = q_rec["genres_set"]
     q_aud = q_rec["audience"]
     q_coll = q_rec["coll_id"]
@@ -30,20 +35,20 @@ def popular_baseline(film_id: int | str, n: int = 5) -> list[dict]:
 
     votes_by_id = {int(r["tmdb_id"]): int(r["vote_count"]) for r in df.to_dict(orient="records")}
 
-    eligible: list[tuple[int, dict]] = []
+    with_genre: list[tuple[int, int, dict]] = []
+    no_genre_fill: list[tuple[int, dict]] = []
+
     for c_rec in records:
         cid = c_rec["tmdb_id"]
         if cid == q_id:
             continue
-        # Exclude same franchise (by collection_id or franchise_key)
+        if c_rec["lang"] != q_lang:
+            continue
         if q_coll and c_rec["coll_id"] == q_coll:
             continue
         if c_rec["franchise_key"] == q_fkey:
             continue
-        # Must share at least one genre
-        if not (q_genres & c_rec["genres_set"]):
-            continue
-        # Audience rule
+
         c_aud = c_rec["audience"]
         if q_aud == "family" and (
             c_aud in ("mature", "explicit")
@@ -53,15 +58,27 @@ def popular_baseline(film_id: int | str, n: int = 5) -> list[dict]:
             continue
         if q_aud in ("mature", "explicit") and c_aud == "family":
             continue
-        # Weak-metadata rule
+
         if c_rec["missing_keywords"] and c_rec["short_overview"]:
             continue
 
-        eligible.append((votes_by_id[cid], c_rec))
+        shared_count = len(q_genres & c_rec["genres_set"])
+        votes = votes_by_id[cid]
+        if shared_count > 0:
+            with_genre.append((shared_count, votes, c_rec))
+        else:
+            no_genre_fill.append((votes, c_rec))
 
-    eligible.sort(key=lambda x: x[0], reverse=True)
+    with_genre.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    selected: list[tuple[dict, bool]] = [(c_rec, False) for _, _, c_rec in with_genre[:n]]
+
+    if len(selected) < n:
+        no_genre_fill.sort(key=lambda x: x[0], reverse=True)
+        for _, c_rec in no_genre_fill[: n - len(selected)]:
+            selected.append((c_rec, True))
+
     results: list[dict] = []
-    for votes, c_rec in eligible[:n]:
+    for c_rec, is_fill in selected:
         results.append(
             {
                 "tmdb_id": c_rec["tmdb_id"],
@@ -69,7 +86,8 @@ def popular_baseline(film_id: int | str, n: int = 5) -> list[dict]:
                 "year": c_rec["year"],
                 "language": c_rec["lang"],
                 "audience": c_rec["audience"],
-                "vote_count": votes,
+                "vote_count": votes_by_id[c_rec["tmdb_id"]],
+                "fill_in": is_fill,
             }
         )
     return results
