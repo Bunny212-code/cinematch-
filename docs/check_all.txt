@@ -5,7 +5,7 @@ Audience pairing mismatches (family<->M/E):0
 Duplicate tmdb_ids in a list:              0
 Franchise cap (>2) violations:             0
 Weak-metadata (missing_kw + short_ov):     0
-Low-votes top-10 slots:                    1034 / 52417 (1.97%)
+Low-votes top-10 slots:                    1220 / 52417 (2.33%)
 Average recommendations list length:       9.98
 Films with fewer than 5 recommendations:   0
 

@@ -71,7 +71,7 @@ def main() -> None:
     for title in TEST_TITLES:
         lines.append(f"=== QUERY: {title} ===")
         try:
-            recs, franchise, other = recommend(title, n=10)
+            recs, franchise, other, _ = recommend(title, n=10)
         except ValueError as exc:
             lines.append(f"  Error: {exc}\n")
             continue

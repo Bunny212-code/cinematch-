@@ -183,3 +183,14 @@
   - **Blindness check:** **96 distinct baseline lists** out of 100; **1** list appeared `> 3` times (count=4, Hindi romance-dramas); **0** rows needed the fill-in rule.
 - **Step 4 (`docs/review/language_check.txt`):** Across 80 non-English sample films, system top-5 averaged **1.57/5** same-language recommendations and **36/80** rows had `>= 3` third-language recommendations (`East_SE_Asian`: 2.00/5, 4; `Other`: 1.90/5, 4; `Hindi`: 1.60/5, 10; `South_Indian`: 0.80/5, 18).
 - **Step 5:** Verified `src/score_review.py` on a temporary random copy (columns unchanged), then deleted the copy.
+
+### Phase 2, Task 6 (Follow-up) — Language Bias Bonus & `same_language` List (`2026-12-17`)
+- **Steps 1–2 (`src/recommend.py`):**
+  - Added `SAME_LANGUAGE_BONUS` and `SAME_GROUP_BONUS` (`0.5 * SAME_LANGUAGE_BONUS`) for non-English queries only (`INDIAN_LANGUAGES = {"hi", "ta", "te", "ml", "kn", "bn", "mr"}`; every other language is its own group).
+  - Added `same_language` (4th returned list): top 5 same-language candidates passing all main-list rules for non-English queries (empty `[]` for English).
+- **Steps 3–4 (`docs/review/language_fix.txt`):** Tested `0.0`, `0.03`, `0.06`, `0.10` across all 3,171 non-English non-review films, gold set, and catalog coverage:
+  - `0.0`: `same=1.46/5`, `same_or_grp=1.92/5`, `>=3_3rd=30.6%`, gold `20/36` (`0` viol), coverage `84.31%`
+  - **`0.03` (selected default):** `same=2.10/5`, **`same_or_grp=2.58/5`**, `>=3_3rd=21.5%`, **gold `19/36`** (`top-20: 22/36`, **`0` viol**), **coverage `85.26%`**
+  - `0.06`: `same=2.78/5`, `same_or_grp=3.24/5`, gold `18/36` (`0` viol), coverage `86.40%`
+  - `0.10`: `same=3.59/5`, `same_or_grp=3.99/5`, gold `18/36` (`0` viol), coverage `87.75%`
+- **Steps 5–6:** Set `SAME_LANGUAGE_BONUS = 0.03` as default; re-ran `src/check_all.py` (**0** invariant violations across all 5,251 films, **0** short lists); archived prior review sheet to `docs/review/old2/` and regenerated `docs/review/review_sheet.csv` and `docs/review/answer_key.csv` with the same 100 films and `seed=43`.

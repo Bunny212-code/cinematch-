@@ -34,7 +34,7 @@ def evaluate_recommender(
     for entry in gold_set:
         query_id = int(entry["query_id"])
         query_title = entry["query_title"]
-        recs, franchise, other = recommend_fn(query_id, n=10, **recommend_kwargs)
+        recs, franchise, other, _ = recommend_fn(query_id, n=10, **recommend_kwargs)
 
         main_ids = {item["tmdb_id"] for item in recs}
         all_ids = {item["tmdb_id"] for item in (recs + franchise + other)}

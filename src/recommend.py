@@ -53,9 +53,14 @@ GENRE_GROUPS = (
     {"Animation", "Family", "Comedy"},
 )
 
-# Franchise caps
+# Franchise caps & same-language list cap
 MAX_SAME_FRANCHISE = 4
 MAX_PER_FRANCHISE_IN_RECS = 2
+MAX_SAME_LANGUAGE = 5
+
+# Language bias bonuses (non-English queries only)
+SAME_LANGUAGE_BONUS = 0.03
+INDIAN_LANGUAGES = {"hi", "ta", "te", "ml", "kn", "bn", "mr"}
 
 # Reason limits
 MAX_REASON_KEYWORDS = 2
@@ -73,6 +78,7 @@ DEFAULT_GENRE_GATE_MODE = GENRE_GATE_MODE
 DEFAULT_QUALITY_WEIGHT = QUALITY_WEIGHT
 DEFAULT_USE_PART_B = True
 DEFAULT_RELATIVE_CUTOFF = RELATIVE_CUTOFF
+DEFAULT_SAME_LANGUAGE_BONUS = SAME_LANGUAGE_BONUS
 DEFAULT_DIRECTOR_BONUS = 0.0
 DEFAULT_ACTOR_BONUS = 0.0
 DEFAULT_MAX_ACTOR_BONUS = 0.0
@@ -267,6 +273,11 @@ def build_reason(q_rec: dict, c_rec: dict, kw_doc_freq: Counter) -> str:
     return " | ".join(parts)
 
 
+def get_language_group(lang: str) -> str:
+    """Return 'Indian' for Indian languages, otherwise the language code itself."""
+    return "Indian" if lang in INDIAN_LANGUAGES else lang
+
+
 def passes_genre_gate(q_genres: set[str], c_genres: set[str], mode: str) -> bool:
     """Check whether candidate genres pass the configured genre gate mode."""
     if mode == "off":
@@ -332,6 +343,7 @@ def _collect_candidates(
     quality_weight: float,
     genre_gate_mode: str,
     use_part_b: bool,
+    same_language_bonus: float,
     director_bonus: float,
     actor_bonus: float,
     max_actor_bonus: float,
@@ -377,6 +389,13 @@ def _collect_candidates(
 
         if kw_sims is not None:
             score += keyword_weight * float(kw_sims[idx])
+
+        # Language & group bonus for non-English queries only
+        if q_lang != "en" and same_language_bonus > 0.0:
+            if c_rec["lang"] == q_lang:
+                score += same_language_bonus
+            elif get_language_group(c_rec["lang"]) == get_language_group(q_lang):
+                score += 0.5 * same_language_bonus
 
         if director_bonus > 0.0 and q_directors and (q_directors & c_rec["directors_set"]):
             score += director_bonus
@@ -440,6 +459,7 @@ def recommend(
     require_shared_genre: bool | None = None,
     use_part_b: bool = DEFAULT_USE_PART_B,
     relative_cutoff: float = DEFAULT_RELATIVE_CUTOFF,
+    same_language_bonus: float = DEFAULT_SAME_LANGUAGE_BONUS,
     director_bonus: float = DEFAULT_DIRECTOR_BONUS,
     actor_bonus: float = DEFAULT_ACTOR_BONUS,
     max_actor_bonus: float = DEFAULT_MAX_ACTOR_BONUS,
@@ -448,8 +468,8 @@ def recommend(
     exclude_ids: set[int] | None = None,
     languages: set[str] | None = None,
     max_audience: str | None = None,
-) -> tuple[list[dict], list[dict], list[dict]]:
-    """Return (recommendations, same_franchise, other_versions) for a film."""
+) -> tuple[list[dict], list[dict], list[dict], list[dict]]:
+    """Return (recommendations, same_franchise, other_versions, same_language) for a film."""
     if require_shared_genre is not None:
         genre_gate_mode = "hard" if require_shared_genre else "off"
 
@@ -483,6 +503,7 @@ def recommend(
         quality_weight,
         genre_gate_mode,
         use_part_b,
+        same_language_bonus,
         director_bonus,
         actor_bonus,
         max_actor_bonus,
@@ -516,6 +537,21 @@ def recommend(
         if len(recommendations) >= n:
             break
 
+    # Build same_language list (non-English queries only, top 5 passing same rules + franchise cap)
+    same_language: list[dict] = []
+    if q_rec["lang"] != "en":
+        sl_counts: dict[str, int] = {}
+        for item in candidates:
+            if item["language"] != q_rec["lang"]:
+                continue
+            fkey = item["_franchise_key"]
+            if sl_counts.get(fkey, 0) >= MAX_PER_FRANCHISE_IN_RECS:
+                continue
+            sl_counts[fkey] = sl_counts.get(fkey, 0) + 1
+            same_language.append(dict(item))
+            if len(same_language) >= MAX_SAME_LANGUAGE:
+                break
+
     # Step 4: Fallback if fewer than MIN_RESULTS_BEFORE_FALLBACK (5)
     if enable_fallback and len(recommendations) < min(n, MIN_RESULTS_BEFORE_FALLBACK):
         fb_candidates, _, _ = _collect_candidates(
@@ -530,6 +566,7 @@ def recommend(
             quality_weight,
             "off",
             use_part_b,
+            same_language_bonus,
             director_bonus,
             actor_bonus,
             max_actor_bonus,
@@ -554,5 +591,6 @@ def recommend(
     finalize_list(recommendations, ref_sim, no_good_matches=no_good)
     finalize_list(same_franchise, ref_sim, no_good_matches=False)
     finalize_list(other_versions, ref_sim, no_good_matches=False)
+    finalize_list(same_language, ref_sim, no_good_matches=False)
 
-    return recommendations, same_franchise, other_versions
+    return recommendations, same_franchise, other_versions, same_language

@@ -34,7 +34,7 @@ def main() -> None:
         q_id = q_rec["tmdb_id"]
         q_aud = q_rec["audience"]
 
-        recs, franchise, other = recommend(q_id, n=10)
+        recs, franchise, other, _ = recommend(q_id, n=10)
         all_items = recs + franchise + other
 
         # 1. Film recommending itself

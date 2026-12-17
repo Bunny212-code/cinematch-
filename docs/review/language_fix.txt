@@ -1,0 +1,49 @@
+=== PHASE 2 TASK 6 (FOLLOW-UP): LANGUAGE BONUS GRID ===
+
+--- SAME_LANGUAGE_BONUS = 0.0 (SAME_GROUP_BONUS = 0.0) ---
+  Gold set: main_hits=20/36, top20_hits=21/36, violations=0
+  Catalog coverage: 4427/5251 (84.31%)
+  Zero-appearance counts: {'ml': 59, 'te': 43, 'th': 42, 'id': 35, 'bn': 20, 'kn': 11}
+  Non-EN metrics (excluding 100 review films):
+    ALL_NON_EN             | rows=3171 | same=1.46/5 | same_or_grp=1.92/5 | >=3_3rd= 30.6% | avg_pool= 53.3 | avg_5th_sim=0.5934
+    Group:Indian           | rows= 770 | same=0.87/5 | same_or_grp=2.77/5 | >=3_3rd= 20.0% | avg_pool= 65.5 | avg_5th_sim=0.6018
+    Review:Hindi           | rows= 160 | same=1.23/5 | same_or_grp=2.54/5 | >=3_3rd= 21.2% | avg_pool= 59.0 | avg_5th_sim=0.6042
+    Review:South_Indian    | rows= 549 | same=0.78/5 | same_or_grp=2.86/5 | >=3_3rd= 18.6% | avg_pool= 73.0 | avg_5th_sim=0.6051
+    Review:East_SE_Asian   | rows= 698 | same=2.13/5 | same_or_grp=2.13/5 | >=3_3rd= 28.2% | avg_pool= 64.8 | avg_5th_sim=0.6201
+    Review:Other           | rows=1764 | same=1.43/5 | same_or_grp=1.49/5 | >=3_3rd= 36.1% | avg_pool= 42.1 | avg_5th_sim=0.5773
+
+--- SAME_LANGUAGE_BONUS = 0.03 (SAME_GROUP_BONUS = 0.015) ---
+  Gold set: main_hits=19/36, top20_hits=22/36, violations=0
+  Catalog coverage: 4477/5251 (85.26%)
+  Zero-appearance counts: {'ml': 49, 'te': 39, 'th': 35, 'id': 32, 'bn': 18, 'kn': 11}
+  Non-EN metrics (excluding 100 review films):
+    ALL_NON_EN             | rows=3171 | same=2.10/5 | same_or_grp=2.58/5 | >=3_3rd= 21.5% | avg_pool= 53.3 | avg_5th_sim=0.5934
+    Group:Indian           | rows= 770 | same=1.39/5 | same_or_grp=3.36/5 | >=3_3rd= 11.7% | avg_pool= 65.5 | avg_5th_sim=0.6018
+    Review:Hindi           | rows= 160 | same=1.86/5 | same_or_grp=3.20/5 | >=3_3rd= 11.9% | avg_pool= 59.0 | avg_5th_sim=0.6042
+    Review:South_Indian    | rows= 549 | same=1.28/5 | same_or_grp=3.44/5 | >=3_3rd= 10.9% | avg_pool= 73.0 | avg_5th_sim=0.6051
+    Review:East_SE_Asian   | rows= 698 | same=2.85/5 | same_or_grp=2.85/5 | >=3_3rd= 18.8% | avg_pool= 64.8 | avg_5th_sim=0.6201
+    Review:Other           | rows=1764 | same=2.08/5 | same_or_grp=2.15/5 | >=3_3rd= 26.8% | avg_pool= 42.1 | avg_5th_sim=0.5773
+
+--- SAME_LANGUAGE_BONUS = 0.06 (SAME_GROUP_BONUS = 0.03) ---
+  Gold set: main_hits=18/36, top20_hits=21/36, violations=0
+  Catalog coverage: 4537/5251 (86.40%)
+  Zero-appearance counts: {'ml': 46, 'te': 37, 'th': 23, 'id': 28, 'bn': 18, 'kn': 9}
+  Non-EN metrics (excluding 100 review films):
+    ALL_NON_EN             | rows=3171 | same=2.78/5 | same_or_grp=3.24/5 | >=3_3rd= 13.1% | avg_pool= 53.3 | avg_5th_sim=0.5934
+    Group:Indian           | rows= 770 | same=2.01/5 | same_or_grp=3.92/5 | >=3_3rd=  5.7% | avg_pool= 65.5 | avg_5th_sim=0.6018
+    Review:Hindi           | rows= 160 | same=2.61/5 | same_or_grp=3.86/5 | >=3_3rd=  5.6% | avg_pool= 59.0 | avg_5th_sim=0.6042
+    Review:South_Indian    | rows= 549 | same=1.91/5 | same_or_grp=3.99/5 | >=3_3rd=  4.9% | avg_pool= 73.0 | avg_5th_sim=0.6051
+    Review:East_SE_Asian   | rows= 698 | same=3.47/5 | same_or_grp=3.47/5 | >=3_3rd= 10.0% | avg_pool= 64.8 | avg_5th_sim=0.6201
+    Review:Other           | rows=1764 | same=2.79/5 | same_or_grp=2.86/5 | >=3_3rd= 17.5% | avg_pool= 42.1 | avg_5th_sim=0.5773
+
+--- SAME_LANGUAGE_BONUS = 0.1 (SAME_GROUP_BONUS = 0.05) ---
+  Gold set: main_hits=18/36, top20_hits=20/36, violations=0
+  Catalog coverage: 4608/5251 (87.75%)
+  Zero-appearance counts: {'ml': 34, 'te': 30, 'th': 17, 'id': 21, 'bn': 16, 'kn': 8}
+  Non-EN metrics (excluding 100 review films):
+    ALL_NON_EN             | rows=3171 | same=3.59/5 | same_or_grp=3.99/5 | >=3_3rd=  5.5% | avg_pool= 53.3 | avg_5th_sim=0.5934
+    Group:Indian           | rows= 770 | same=2.82/5 | same_or_grp=4.46/5 | >=3_3rd=  2.5% | avg_pool= 65.5 | avg_5th_sim=0.6018
+    Review:Hindi           | rows= 160 | same=3.47/5 | same_or_grp=4.42/5 | >=3_3rd=  1.9% | avg_pool= 59.0 | avg_5th_sim=0.6042
+    Review:South_Indian    | rows= 549 | same=2.73/5 | same_or_grp=4.52/5 | >=3_3rd=  2.4% | avg_pool= 73.0 | avg_5th_sim=0.6051
+    Review:East_SE_Asian   | rows= 698 | same=4.25/5 | same_or_grp=4.25/5 | >=3_3rd=  3.3% | avg_pool= 64.8 | avg_5th_sim=0.6201
+    Review:Other           | rows=1764 | same=3.61/5 | same_or_grp=3.68/5 | >=3_3rd=  7.7% | avg_pool= 42.1 | avg_5th_sim=0.5773
