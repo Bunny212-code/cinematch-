@@ -1,0 +1,17 @@
+=== BLINDNESS REPORT (docs/review/review_sheet.csv) ===
+Total rows:                              100
+Distinct baseline lists (out of 100):    96
+Baseline lists appearing > 3 times:      1
+  count=4: Dilwale Dulhania Le Jayenge (1995, hi) | Rang De Basanti (2006, hi) | Kal Ho Naa Ho (2003, hi) | Kuch Kuch Hota Hai (1998, hi) | Zindagi Na Milegi Dobara (2011, hi)
+Rows where baseline used fill-in rule:   0
+Rows with mature or explicit query film: 6
+Rows per language group:
+  East_SE_Asian: 20
+  English: 20
+  Hindi: 20
+  Other: 20
+  South_Indian: 20
+Leak check - 'system'/'baseline' found:  False
+Leak check - score/reason col found:     False
+Leak check - score/reason text found:    False
+Blindness verified (all leak checks False): True

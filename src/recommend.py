@@ -59,7 +59,7 @@ MAX_PER_FRANCHISE_IN_RECS = 2
 MAX_SAME_LANGUAGE = 5
 
 # Language bias bonuses (non-English queries only)
-SAME_LANGUAGE_BONUS = 0.03
+SAME_LANGUAGE_BONUS = 0.06
 INDIAN_LANGUAGES = {"hi", "ta", "te", "ml", "kn", "bn", "mr"}
 
 # Reason limits

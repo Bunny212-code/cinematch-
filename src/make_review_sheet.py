@@ -16,7 +16,7 @@ from src.recommend import CLEAN_PATH, load_catalog, recommend
 OUT_DIR = Path("docs") / "review"
 SHEET_PATH = OUT_DIR / "review_sheet.csv"
 KEY_PATH = OUT_DIR / "answer_key.csv"
-OLD_KEY_PATH = OUT_DIR / "old2" / "answer_key.csv"
+OLD_KEY_PATH = OUT_DIR / "old3" / "answer_key.csv"
 EXCLUDED_PATH = OUT_DIR / "excluded_films.csv"
 
 SAMPLE_SEED = 42

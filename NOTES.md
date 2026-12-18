@@ -194,3 +194,11 @@
   - `0.06`: `same=2.78/5`, `same_or_grp=3.24/5`, gold `18/36` (`0` viol), coverage `86.40%`
   - `0.10`: `same=3.59/5`, `same_or_grp=3.99/5`, gold `18/36` (`0` viol), coverage `87.75%`
 - **Steps 5–6:** Set `SAME_LANGUAGE_BONUS = 0.03` as default; re-ran `src/check_all.py` (**0** invariant violations across all 5,251 films, **0** short lists); archived prior review sheet to `docs/review/old2/` and regenerated `docs/review/review_sheet.csv` and `docs/review/answer_key.csv` with the same 100 films and `seed=43`.
+
+### Phase 2, Task 6 (Follow-up 2) — Set `SAME_LANGUAGE_BONUS = 0.06` & Blindness Report (`2026-12-18`)
+- **Step 1 (`src/recommend.py`):** Updated default `SAME_LANGUAGE_BONUS = 0.06` (`SAME_GROUP_BONUS = 0.03`).
+  - `src/evaluate.py`: **18/36** main & all-list hits, **0** violations.
+  - Non-English gold queries (`0.03` → `0.06`): *Parasite* (`2/4` main, `4 → 3` top-20, lost *Shoplifters* from top-20); *Spirited Away* (`3/3` → `3/3`); *Train to Busan* (`3 → 2` main, `3 → 3` top-20, lost *28 Days Later* from main); *Drishyam* (`1/1` → `1/1`).
+  - `low_votes` top-10 share: `0.0` (`1.97%`), `0.03` (`2.33%`), `0.06` (`2.81%`, `1,472/52,417`), `0.10` (`3.58%`, `1,875/52,417`).
+  - `src/check_all.py`: **0** invariant violations across all 5,251 films, **0** films with `< 5` recommendations, avg length **9.98**.
+- **Steps 2–3:** Archived prior sheet to `docs/review/old3/`, regenerated `docs/review/review_sheet.csv` and `docs/review/answer_key.csv` (`seed=43`), and saved `docs/review/blindness_report.txt` (`96` distinct baseline lists, `1` list appearing `>3` times [count=4], `0` fill-ins, `6` mature/explicit queries, `20` per group, all leak checks `False`).
