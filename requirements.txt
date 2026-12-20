@@ -6,3 +6,9 @@ pandas
 # Phase 2: Content-based engine
 sentence-transformers
 scikit-learn
+
+# Phase 3: API and search
+fastapi
+uvicorn
+httpx
+pytest

@@ -91,7 +91,7 @@ Exit check: spot checks look right, and results beat a "most popular films" base
 ### Phase 3: API and search
 
 Tasks:
-1. FastAPI endpoint: given a film ID, return recommendations with reasons and confidence.
+1. [x] FastAPI endpoint: given a film ID, return recommendations with reasons and confidence.
 2. Search endpoint with typo tolerance.
 3. Cache precomputed "more like this" lists.
 4. Tests for the endpoints.

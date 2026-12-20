@@ -202,3 +202,12 @@
   - `low_votes` top-10 share: `0.0` (`1.97%`), `0.03` (`2.33%`), `0.06` (`2.81%`, `1,472/52,417`), `0.10` (`3.58%`, `1,875/52,417`).
   - `src/check_all.py`: **0** invariant violations across all 5,251 films, **0** films with `< 5` recommendations, avg length **9.98**.
 - **Steps 2–3:** Archived prior sheet to `docs/review/old3/`, regenerated `docs/review/review_sheet.csv` and `docs/review/answer_key.csv` (`seed=43`), and saved `docs/review/blindness_report.txt` (`96` distinct baseline lists, `1` list appearing `>3` times [count=4], `0` fill-ins, `6` mature/explicit queries, `20` per group, all leak checks `False`).
+
+## Phase 3, Task 1 — FastAPI Backend (`2026-12-20`)
+- **Packages:** Added `fastapi`, `uvicorn`, `httpx`, and `pytest` to `requirements.txt` and installed them in `.venv`.
+- **What we built:**
+  - `src/api.py`: Loads catalog and embeddings once at startup (`lifespan`), enables CORS for `http://localhost:5173` and `http://localhost:3000`, and exposes `GET /health`, `GET /search`, and `GET /recommend/{tmdb_id}` (using `recommend()` unchanged, hiding raw `similarity`/`score`).
+  - Input validation: `n` in `1..20`, unknown `tmdb_id` returns `404`, invalid `max_audience` or `exclude_ids` returns `422`.
+  - `tests/test_api.py`: 8 FastAPI `TestClient` tests — **all 8 passed**.
+  - `docs/api.md`: Endpoint documentation with example requests, responses, and startup command (`uvicorn src.api:app --reload`).
+- **Live check:** Started `uvicorn`, queried `GET /recommend/862?n=3` (`200 OK`), and stopped the server cleanly.
