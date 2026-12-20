@@ -37,7 +37,7 @@ MAX_ACTOR_BONUS = 0.06
 OTHER_VERSION_MIN_SIM = 0.75
 
 # Minimum similarity thresholds and relative confidence cutoffs
-MIN_SIMILARITY = 0.45
+MIN_SIMILARITY = 0.35
 FALLBACK_MIN_SIMILARITY = 0.35
 MIN_RESULTS_BEFORE_FALLBACK = 5
 RELATIVE_CUTOFF = 0.0
@@ -70,7 +70,14 @@ FAMILY_BLOCKED_CERTS_V1 = {"R", "NC-17", "TV-MA", "X"}
 FAMILY_BLOCKED_CERTS = {"R", "NC-17", "TV-MA", "X", "PG-13", "TV-14"}
 FAMILY_BLOCKED_GENRE = "Horror"
 
-# Default variant (updated after Task 4 Step 5 evaluation)
+# Refinement feature flags (Step 1) — V3 (A+B+C) selected as default
+FAMILY_PG13_ANIMATION_OK = True
+RATING_IN_QUALITY = True
+RATING_PRIOR_M = 300.0
+FRANCHISE_BY_TITLE_STEM = False
+MIN_FRANCHISE_PREFIX_LEN = 4
+
+# Default variant (updated after refinement Step 4 choice)
 DEFAULT_EMBEDDINGS_PATH = EMBEDDINGS_V2_PATH
 DEFAULT_GENRE_WEIGHT = GENRE_JACCARD_WEIGHT
 DEFAULT_KEYWORD_WEIGHT = 0.0
@@ -82,6 +89,9 @@ DEFAULT_SAME_LANGUAGE_BONUS = SAME_LANGUAGE_BONUS
 DEFAULT_DIRECTOR_BONUS = 0.0
 DEFAULT_ACTOR_BONUS = 0.0
 DEFAULT_MAX_ACTOR_BONUS = 0.0
+DEFAULT_FAMILY_PG13_ANIMATION_OK = FAMILY_PG13_ANIMATION_OK
+DEFAULT_RATING_IN_QUALITY = RATING_IN_QUALITY
+DEFAULT_FRANCHISE_BY_TITLE_STEM = FRANCHISE_BY_TITLE_STEM
 
 
 def normalize_title(title: object) -> str:
@@ -155,6 +165,26 @@ def load_catalog(
     df["_quality_v3"] = pct_rank
     df["_quality_part_b"] = blended
 
+    # Refinement C: shrunk Bayesian rating percentile blended 50/50 with popularity quality
+    df["_vote_avg_num"] = pd.to_numeric(df["vote_average"], errors="coerce").fillna(0.0)
+    eligible_mask = df["_vote_num"] >= 50
+    c_mean = float(df.loc[eligible_mask, "_vote_avg_num"].mean()) if eligible_mask.any() else 0.0
+    v_col = df["_vote_num"]
+    r_col = df["_vote_avg_num"]
+    df["_shrunk_rating"] = (v_col / (v_col + RATING_PRIOR_M)) * r_col + (
+        RATING_PRIOR_M / (v_col + RATING_PRIOR_M)
+    ) * c_mean
+    rating_pct = df.groupby("original_language")["_shrunk_rating"].rank(pct=True)
+    pop_blended_raw = QUALITY_PCT_WEIGHT * pct_rank + QUALITY_LOG_WEIGHT * log_quality
+    rated_blended = 0.5 * rating_pct + 0.5 * pop_blended_raw
+    df["_quality_rated"] = np.where(
+        df["low_votes"], np.minimum(rated_blended, LOW_VOTES_QUALITY_CAP), rated_blended
+    )
+
+    df["_colon_prefix"] = df["title"].fillna("").astype(str).map(
+        lambda t: t.split(":", 1)[0].strip().lower()
+    )
+
     df["_genres_set"] = df["genres"].map(split_csv_field)
     df["_directors_set"] = df["director"].map(split_csv_field)
     df["_cast_set"] = df["top_5_cast"].map(split_csv_field)
@@ -192,6 +222,8 @@ def load_catalog(
                 "coll_id": row["_coll_id"],
                 "quality_v3": float(row["_quality_v3"]),
                 "quality_part_b": float(row["_quality_part_b"]),
+                "quality_rated": float(row["_quality_rated"]),
+                "colon_prefix": str(row["_colon_prefix"]),
                 "genres_set": row["_genres_set"],
                 "directors_set": row["_directors_set"],
                 "cast_set": row["_cast_set"],
@@ -331,6 +363,21 @@ def finalize_list(
         item.pop("_franchise_key", None)
 
 
+def _is_same_franchise_by_rule(
+    q_rec: dict,
+    c_rec: dict,
+    franchise_by_title_stem: bool,
+) -> bool:
+    """Return True if candidate belongs to the query's franchise."""
+    if q_rec["coll_id"] and c_rec["coll_id"] == q_rec["coll_id"]:
+        return True
+    if franchise_by_title_stem:
+        qp = q_rec["colon_prefix"]
+        if len(qp) >= MIN_FRANCHISE_PREFIX_LEN and c_rec["colon_prefix"] == qp:
+            return True
+    return False
+
+
 def _collect_candidates(
     q_idx: int,
     q_rec: dict,
@@ -343,6 +390,9 @@ def _collect_candidates(
     quality_weight: float,
     genre_gate_mode: str,
     use_part_b: bool,
+    family_pg13_animation_ok: bool,
+    rating_in_quality: bool,
+    franchise_by_title_stem: bool,
     same_language_bonus: float,
     director_bonus: float,
     actor_bonus: float,
@@ -375,7 +425,10 @@ def _collect_candidates(
             continue
 
         sim = float(sims[idx])
-        quality = c_rec["quality_part_b"] if use_part_b else c_rec["quality_v3"]
+        if rating_in_quality:
+            quality = c_rec["quality_rated"]
+        else:
+            quality = c_rec["quality_part_b"] if use_part_b else c_rec["quality_v3"]
         score = SIMILARITY_WEIGHT * sim + quality_weight * quality
 
         c_year = c_rec["year"]
@@ -411,16 +464,20 @@ def _collect_candidates(
             continue
 
         # 2. Same franchise
-        if q_coll and c_rec["coll_id"] == q_coll:
+        if _is_same_franchise_by_rule(q_rec, c_rec, franchise_by_title_stem):
             same_franchise.append(format_result(c_rec, sim, score, q_rec, kw_doc_freq, fallback))
             continue
 
         # 3. Audience compatibility guard (never relaxed)
         cand_audience = c_rec["audience"]
         if q_audience == "family":
+            cert_blocked = c_rec["cert"] in blocked_certs
+            if cert_blocked and family_pg13_animation_ok and c_rec["cert"] in ("PG-13", "TV-14"):
+                if "Animation" in c_genres:
+                    cert_blocked = False
             if (
                 cand_audience in ("mature", "explicit")
-                or c_rec["cert"] in blocked_certs
+                or cert_blocked
                 or FAMILY_BLOCKED_GENRE in c_genres
             ):
                 continue
@@ -458,6 +515,9 @@ def recommend(
     genre_gate_mode: str = DEFAULT_GENRE_GATE_MODE,
     require_shared_genre: bool | None = None,
     use_part_b: bool = DEFAULT_USE_PART_B,
+    family_pg13_animation_ok: bool = DEFAULT_FAMILY_PG13_ANIMATION_OK,
+    rating_in_quality: bool = DEFAULT_RATING_IN_QUALITY,
+    franchise_by_title_stem: bool = DEFAULT_FRANCHISE_BY_TITLE_STEM,
     relative_cutoff: float = DEFAULT_RELATIVE_CUTOFF,
     same_language_bonus: float = DEFAULT_SAME_LANGUAGE_BONUS,
     director_bonus: float = DEFAULT_DIRECTOR_BONUS,
@@ -503,6 +563,9 @@ def recommend(
         quality_weight,
         genre_gate_mode,
         use_part_b,
+        family_pg13_animation_ok,
+        rating_in_quality,
+        franchise_by_title_stem,
         same_language_bonus,
         director_bonus,
         actor_bonus,
@@ -566,6 +629,9 @@ def recommend(
             quality_weight,
             "off",
             use_part_b,
+            family_pg13_animation_ok,
+            rating_in_quality,
+            franchise_by_title_stem,
             same_language_bonus,
             director_bonus,
             actor_bonus,

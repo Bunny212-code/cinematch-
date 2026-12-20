@@ -1,0 +1,358 @@
+=== STEP 2: CUMULATIVE VARIANT EVALUATION ===
+
+V0 (current):
+  Gold set:    main=18/36, top20=21/36, violations=0
+  Manual 17:   top10=0/17, top20=5/17
+  check_all:   total_viol=0 (self=0, aud=0, dup=0, fran=0, weak=0), <5_recs=0
+  Metrics:     coverage=86.40%, EN_share=39.40%, nonEN_same_lang=50.97%, low_votes=2.81%, avg_votes=4764.8
+
+V1 (A):
+  Gold set:    main=18/36, top20=21/36, violations=0
+  Manual 17:   top10=0/17, top20=5/17
+  check_all:   total_viol=0 (self=0, aud=0, dup=0, fran=0, weak=0), <5_recs=0
+  Metrics:     coverage=86.48%, EN_share=39.32%, nonEN_same_lang=51.06%, low_votes=2.81%, avg_votes=4757.5
+
+V2 (A+B):
+  Gold set:    main=18/36, top20=21/36, violations=0
+  Manual 17:   top10=0/17, top20=5/17
+  check_all:   total_viol=0 (self=0, aud=0, dup=0, fran=0, weak=0), <5_recs=0
+  Metrics:     coverage=85.87%, EN_share=39.25%, nonEN_same_lang=51.52%, low_votes=2.76%, avg_votes=4782.2
+
+V3 (A+B+C):
+  Gold set:    main=18/36, top20=21/36, violations=0
+  Manual 17:   top10=1/17, top20=6/17
+  check_all:   total_viol=0 (self=0, aud=0, dup=0, fran=0, weak=0), <5_recs=0
+  Metrics:     coverage=85.01%, EN_share=37.27%, nonEN_same_lang=52.09%, low_votes=3.01%, avg_votes=4641.6
+
+V4 (A+B+C+D):
+  Gold set:    main=18/36, top20=21/36, violations=0
+  Manual 17:   top10=1/17, top20=6/17
+  check_all:   total_viol=0 (self=0, aud=0, dup=0, fran=0, weak=0), <5_recs=0
+  Metrics:     coverage=84.90%, EN_share=37.26%, nonEN_same_lang=52.09%, low_votes=3.01%, avg_votes=4647.3
+
+V3_QW25:
+  Gold set:    main=19/36, top20=22/36, violations=0
+  Manual 17:   top10=4/17, top20=8/17
+  check_all:   total_viol=0 (self=0, aud=0, dup=0, fran=0, weak=0), <5_recs=0
+  Metrics:     coverage=70.50%, EN_share=39.01%, nonEN_same_lang=47.28%, low_votes=0.76%, avg_votes=5822.7
+
+=== STEP 4 SELECTION ===
+Eligible variants: ['V0 (current)', 'V1 (A)', 'V2 (A+B)', 'V3 (A+B+C)', 'V4 (A+B+C+D)']
+Selected default: V3 (A+B+C)
+
+=== STEP 3: V0 vs V3 (A+B+C) TOP-10 COMPARISON ===
+
+Query [862] Toy Story (1995, en, aud=family):
+  V3 (A+B+C) top 10:
+     1. The Lego Movie (2014, en)
+     2. Inside Out (2015, en)
+     3. Wreck-It Ralph (2012, en)
+     4. Klaus (2019, en)
+     5. Up (2009, en)
+     6. Inside Out 2 (2024, en)
+     7. The Mitchells vs. the Machines (2021, en)
+     8. Christopher Robin (2018, en)
+     9. Ice Age: Dawn of the Dinosaurs (2009, en)
+    10. The Super Mario Galaxy Movie (2026, en)
+  Entered (4): Klaus (2019, en), The Mitchells vs. the Machines (2021, en), Christopher Robin (2018, en), The Super Mario Galaxy Movie (2026, en)
+  Left    (4): Cars 2 (2011, en), Madagascar: Escape 2 Africa (2008, en), A Bug's Life (1998, en), Bolt (2008, en)
+
+Query [129] Spirited Away (2001, ja, aud=family):
+  V3 (A+B+C) top 10:
+     1. Howl's Moving Castle (2004, ja)
+     2. My Neighbor Totoro (1988, ja)
+     3. Hotarubi no Mori e (2011, ja)
+     4. Suzume (2022, ja)
+     5. Mary and The Witch's Flower (2017, ja)
+     6. The Boy and the Beast (2015, ja)
+     7. Castle in the Sky (1986, ja)
+     8. Kiki's Delivery Service (1989, ja)
+     9. When Marnie Was There (2014, ja)
+    10. Ponyo (2008, ja)
+  Entered (1): The Boy and the Beast (2015, ja)
+  Left    (1): Children Who Chase Lost Voices (2011, ja)
+
+Query [256040] Bāhubali: The Beginning (2015, te, aud=general):
+  V3 (A+B+C) top 10:
+     1. Bāhubali: The Epic (2025, te)
+     2. Rangasthalam (2018, te)
+     3. Salaar: Part 1 - Ceasefire (2023, te)
+     4. Chatrapathi (2005, te)
+     5. Srimanthudu (2015, te)
+     6. Meiyazhagan (2024, ta)
+     7. Kalki 2898-AD (2024, te)
+     8. Once Upon a Warrior (2011, te)
+     9. Eega (2012, te)
+    10. Aśoka (2001, hi)
+  Entered (2): Meiyazhagan (2024, ta), Eega (2012, te)
+  Left    (2): Bharat Ane Nenu (2018, te), Devara: Part 1 (2024, te)
+
+Query [12] Finding Nemo (2003, en, aud=family):
+  V3 (A+B+C) top 10:
+     1. Moana (2016, en)
+     2. Up (2009, en)
+     3. Ice Age (2002, en)
+     4. Shark Tale (2004, en)
+     5. The Wild Robot (2024, en)
+     6. Ice Age: Dawn of the Dinosaurs (2009, en)
+     7. Ponyo (2008, ja)
+     8. Robinson Crusoe (2016, de)
+     9. Life of Pi (2012, en)
+    10. Inside Out (2015, en)
+  Entered (2): The Wild Robot (2024, en), Inside Out (2015, en)
+  Left    (2): SeeFood (2011, th), Madagascar: Escape 2 Africa (2008, en)
+
+Query [109445] Frozen (2013, en, aud=family):
+  V3 (A+B+C) top 10:
+     1. The Snow Queen (2012, ru)
+     2. Tangled (2010, en)
+     3. The Little Mermaid (1989, en)
+     4. Brave (2012, en)
+     5. Snow White and the Seven Dwarfs (1938, en)
+     6. The Polar Express (2004, en)
+     7. Beauty and the Beast (1991, en)
+     8. Anastasia (1997, en)
+     9. Aladdin (1992, en)
+    10. Mulan (1998, en)
+  Entered (3): Anastasia (1997, en), Aladdin (1992, en), Mulan (1998, en)
+  Left    (3): Ice Age: Continental Drift (2012, en), Maleficent (2014, en), Mirror Mirror (2012, en)
+
+Query [155] The Dark Knight (2008, en, aud=general):
+  V3 (A+B+C) top 10:
+     1. The Batman (2022, en)
+     2. Batman (1989, en)
+     3. Joker (2019, en)
+     4. The Debt Collector (2026, th)
+     5. The Man from Nowhere (2010, ko)
+     6. The Gangster, the Cop, the Devil (2019, ko)
+     7. John Wick: Chapter 4 (2023, en)
+     8. Birds of Prey (and the Fantabulous Emancipation of One Harley Quinn) (2020, en)
+     9. Sin City (2005, en)
+    10. Thani Oruvan (2015, ta)
+  Entered (2): The Gangster, the Cop, the Devil (2019, ko), Thani Oruvan (2015, ta)
+  Left    (2): Batman v Superman: Dawn of Justice (2016, en), Batman Forever (1995, en)
+
+Query [352173] Drishyam (2015, hi, aud=general):
+  V3 (A+B+C) top 10:
+     1. Papanasam (2015, ta)
+     2. Mom (2017, hi)
+     3. Talaash (2012, hi)
+     4. Reservoir Dogs (1992, en)
+     5. The Man from Nowhere (2010, ko)
+     6. Ratsasan (2018, ta)
+     7. Pink (2016, hi)
+     8. Dhuruvangal Pathinaaru (2016, ta)
+     9. Officer on Duty (2025, ml)
+    10. Jigarthanda (2014, ta)
+  Entered (2): Dhuruvangal Pathinaaru (2016, ta), Jigarthanda (2014, ta)
+  Left    (2): Insomnia (2002, en), Jawan (2023, hi)
+
+Query [858485] Kantara (2022, kn, aud=general):
+  V3 (A+B+C) top 10:
+     1. Bāhubali: The Epic (2025, te)
+     2. Amaran (2024, ta)
+     3. Khaleja (2010, te)
+     4. Dasara (2023, te)
+     5. Varisu (2023, ta)
+     6. 2018 - Everyone Is a Hero (2023, ml)
+     7. Jigarthanda DoubleX (2023, ta)
+     8. Vikram Vedha (2017, ta)
+     9. Bāhubali: The Beginning (2015, te)
+    10. War (2019, hi)
+  Entered (4): 2018 - Everyone Is a Hero (2023, ml), Jigarthanda DoubleX (2023, ta), Vikram Vedha (2017, ta), Bāhubali: The Beginning (2015, te)
+  Left    (4): Vishwaroopam (2013, ta), Kalki 2898-AD (2024, te), Pulimurugan (2016, ml), Yevadu (2014, te)
+
+Query [496243] Parasite (2019, ko, aud=general):
+  V3 (A+B+C) top 10:
+     1. No Other Choice (2025, ko)
+     2. Memories of Murder (2003, ko)
+     3. Burning (2018, ko)
+     4. The Yellow Sea (2010, ko)
+     5. The Handmaiden (2016, ko)
+     6. The Chaser (2008, ko)
+     7. I Saw the Devil (2010, ko)
+     8. Secretly, Greatly (2013, ko)
+     9. Pandora (2016, ko)
+    10. Tunnel (2016, ko)
+  Entered (1): Tunnel (2016, ko)
+  Left    (1): Peninsula (2020, ko)
+
+Query [9387] Conan the Barbarian (1982, en, aud=general):
+  V3 (A+B+C) top 10:
+     1. The Lord of the Rings: The Return of the King (2003, en)
+     2. The Lord of the Rings: The Fellowship of the Ring (2001, en)
+     3. The Northman (2022, en)
+     4. The Hobbit: An Unexpected Journey (2012, en)
+     5. Warcraft (2016, en)
+     6. The Devil's Sword (1984, id)
+     7. Immortal Demon Slayer (2017, zh)
+     8. The NeverEnding Story (1984, de)
+     9. King Arthur: Legend of the Sword (2017, en)
+    10. Aquaman (2018, en)
+  Entered (1): Immortal Demon Slayer (2017, zh)
+  Left    (1): Blade (1998, en)
+
+Query [889737] Joker: Folie à Deux (2024, en, aud=general):
+  V3 (A+B+C) top 10:
+     1. Nightmare Alley (2021, en)
+     2. Super Deluxe (2019, ta)
+     3. Drishyam (2015, hi)
+     4. The Man from Nowhere (2010, ko)
+     5. Beating Hearts (2024, fr)
+     6. The Wild Goose Lake (2019, zh)
+     7. The Collini Case (2019, de)
+     8. The Pig, the Snake and the Pigeon (2023, zh)
+     9. The Debt Collector (2026, th)
+    10. American Psycho (2000, en)
+  Entered (3): The Collini Case (2019, de), The Pig, the Snake and the Pigeon (2023, zh), The Debt Collector (2026, th)
+  Left    (3): Emilia Pérez (2024, fr), Insomnia (2002, en), Natural Born Killers (1994, en)
+
+Query [953] Madagascar (2005, en, aud=family):
+  V3 (A+B+C) top 10:
+     1. Penguins of Madagascar (2014, en)
+     2. Ice Age: Dawn of the Dinosaurs (2009, en)
+     3. Sing (2016, en)
+     4. Up (2009, en)
+     5. The Good Dinosaur (2015, en)
+     6. Ice Age: Continental Drift (2012, en)
+     7. A Bug's Life (1998, en)
+     8. Inside Out (2015, en)
+     9. The Angry Birds Movie (2016, en)
+    10. Happy Feet (2006, en)
+  Entered (2): Up (2009, en), Inside Out (2015, en)
+  Left    (2): The Secret Life of Pets (2016, en), Robinson Crusoe (2016, de)
+
+Query [11321] Seven Pounds (2008, en, aud=general):
+  V3 (A+B+C) top 10:
+     1. Vedam (2010, te)
+     2. Sympathy for Mr. Vengeance (2002, ko)
+     3. The Passion of Anna (1969, sv)
+     4. It's Only the End of the World (2016, fr)
+     5. How to Make Millions Before Grandma Dies (2024, th)
+     6. Johnny (2022, pl)
+     7. The Pursuit of Happyness (2006, en)
+     8. My Dear Brother (1973, tr)
+     9. American Beauty (1999, en)
+    10. Abandoned Man (2025, tr)
+  Entered (2): My Dear Brother (1973, tr), Abandoned Man (2025, tr)
+  Left    (2): Human Capital (2013, it), A Letter to My Youth (2026, id)
+
+Query [799155] Attack (2022, hi, aud=general):
+  V3 (A+B+C) top 10:
+     1. Thuppakki (2012, ta)
+     2. Baby (2015, hi)
+     3. Dhurandhar: The Revenge (2026, hi)
+     4. Tenet (2020, en)
+     5. Dhurandhar (2025, hi)
+     6. War (2019, hi)
+     7. Vishwaroopam (2013, ta)
+     8. Uri: The Surgical Strike (2019, hi)
+     9. Upgrade (2018, en)
+    10. A Wednesday! (2008, hi)
+  Entered (2): Upgrade (2018, en), A Wednesday! (2008, hi)
+  Left    (2): Terminator Genisys (2015, en), Terminator Salvation (2009, en)
+
+Query [20453] 3 Idiots (2009, hi, aud=general):
+  V3 (A+B+C) top 10:
+     1. Hindi Medium (2017, hi)
+     2. Dragon (2025, ta)
+     3. Aavesham (2024, ml)
+     4. Nanban (2012, ta)
+     5. Kirik Party (2016, kn)
+     6. The Chaos Class (1975, tr)
+     7. Anbe Sivam (2003, ta)
+     8. The Chaos Class Is Waking Up (1976, tr)
+     9. Rang De Basanti (2006, hi)
+    10. Like Stars on Earth (2007, hi)
+  Entered (2): The Chaos Class Is Waking Up (1976, tr), Like Stars on Earth (2007, hi)
+  Left    (2): The Breakfast Club (1985, en), Dilwale Dulhania Le Jayenge (1995, hi)
+
+Query [31977] Black (2005, hi, aud=general):
+  V3 (A+B+C) top 10:
+     1. Barfi! (2012, hi)
+     2. Silenced (2011, ko)
+     3. Hichki (2018, hi)
+     4. Like Stars on Earth (2007, hi)
+     5. Bajrangi Bhaijaan (2015, hi)
+     6. Seven Pounds (2008, en)
+     7. CODA (2021, en)
+     8. The Bélier Family (2014, fr)
+     9. Persona (1966, sv)
+    10. A Silent Voice: The Movie (2016, ja)
+  Entered (1): CODA (2021, en)
+  Left    (1): Kaabil (2017, hi)
+
+Query [535657] U Turn (2018, ta, aud=general):
+  V3 (A+B+C) top 10:
+     1. Drishyam (2015, hi)
+     2. Scream VI (2023, en)
+     3. Dhuruvangal Pathinaaru (2016, ta)
+     4. Final Destination (2000, en)
+     5. Ratsasan (2018, ta)
+     6. Yavarum Nalam (2009, ta)
+     7. Bhaagamathie (2018, te)
+     8. Drishyam 2 (2021, ml)
+     9. Shutter (2004, th)
+    10. Now You See Me (2013, en)
+  Entered (4): Dhuruvangal Pathinaaru (2016, ta), Ratsasan (2018, ta), Drishyam 2 (2021, ml), Shutter (2004, th)
+  Left    (4): [REC]² (2009, es), Insidious: The Last Key (2018, en), Insidious: Chapter 3 (2015, en), The Sadness (2021, zh)
+
+Query [13310] Let the Right One In (2008, sv, aud=general):
+  V3 (A+B+C) top 10:
+     1. Evil (2003, sv)
+     2. Lilya 4-ever (2002, sv)
+     3. Nosferatu the Vampyre (1979, de)
+     4. Show Me Love (1998, sv)
+     5. My Life as a Dog (1985, sv)
+     6. The Girl with the Dragon Tattoo (2009, sv)
+     7. A Swedish Love Story (1970, sv)
+     8. Interview with the Vampire (1994, en)
+     9. A Summer Tale (2000, sv)
+    10. Fanny and Alexander (1982, sv)
+  Entered (2): A Summer Tale (2000, sv), Fanny and Alexander (1982, sv)
+  Left    (2): Twilight (2008, en), JJ+E (2021, sv)
+
+Query [373889] The Most Beautiful Day (2016, de, aud=general):
+  V3 (A+B+C) top 10:
+     1. Knockin' on Heaven's Door (1997, de)
+     2. The Bucket List (2007, en)
+     3. I Want to Eat Your Pancreas (2018, ja)
+     4. Like Crazy (2016, it)
+     5. Barefoot (2005, de)
+     6. One for the Road (2022, th)
+     7. 50/50 (2011, en)
+     8. Lemonade (2015, tr)
+     9. In Good Hands (2022, tr)
+    10. Head Full of Honey (2014, de)
+  Entered (1): Head Full of Honey (2014, de)
+  Left    (1): I Hate Summer (2020, it)
+
+Query [1282138] Justice (2024, pl, aud=general):
+  V3 (A+B+C) top 10:
+     1. Women of Mafia (2018, pl)
+     2. Dhuruvangal Pathinaaru (2016, ta)
+     3. Hot Fuzz (2007, en)
+     4. Pitbull: Tough Women (2016, pl)
+     5. Traffic Department (2013, pl)
+     6. Officer on Duty (2025, ml)
+     7. Dabangg (2010, hi)
+     8. Mad Detective (2007, zh)
+     9. Kannur Squad (2023, ml)
+    10. The Place Beyond the Pines (2013, en)
+  Entered (2): Mad Detective (2007, zh), Kannur Squad (2023, ml)
+  Left    (2): Nobody Sleeps in the Woods Tonight 2 (2021, pl), Theri (2016, ta)
+
+Query [8833] Double Trouble (1984, it, aud=general):
+  V3 (A+B+C) top 10:
+     1. Killer (1997, pl)
+     2. Let the Bullets Fly (2010, zh)
+     3. Trinity Is Still My Name (1971, it)
+     4. Like Crazy (2016, it)
+     5. Fantozzi (1975, it)
+     6. A Dog's Will (2000, pt)
+     7. They Call Me Trinity (1970, it)
+     8. Crime Busters (1977, it)
+     9. OSS 117: Lost in Rio (2009, fr)
+    10. I Can Quit Whenever I Want (2014, it)
+  Entered (2): Fantozzi (1975, it), A Dog's Will (2000, pt)
+  Left    (2): Mr. & Mrs. Smith (2005, en), The Dictator (2012, en)

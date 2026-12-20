@@ -211,3 +211,18 @@
   - `tests/test_api.py`: 8 FastAPI `TestClient` tests — **all 8 passed**.
   - `docs/api.md`: Endpoint documentation with example requests, responses, and startup command (`uvicorn src.api:app --reload`).
 - **Live check:** Started `uvicorn`, queried `GET /recommend/862?n=3` (`200 OK`), and stopped the server cleanly.
+
+## Phase 2, Task 4 (Refinement from Manual Testing) — `V3 (A+B+C)` (`2026-12-20`)
+- **Feature flags added to `src/recommend.py`:**
+  - `FAMILY_PG13_ANIMATION_OK` (A): allow `PG-13`/`TV-14` animated films for `family` queries.
+  - `MIN_SIMILARITY` (B): lowered `0.45` → `0.35`.
+  - `RATING_IN_QUALITY` (C): blend `0.5 * per_lang_pct(Bayesian_shrunk_rating, m=300)` + `0.5 * popularity_quality`, keeping `0.30` cap for `low_votes`.
+  - `FRANCHISE_BY_TITLE_STEM` (D): colon-prefix (`>= 4` chars) franchise grouping.
+- **6-variant evaluation (`docs/refinement_results.txt`):**
+  - `V0`: gold `18/36` (`0` viol), manual-17 `0/17` (`top-20: 5/17`), cov `86.40%`, EN `39.40%`, low-votes `2.81%`
+  - `V1 (A)`: gold `18/36`, manual-17 `0/17`, cov `86.48%`
+  - `V2 (A+B)`: gold `18/36`, manual-17 `0/17`, cov `85.87%`
+  - **`V3 (A+B+C)` [selected default]:** gold `18/36` (`top-20: 21/36`, `0` viol), manual-17 **`1/17`** (`top-20: 6/17`), cov **`85.01%`**, EN **`37.27%`**, non-EN same-lang **`52.09%`**, low-votes **`3.01%`**, avg votes `4,641.6`
+  - `V4 (A+B+C+D)`: gold `18/36`, manual-17 `1/17`, cov `84.90%`
+  - `V3_QW25`: gold `19/36`, manual-17 `4/17`, disqualified by coverage `70.50%` (`< 82%`).
+- **Default updated:** `FAMILY_PG13_ANIMATION_OK = True`, `MIN_SIMILARITY = 0.35`, `RATING_IN_QUALITY = True`, `FRANCHISE_BY_TITLE_STEM = False`.
