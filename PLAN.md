@@ -92,7 +92,7 @@ Exit check: spot checks look right, and results beat a "most popular films" base
 
 Tasks:
 1. [x] FastAPI endpoint: given a film ID, return recommendations with reasons and confidence.
-2. Search endpoint with typo tolerance.
+2. [x] Search endpoint with typo tolerance.
 3. Cache precomputed "more like this" lists.
 4. Tests for the endpoints.
 

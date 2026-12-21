@@ -90,3 +90,23 @@ def test_recommend_unknown_id_returns_404(client):
 def test_recommend_invalid_max_audience_returns_422(client):
     resp = client.get("/recommend/862", params={"max_audience": "pg13"})
     assert resp.status_code == 422
+
+
+def test_search_typo_tolerance(client):
+    resp = client.get("/search", params={"q": "incepton", "limit": 5})
+    assert resp.status_code == 200
+    titles = [r["title"] for r in resp.json()["results"]]
+    assert "Inception" in titles
+
+
+def test_search_accent_insensitive(client):
+    resp = client.get("/search", params={"q": "bahubali", "limit": 5})
+    assert resp.status_code == 200
+    titles = [r["title"] for r in resp.json()["results"]]
+    assert any("hubali" in t.lower() for t in titles)
+
+
+def test_search_typo_interstellar(client):
+    resp = client.get("/search", params={"q": "interstelar", "limit": 5})
+    assert resp.status_code == 200
+    assert resp.json()["results"][0]["title"] == "Interstellar"

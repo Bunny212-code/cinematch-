@@ -1,6 +1,8 @@
 """FastAPI backend exposing health, search, and film recommendation endpoints."""
 
 from contextlib import asynccontextmanager
+from difflib import SequenceMatcher
+import re
 import unicodedata
 
 from fastapi import FastAPI, HTTPException, Query
@@ -12,6 +14,7 @@ except ImportError:
     from recommend import DEFAULT_EMBEDDINGS_PATH, load_catalog, recommend
 
 VALID_AUDIENCES = {"family", "general", "mature", "explicit"}
+FUZZY_MATCH_MIN_RATIO = 0.72
 CORS_ORIGINS = [
     "http://localhost:5173",
     "http://localhost:3000",
@@ -31,19 +34,29 @@ def strip_accents(text: str) -> str:
     return "".join(ch for ch in normalized if not unicodedata.combining(ch)).lower()
 
 
+def normalize_search_text(text: str) -> str:
+    """Strip accents, remove punctuation, and collapse whitespace."""
+    cleaned = strip_accents(text)
+    cleaned = re.sub(r"[^a-z0-9\s]+", " ", cleaned)
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
 def _init_catalog() -> None:
     """Load clean metadata, embeddings, and search index into memory once."""
     df, _, _, records, _ = load_catalog(str(DEFAULT_EMBEDDINGS_PATH))
-    votes_by_id = {
-        int(row["tmdb_id"]): int(row["vote_count"])
-        for row in df[["tmdb_id", "vote_count"]].to_dict(orient="records")
+    meta_by_id = {
+        int(row["tmdb_id"]): (int(row["vote_count"]), str(row["original_title"] or ""))
+        for row in df[["tmdb_id", "vote_count", "original_title"]].to_dict(orient="records")
     }
 
     rec_by_id: dict[int, dict] = {}
     search_index: list[dict] = []
     for rec in records:
         tid = rec["tmdb_id"]
+        votes, orig_title = meta_by_id.get(tid, (0, ""))
         rec_by_id[tid] = rec
+        norm_title = normalize_search_text(rec["title"])
+        norm_orig = normalize_search_text(orig_title)
         search_index.append(
             {
                 "tmdb_id": tid,
@@ -51,8 +64,9 @@ def _init_catalog() -> None:
                 "year": rec["year"],
                 "language": rec["lang"],
                 "audience": rec["audience"],
-                "_search_key": strip_accents(rec["title"]),
-                "_votes": votes_by_id.get(tid, 0),
+                "_search_key": norm_title,
+                "_orig_key": norm_orig,
+                "_votes": votes,
             }
         )
 
@@ -135,30 +149,67 @@ def health() -> dict:
     }
 
 
+def _match_rank(needle: str, key: str, orig_key: str) -> tuple[int, float]:
+    """Return (match_tier, fuzzy_ratio); tier 0 means no match."""
+    if not key and not orig_key:
+        return 0, 0.0
+    if needle == key or (orig_key and needle == orig_key):
+        return 4, 1.0
+    if key.startswith(needle) or (orig_key and orig_key.startswith(needle)):
+        return 3, 1.0
+    if needle in key or (orig_key and needle in orig_key):
+        return 2, 1.0
+
+    # Fuzzy fallback for typos when query is at least 3 characters
+    if len(needle) < 3:
+        return 0, 0.0
+
+    best_ratio = SequenceMatcher(None, needle, key).ratio() if key else 0.0
+    if orig_key:
+        best_ratio = max(best_ratio, SequenceMatcher(None, needle, orig_key).ratio())
+    # Also check prefix / single-word matches for multi-word titles
+    if key:
+        first_part = key.split(" ", len(needle.split()))
+        if len(first_part) > 1:
+            prefix = " ".join(first_part[:-1])
+            best_ratio = max(best_ratio, SequenceMatcher(None, needle, prefix).ratio())
+        if " " not in needle:
+            for word in key.split():
+                if abs(len(word) - len(needle)) <= 2:
+                    best_ratio = max(best_ratio, SequenceMatcher(None, needle, word).ratio())
+
+    if best_ratio >= FUZZY_MATCH_MIN_RATIO:
+        return 1, best_ratio
+    return 0, 0.0
+
+
 @app.get("/search")
 def search(
     q: str = Query(..., min_length=1, description="Title search query"),
     limit: int = Query(default=10, ge=1, le=50, description="Maximum results to return"),
 ) -> dict:
-    """Search films by title (case-insensitive, accent-insensitive), ordered by vote_count."""
-    needle = strip_accents(q.strip())
+    """Search films by title/original_title with accent and typo tolerance."""
+    needle = normalize_search_text(q)
     if not needle:
         return {"query": q, "results": []}
 
-    results: list[dict] = []
+    matches: list[tuple[int, float, int, dict]] = []
     for entry in _state["search_index"]:
-        if needle in entry["_search_key"]:
-            results.append(
-                {
-                    "tmdb_id": entry["tmdb_id"],
-                    "title": entry["title"],
-                    "year": entry["year"],
-                    "language": entry["language"],
-                    "audience": entry["audience"],
-                }
-            )
-            if len(results) >= limit:
-                break
+        tier, ratio = _match_rank(needle, entry["_search_key"], entry["_orig_key"])
+        if tier > 0:
+            matches.append((tier, round(ratio, 2), entry["_votes"], entry))
+
+    matches.sort(key=lambda item: (item[0], item[1], item[2]), reverse=True)
+    results = [
+        {
+            "tmdb_id": entry["tmdb_id"],
+            "title": entry["title"],
+            "year": entry["year"],
+            "language": entry["language"],
+            "audience": entry["audience"],
+        }
+        for _, _, _, entry in matches[:limit]
+    ]
 
     return {"query": q, "results": results}
 

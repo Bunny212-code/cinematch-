@@ -39,7 +39,7 @@ GET http://127.0.0.1:8000/health
 
 ### 2. `GET /search?q=...&limit=10`
 
-Searches films whose title contains `q` (case-insensitive, accents ignored), ordered by `vote_count` descending.
+Searches films by `title` and `original_title` with case-insensitive, accent-insensitive, punctuation-insensitive, and typo-tolerant matching (`difflib.SequenceMatcher`, threshold `0.72`). Results are ranked by match tier (exact → prefix → substring → fuzzy) and then by `vote_count` descending.
 
 - `q` (required, string): search query.
 - `limit` (optional, int `1`–`50`, default `10`): maximum number of results.

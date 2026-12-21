@@ -226,3 +226,8 @@
   - `V4 (A+B+C+D)`: gold `18/36`, manual-17 `1/17`, cov `84.90%`
   - `V3_QW25`: gold `19/36`, manual-17 `4/17`, disqualified by coverage `70.50%` (`< 82%`).
 - **Default updated:** `FAMILY_PG13_ANIMATION_OK = True`, `MIN_SIMILARITY = 0.35`, `RATING_IN_QUALITY = True`, `FRANCHISE_BY_TITLE_STEM = False`.
+
+## Phase 3, Task 2 — Typo-Tolerant Search Endpoint (`2026-12-21`)
+- **What we updated in `src/api.py`:** Upgraded `GET /search` to normalize accents/punctuation and match both `title` and `original_title` using tiered ranking (exact → prefix → substring → fuzzy `difflib.SequenceMatcher >= 0.72`), breaking ties by `vote_count` descending. Zero extra packages added.
+- **Tests (`tests/test_api.py`):** Added `test_search_typo_tolerance` (`"incepton"`), `test_search_accent_insensitive` (`"bahubali"`), and `test_search_typo_interstellar` (`"interstelar"`). All **11/11** tests passed.
+- **Docs:** Updated `docs/api.md` and ticked Phase 3, Task 2 in `PLAN.md`.
