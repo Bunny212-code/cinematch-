@@ -110,3 +110,13 @@ def test_search_typo_interstellar(client):
     resp = client.get("/search", params={"q": "interstelar", "limit": 5})
     assert resp.status_code == 200
     assert resp.json()["results"][0]["title"] == "Interstellar"
+
+
+def test_blocklist_removes_bad_matches_for_bahubali(client):
+    resp = client.get("/recommend/256040", params={"n": 10})
+    assert resp.status_code == 200
+    data = resp.json()
+    for key in ("recommendations", "same_language", "same_franchise", "other_versions"):
+        ids = {item["tmdb_id"] for item in data[key]}
+        assert 353533 not in ids  # Srimanthudu
+        assert 1136423 not in ids  # Meiyazhagan

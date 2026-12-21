@@ -11,6 +11,7 @@ import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 CLEAN_PATH = Path("data") / "films_clean_v2.csv"
+BLOCKLIST_PATH = Path("data") / "blocklist.csv"
 EMBEDDINGS_V1_PATH = Path("data") / "features" / "embeddings_v1.npy"
 EMBEDDINGS_V2_PATH = Path("data") / "features" / "embeddings_v2.npy"
 IDS_PATH = Path("data") / "features" / "film_ids_v1.csv"
@@ -305,6 +306,28 @@ def build_reason(q_rec: dict, c_rec: dict, kw_doc_freq: Counter) -> str:
     return " | ".join(parts)
 
 
+def load_blocklist() -> set[tuple[int, int]]:
+    """Load manual (query_tmdb_id, blocked_tmdb_id) pairs from data/blocklist.csv."""
+    if not BLOCKLIST_PATH.exists():
+        return set()
+    df = pd.read_csv(BLOCKLIST_PATH)
+    pairs: set[tuple[int, int]] = set()
+    for row in df.to_dict(orient="records"):
+        qid = pd.to_numeric(row.get("query_tmdb_id"), errors="coerce")
+        bid = pd.to_numeric(row.get("blocked_tmdb_id"), errors="coerce")
+        if pd.notna(qid) and pd.notna(bid):
+            pairs.add((int(qid), int(bid)))
+    return pairs
+
+
+def is_tone_mismatch(q_genres: set[str], c_genres: set[str]) -> bool:
+    """Prevent non-Family Action films from matching quiet Family dramas that lack Action."""
+    if "Action" in q_genres and "Family" not in q_genres:
+        if "Family" in c_genres and "Action" not in c_genres:
+            return True
+    return False
+
+
 def get_language_group(lang: str) -> str:
     """Return 'Indian' for Indian languages, otherwise the language code itself."""
     return "Indian" if lang in INDIAN_LANGUAGES else lang
@@ -488,6 +511,10 @@ def _collect_candidates(
         if c_rec["missing_keywords"] and c_rec["short_overview"]:
             continue
 
+        # 4b. Tone-mismatch guard (Action non-Family query vs Family non-Action candidate)
+        if is_tone_mismatch(q_genres, c_genres):
+            continue
+
         # 5. Genre gate
         if not passes_genre_gate(q_genres, c_genres, genre_gate_mode):
             continue
@@ -547,6 +574,11 @@ def recommend(
     )
 
     seen_exclude = set(exclude_ids) if exclude_ids else set()
+    blocklist = load_blocklist()
+    q_id = q_rec["tmdb_id"]
+    for bl_q, bl_c in blocklist:
+        if bl_q == q_id:
+            seen_exclude.add(bl_c)
     allowed_langs = {l.strip().lower() for l in languages} if languages else None
     audience_rank = {"family": 0, "general": 1, "mature": 2, "explicit": 3}
     max_aud_rank = audience_rank.get(max_audience.strip().lower()) if max_audience else None

@@ -231,3 +231,10 @@
 - **What we updated in `src/api.py`:** Upgraded `GET /search` to normalize accents/punctuation and match both `title` and `original_title` using tiered ranking (exact → prefix → substring → fuzzy `difflib.SequenceMatcher >= 0.72`), breaking ties by `vote_count` descending. Zero extra packages added.
 - **Tests (`tests/test_api.py`):** Added `test_search_typo_tolerance` (`"incepton"`), `test_search_accent_insensitive` (`"bahubali"`), and `test_search_typo_interstellar` (`"interstelar"`). All **11/11** tests passed.
 - **Docs:** Updated `docs/api.md` and ticked Phase 3, Task 2 in `PLAN.md`.
+
+## Bad-Match Guardrails — `blocklist.csv` & Tone-Mismatch Rule (`2026-12-21`)
+- **Problem found in manual API testing:** *Bāhubali: The Beginning* (`256040`) returned *Srimanthudu* (`353533`, modern social drama) and *Meiyazhagan* (`1136423`, quiet `Drama, Family` slice-of-life film).
+- **Fixes added to `src/recommend.py`:**
+  1. `load_blocklist()` reads `data/blocklist.csv` (`query_tmdb_id,blocked_tmdb_id,note`) to drop confirmed bad matches without retraining (seeded with `(256040, 353533)` and `(256040, 1136423)`).
+  2. `is_tone_mismatch(q_genres, c_genres)` blocks non-`Family` `Action` queries from matching `Family` dramas that lack `Action` (catches *Meiyazhagan* and similar mismatches globally).
+- **Verified:** *Bāhubali* now includes *Eega* (`#7`) and *RRR* (`#10`); gold set unchanged (**18/36 hits, 0 violations**); `pytest tests/test_api.py` passed **12/12**.
