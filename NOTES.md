@@ -255,3 +255,13 @@
 - **Root redirect & startup timing (`src/api.py`):** Added `GET /` redirecting to `/docs` and printed startup load time on lifespan boot.
 - **Hardened API tests (`tests/test_api.py`):** Added non-empty assertions before list checks, parity test for 20 multi-language films vs direct `recommend()`, Hindi query + `languages=hi` non-empty check, `exclude_ids` checked across all 4 lists, `limited_data` query flag test, and `GET /` redirect test. **23/23 passed** in `8.80s`.
 - **Timing benchmark (50 requests):** Startup `0.73s` (`0.77s` with `TestClient`), cold `/recommend` median **`45.49 ms`**, cached `/recommend` median **`5.17 ms`**.
+
+## Phase 4 Prep — TMDB Images, Film Detail Endpoint & Attribution (`2026-12-22`)
+- **Fetched image paths (`src/fetch_images.py`):** Fetched `poster_path` and `backdrop_path` for all **5,251** films with checkpointing every 200 films (`0` failed requests, `244.6s`).
+  - Missing `poster_path`: **`1`**
+  - Missing `backdrop_path`: **`10`**
+  - Missing both: **`1`**
+  - Outputs: `data/films_with_images_v2.csv` (all existing columns unchanged + `poster_path`, `backdrop_path`) and `data/film_images.csv`. `data/films_clean_v2.csv`, snapshots, and human marks were left untouched.
+- **Added `GET /film/{tmdb_id}` (`src/api.py`):** Returns `tmdb_id`, `title`, `year`, `language`, `genres`, `overview`, `runtime`, `rating`, `poster_url` (`w500`), `backdrop_url` (`w1280`), `director`, and `top_cast` (`404` for unknown IDs).
+- **TMDB attribution:** Added *"This product uses the TMDB API but is not endorsed or certified by TMDB."* to both `docs/api.md` and the FastAPI app `description` shown on `/docs`.
+- **Tests (`tests/test_api.py`):** Added `test_film_detail_returns_metadata_and_image_urls` and `test_film_detail_unknown_id_returns_404`. **25/25 passed** in `9.40s`.

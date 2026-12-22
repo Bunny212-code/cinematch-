@@ -1,6 +1,8 @@
 # Film Recommendation API (`src/api.py`)
 
-FastAPI backend serving film search and content-based recommendations from `data/films_clean_v2.csv` and `data/features/embeddings_v2.npy`. Data and embeddings are loaded once at startup. Raw similarity and score values are never returned.
+FastAPI backend serving film search, film details, and content-based recommendations from `data/films_clean_v2.csv`, `data/films_with_images_v2.csv`, and `data/features/embeddings_v2.npy`. Data and embeddings are loaded once at startup. Raw similarity and score values are never returned.
+
+> **Attribution:** This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 CORS is enabled for `http://localhost:5173` and `http://localhost:3000`.
 
@@ -130,5 +132,35 @@ GET http://127.0.0.1:8000/recommend/862?n=3
     }
   ],
   "other_versions": []
+}
+```
+
+
+---
+
+### 4. `GET /film/{tmdb_id}`
+
+Returns metadata and full TMDB image URLs (`w500` poster, `w1280` backdrop) for a single film. Returns `404` if `tmdb_id` is not in the catalog.
+
+**Example request:**
+```text
+GET http://127.0.0.1:8000/film/862
+```
+
+**Example response (`200 OK`):**
+```json
+{
+  "tmdb_id": 862,
+  "title": "Toy Story",
+  "year": 1995,
+  "language": "en",
+  "genres": ["Animation", "Adventure", "Family", "Comedy"],
+  "overview": "Led by Woody, Andy's toys live happily in his room...",
+  "runtime": 81,
+  "rating": 8.0,
+  "poster_url": "https://image.tmdb.org/t/p/w500/uXDfjJbdP4ijW5hWSBrPrlKpxab.jpg",
+  "backdrop_url": "https://image.tmdb.org/t/p/w1280/lxD5ak7BOoinRNehOCA85CQ8ubr.jpg",
+  "director": "John Lasseter",
+  "top_cast": ["Tom Hanks", "Tim Allen", "Don Rickles", "Jim Varney", "Wallace Shawn"]
 }
 ```

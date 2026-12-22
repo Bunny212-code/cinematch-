@@ -271,3 +271,28 @@ def test_reason_drops_same_language_and_stoplist_keywords(client):
                 kw_part = lower_reason.split("keywords:", 1)[1].split("|", 1)[0]
                 kws = [k.strip() for k in kw_part.split(",")]
                 assert bad_kw not in kws
+
+
+def test_film_detail_returns_metadata_and_image_urls(client):
+    resp = client.get("/film/862")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["tmdb_id"] == 862
+    assert data["title"] == "Toy Story"
+    assert data["year"] == 1995
+    assert data["language"] == "en"
+    assert len(data["genres"]) > 0
+    assert data["overview"]
+    assert data["runtime"] is not None
+    assert data["rating"] is not None
+    assert data["director"]
+    assert len(data["top_cast"]) > 0
+    assert data["poster_url"] and data["poster_url"].startswith("https://image.tmdb.org/t/p/w500/")
+    assert data["backdrop_url"] and data["backdrop_url"].startswith("https://image.tmdb.org/t/p/w1280/")
+    _assert_no_raw_scores(data)
+
+
+def test_film_detail_unknown_id_returns_404(client):
+    resp = client.get("/film/999999999")
+    assert resp.status_code == 404
+    assert "not found" in resp.json()["detail"].lower()

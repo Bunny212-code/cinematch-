@@ -3,6 +3,7 @@
 from contextlib import asynccontextmanager
 from difflib import SequenceMatcher
 from functools import lru_cache
+from pathlib import Path
 import re
 import time
 import unicodedata
@@ -10,6 +11,7 @@ import unicodedata
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
+import pandas as pd
 
 try:
     from src.recommend import (
@@ -32,11 +34,15 @@ CORS_ORIGINS = [
     "http://localhost:5173",
     "http://localhost:3000",
 ]
+IMAGES_DATASET_PATH = Path("data") / "films_with_images_v2.csv"
+POSTER_BASE_URL = "https://image.tmdb.org/t/p/w500"
+BACKDROP_BASE_URL = "https://image.tmdb.org/t/p/w1280"
 
 # Populated once at startup via lifespan
 _state: dict = {
     "films_loaded": 0,
     "rec_by_id": {},
+    "film_details_by_id": {},
     "search_index": [],
 }
 
@@ -57,10 +63,59 @@ def normalize_search_text(text: str) -> str:
 def _init_catalog() -> None:
     """Load clean metadata, embeddings, and search index into memory once."""
     df, _, _, records, _ = load_catalog(str(DEFAULT_EMBEDDINGS_PATH))
+    if IMAGES_DATASET_PATH.exists():
+        img_df = pd.read_csv(IMAGES_DATASET_PATH)
+        images_by_id = {
+            int(row["tmdb_id"]): (
+                "" if pd.isna(row.get("poster_path")) else str(row.get("poster_path")).strip(),
+                "" if pd.isna(row.get("backdrop_path")) else str(row.get("backdrop_path")).strip(),
+            )
+            for row in img_df[["tmdb_id", "poster_path", "backdrop_path"]].to_dict(orient="records")
+        }
+    else:
+        images_by_id = {}
+
     meta_by_id = {
         int(row["tmdb_id"]): (int(row["vote_count"]), str(row["original_title"] or ""))
         for row in df[["tmdb_id", "vote_count", "original_title"]].to_dict(orient="records")
     }
+
+    film_details_by_id: dict[int, dict] = {}
+    for row in df.to_dict(orient="records"):
+        tid = int(row["tmdb_id"])
+        poster_path, backdrop_path = images_by_id.get(tid, ("", ""))
+        genres_raw = row.get("genres")
+        genres_list = (
+            [g.strip() for g in str(genres_raw).split(",") if g.strip()]
+            if pd.notna(genres_raw) and str(genres_raw).strip()
+            else []
+        )
+        cast_raw = row.get("top_5_cast")
+        top_cast = (
+            [c.strip() for c in str(cast_raw).split(",") if c.strip()]
+            if pd.notna(cast_raw) and str(cast_raw).strip()
+            else []
+        )
+        year_val = pd.to_numeric(row.get("release_year"), errors="coerce")
+        runtime_val = pd.to_numeric(row.get("runtime"), errors="coerce")
+        rating_val = pd.to_numeric(row.get("vote_average"), errors="coerce")
+        overview_raw = row.get("overview")
+        director_raw = row.get("director")
+
+        film_details_by_id[tid] = {
+            "tmdb_id": tid,
+            "title": "" if pd.isna(row.get("title")) else str(row.get("title")),
+            "year": int(year_val) if pd.notna(year_val) else None,
+            "language": "" if pd.isna(row.get("original_language")) else str(row.get("original_language")),
+            "genres": genres_list,
+            "overview": "" if pd.isna(overview_raw) else str(overview_raw),
+            "runtime": int(runtime_val) if pd.notna(runtime_val) else None,
+            "rating": round(float(rating_val), 1) if pd.notna(rating_val) else None,
+            "poster_url": f"{POSTER_BASE_URL}{poster_path}" if poster_path else None,
+            "backdrop_url": f"{BACKDROP_BASE_URL}{backdrop_path}" if backdrop_path else None,
+            "director": "" if pd.isna(director_raw) else str(director_raw),
+            "top_cast": top_cast,
+        }
 
     rec_by_id: dict[int, dict] = {}
     search_index: list[dict] = []
@@ -86,6 +141,7 @@ def _init_catalog() -> None:
     search_index.sort(key=lambda item: item["_votes"], reverse=True)
     _state["films_loaded"] = len(records)
     _state["rec_by_id"] = rec_by_id
+    _state["film_details_by_id"] = film_details_by_id
     _state["search_index"] = search_index
     _get_cached_recommendations.cache_clear()
 
@@ -102,6 +158,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="Film Recommendation API",
+    description="This product uses the TMDB API but is not endorsed or certified by TMDB.",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -170,6 +227,18 @@ def health() -> dict:
         "status": "ok",
         "films_loaded": _state["films_loaded"],
     }
+
+
+@app.get("/film/{tmdb_id}")
+def get_film_detail(tmdb_id: int) -> dict:
+    """Return metadata and TMDB image URLs for a single film."""
+    details = _state["film_details_by_id"].get(tmdb_id)
+    if details is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Film with tmdb_id {tmdb_id} was not found in the catalog.",
+        )
+    return details
 
 
 def _match_rank(needle: str, key: str, orig_key: str) -> tuple[int, float]:

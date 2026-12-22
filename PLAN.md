@@ -96,7 +96,7 @@ Tasks:
 3. [x] Cache precomputed "more like this" lists.
 4. [x] Tests for the endpoints.
 
-Exit check: Passed — fast, cached, tested endpoints (23/23 pytest tests).
+Exit check: Passed — fast, cached, tested endpoints (25/25 pytest tests), TMDB image paths fetched (`data/films_with_images_v2.csv`), `GET /film/{tmdb_id}` and attribution ready for Phase 4.
 
 ### Phase 4: Website MVP
 
