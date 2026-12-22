@@ -2,16 +2,29 @@
 
 from contextlib import asynccontextmanager
 from difflib import SequenceMatcher
+from functools import lru_cache
 import re
+import time
 import unicodedata
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 
 try:
-    from src.recommend import DEFAULT_EMBEDDINGS_PATH, load_catalog, recommend
+    from src.recommend import (
+        DEFAULT_EMBEDDINGS_PATH,
+        get_ranking_settings_key,
+        load_catalog,
+        recommend,
+    )
 except ImportError:
-    from recommend import DEFAULT_EMBEDDINGS_PATH, load_catalog, recommend
+    from recommend import (
+        DEFAULT_EMBEDDINGS_PATH,
+        get_ranking_settings_key,
+        load_catalog,
+        recommend,
+    )
 
 VALID_AUDIENCES = {"family", "general", "mature", "explicit"}
 FUZZY_MATCH_MIN_RATIO = 0.72
@@ -74,12 +87,16 @@ def _init_catalog() -> None:
     _state["films_loaded"] = len(records)
     _state["rec_by_id"] = rec_by_id
     _state["search_index"] = search_index
+    _get_cached_recommendations.cache_clear()
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     """Load catalog and embeddings once when the server starts."""
+    t0 = time.perf_counter()
     _init_catalog()
+    elapsed = time.perf_counter() - t0
+    print(f"API startup complete in {elapsed:.2f}s ({_state['films_loaded']} films loaded).")
     yield
 
 
@@ -138,6 +155,12 @@ def _parse_exclude_ids(exclude_ids: str | None) -> set[int] | None:
             )
         result.add(int(token))
     return result or None
+
+
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    """Redirect root URL to interactive API docs."""
+    return RedirectResponse(url="/docs")
 
 
 @app.get("/health")
@@ -214,6 +237,47 @@ def search(
     return {"query": q, "results": results}
 
 
+@lru_cache(maxsize=1024)
+def _get_cached_recommendations(
+    tmdb_id: int,
+    n: int,
+    languages_key: tuple[str, ...] | None,
+    max_audience: str | None,
+    exclude_ids_key: tuple[int, ...] | None,
+    ranking_settings_key: tuple,
+) -> dict:
+    """Compute and cache formatted recommendations for a normalized API query."""
+    rec_by_id = _state["rec_by_id"]
+    lang_set = set(languages_key) if languages_key else None
+    excl_set = set(exclude_ids_key) if exclude_ids_key else None
+
+    recs, same_franchise, other_versions, same_language = recommend(
+        tmdb_id,
+        n=n,
+        languages=lang_set,
+        max_audience=max_audience,
+        exclude_ids=excl_set,
+    )
+
+    q_rec = rec_by_id[tmdb_id]
+    query_info = {
+        "tmdb_id": q_rec["tmdb_id"],
+        "title": q_rec["title"],
+        "year": q_rec["year"],
+        "language": q_rec["lang"],
+        "audience": q_rec["audience"],
+        "limited_data": q_rec["missing_keywords"] or q_rec["low_votes"],
+    }
+
+    return {
+        "query": query_info,
+        "recommendations": [_format_api_item(x, rec_by_id) for x in recs],
+        "same_language": [_format_api_item(x, rec_by_id) for x in same_language],
+        "same_franchise": [_format_api_item(x, rec_by_id) for x in same_franchise],
+        "other_versions": [_format_api_item(x, rec_by_id) for x in other_versions],
+    }
+
+
 @app.get("/recommend/{tmdb_id}")
 def get_recommendations(
     tmdb_id: int,
@@ -242,29 +306,14 @@ def get_recommendations(
 
     lang_set = _parse_languages(languages)
     excl_set = _parse_exclude_ids(exclude_ids)
+    lang_key = tuple(sorted(lang_set)) if lang_set else None
+    excl_key = tuple(sorted(excl_set)) if excl_set else None
 
-    recs, same_franchise, other_versions, same_language = recommend(
+    return _get_cached_recommendations(
         tmdb_id,
-        n=n,
-        languages=lang_set,
-        max_audience=normalized_aud,
-        exclude_ids=excl_set,
+        n,
+        lang_key,
+        normalized_aud,
+        excl_key,
+        get_ranking_settings_key(),
     )
-
-    q_rec = rec_by_id[tmdb_id]
-    query_info = {
-        "tmdb_id": q_rec["tmdb_id"],
-        "title": q_rec["title"],
-        "year": q_rec["year"],
-        "language": q_rec["lang"],
-        "audience": q_rec["audience"],
-        "limited_data": q_rec["missing_keywords"] or q_rec["low_votes"],
-    }
-
-    return {
-        "query": query_info,
-        "recommendations": [_format_api_item(x, rec_by_id) for x in recs],
-        "same_language": [_format_api_item(x, rec_by_id) for x in same_language],
-        "same_franchise": [_format_api_item(x, rec_by_id) for x in same_franchise],
-        "other_versions": [_format_api_item(x, rec_by_id) for x in other_versions],
-    }

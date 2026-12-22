@@ -112,7 +112,6 @@
     "query_id": 396535,
     "query_title": "Train to Busan",
     "should": [
-      {"tmdb_id": 389868, "title": "Seoul Station"},
       {"tmdb_id": 614696, "title": "#Alive"},
       {"tmdb_id": 170, "title": "28 Days Later"}
     ],

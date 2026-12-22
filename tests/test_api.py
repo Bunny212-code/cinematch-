@@ -1,6 +1,7 @@
 """Tests for the FastAPI backend (src/api.py)."""
 
 from pathlib import Path
+import random
 import sys
 
 from fastapi.testclient import TestClient
@@ -8,7 +9,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.api import app
+from src.api import _get_cached_recommendations, app
+from src.recommend import DEFAULT_EMBEDDINGS_PATH, load_catalog, recommend
 
 
 @pytest.fixture(scope="module")
@@ -52,6 +54,7 @@ def test_recommend_excludes_self_and_no_raw_scores(client):
     assert resp.status_code == 200
     data = resp.json()
     assert data["query"]["tmdb_id"] == 862
+    assert len(data["recommendations"]) > 0
     for key in ("recommendations", "same_language", "same_franchise", "other_versions"):
         assert all(item["tmdb_id"] != 862 for item in data[key])
     _assert_no_raw_scores(data)
@@ -62,14 +65,17 @@ def test_recommend_family_blocks_mature_and_explicit(client):
     assert resp.status_code == 200
     data = resp.json()
     assert data["query"]["audience"] == "family"
+    assert len(data["recommendations"]) > 0
     for item in data["recommendations"]:
         assert item["audience"] not in ("mature", "explicit")
 
 
 def test_recommend_language_filter_hindi(client):
-    resp = client.get("/recommend/862", params={"languages": "hi", "n": 5})
+    # Use a Hindi query film (Drishyam hi = 352173) and assert non-empty Hindi-only list
+    resp = client.get("/recommend/352173", params={"languages": "hi", "n": 5})
     assert resp.status_code == 200
     data = resp.json()
+    assert len(data["recommendations"]) > 0
     assert all(item["language"] == "hi" for item in data["recommendations"])
     _assert_no_raw_scores(data)
 
@@ -78,6 +84,7 @@ def test_recommend_n_limit(client):
     resp = client.get("/recommend/862", params={"n": 3})
     assert resp.status_code == 200
     data = resp.json()
+    assert len(data["recommendations"]) > 0
     assert len(data["recommendations"]) <= 3
 
 
@@ -116,7 +123,151 @@ def test_blocklist_removes_bad_matches_for_bahubali(client):
     resp = client.get("/recommend/256040", params={"n": 10})
     assert resp.status_code == 200
     data = resp.json()
+    assert len(data["recommendations"]) > 0
     for key in ("recommendations", "same_language", "same_franchise", "other_versions"):
         ids = {item["tmdb_id"] for item in data[key]}
         assert 353533 not in ids  # Srimanthudu
         assert 1136423 not in ids  # Meiyazhagan
+
+
+def test_recommend_max_audience_family_filter(client):
+    resp = client.get("/recommend/27205", params={"max_audience": "family", "n": 5})
+    assert resp.status_code == 200
+    data = resp.json()
+    assert len(data["recommendations"]) > 0
+    assert all(item["audience"] == "family" for item in data["recommendations"])
+
+
+def test_recommend_multi_language_filter(client):
+    resp = client.get("/recommend/256040", params={"languages": "hi,te", "n": 6})
+    assert resp.status_code == 200
+    data = resp.json()
+    assert len(data["recommendations"]) > 0
+    assert all(item["language"] in ("hi", "te") for item in data["recommendations"])
+
+
+def test_recommend_exclude_ids_filter(client):
+    first = client.get("/recommend/862", params={"n": 5}).json()
+    assert len(first["recommendations"]) >= 1
+    excluded = first["recommendations"][0]["tmdb_id"]
+    second = client.get("/recommend/862", params={"n": 5, "exclude_ids": str(excluded)}).json()
+    assert len(second["recommendations"]) > 0
+    for key in ("recommendations", "same_language", "same_franchise", "other_versions"):
+        ids = {item["tmdb_id"] for item in second[key]}
+        assert excluded not in ids
+
+
+def test_recommend_invalid_exclude_ids_returns_422(client):
+    resp = client.get("/recommend/862", params={"exclude_ids": "123,abc"})
+    assert resp.status_code == 422
+
+
+def test_recommend_n_bounds(client):
+    assert client.get("/recommend/862", params={"n": 1}).status_code == 200
+    assert client.get("/recommend/862", params={"n": 20}).status_code == 200
+    assert client.get("/recommend/862", params={"n": 0}).status_code == 422
+    assert client.get("/recommend/862", params={"n": 21}).status_code == 422
+
+
+def test_recommend_caching_hits_and_normalizes_keys(client):
+    _get_cached_recommendations.cache_clear()
+    r1 = client.get("/recommend/256040", params={"languages": "te,hi", "n": 5})
+    assert r1.status_code == 200
+    assert len(r1.json()["recommendations"]) > 0
+    info1 = _get_cached_recommendations.cache_info()
+    assert info1.misses == 1
+    assert info1.hits == 0
+
+    r2 = client.get("/recommend/256040", params={"languages": "hi,te", "n": 5})
+    assert r2.status_code == 200
+    assert r2.json() == r1.json()
+    info2 = _get_cached_recommendations.cache_info()
+    assert info2.hits == 1
+    assert info2.misses == 1
+
+
+def test_recommend_cache_key_includes_ranking_settings(client, monkeypatch):
+    import src.api as api_mod
+
+    _get_cached_recommendations.cache_clear()
+    monkeypatch.setattr(api_mod, "get_ranking_settings_key", lambda: ("cfg_a",))
+    r1 = client.get("/recommend/862", params={"n": 5})
+    assert r1.status_code == 200
+    assert len(r1.json()["recommendations"]) > 0
+    assert _get_cached_recommendations.cache_info().misses == 1
+
+    # Same settings -> cache hit
+    r2 = client.get("/recommend/862", params={"n": 5})
+    assert r2.status_code == 200
+    assert _get_cached_recommendations.cache_info().hits == 1
+
+    # Different ranking settings -> separate cache entry (miss)
+    monkeypatch.setattr(api_mod, "get_ranking_settings_key", lambda: ("cfg_b",))
+    r3 = client.get("/recommend/862", params={"n": 5})
+    assert r3.status_code == 200
+    info = _get_cached_recommendations.cache_info()
+    assert info.misses == 2
+    assert info.hits == 1
+
+
+def test_root_redirects_to_docs(client):
+    resp = client.get("/", follow_redirects=False)
+    assert resp.status_code in (302, 307)
+    assert resp.headers["location"] == "/docs"
+
+
+def test_recommend_matches_direct_call_for_20_multilang_films(client):
+    _, _, _, records, _ = load_catalog(str(DEFAULT_EMBEDDINGS_PATH))
+    by_lang: dict[str, list[int]] = {}
+    for rec in records:
+        by_lang.setdefault(rec["lang"], []).append(rec["tmdb_id"])
+
+    rng = random.Random(42)
+    langs = sorted(by_lang.keys())
+    sample_ids: list[int] = []
+    for lang in langs:
+        if len(sample_ids) >= 20:
+            break
+        sample_ids.append(rng.choice(by_lang[lang]))
+    assert len(sample_ids) == 20
+
+    for tid in sample_ids:
+        resp = client.get(f"/recommend/{tid}", params={"n": 10})
+        assert resp.status_code == 200
+        data = resp.json()
+        assert len(data["recommendations"]) > 0
+        recs, sf, ov, sl = recommend(tid, n=10)
+        assert [x["tmdb_id"] for x in data["recommendations"]] == [x["tmdb_id"] for x in recs]
+        assert [x["tmdb_id"] for x in data["same_franchise"]] == [x["tmdb_id"] for x in sf]
+        assert [x["tmdb_id"] for x in data["other_versions"]] == [x["tmdb_id"] for x in ov]
+        assert [x["tmdb_id"] for x in data["same_language"]] == [x["tmdb_id"] for x in sl]
+
+
+def test_recommend_limited_data_query_is_flagged(client):
+    _, _, _, records, _ = load_catalog(str(DEFAULT_EMBEDDINGS_PATH))
+    limited = next((r["tmdb_id"] for r in records if r["missing_keywords"] or r["low_votes"]), None)
+    assert limited is not None
+    resp = client.get(f"/recommend/{limited}", params={"n": 5})
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["query"]["limited_data"] is True
+    assert len(data["recommendations"]) > 0
+
+
+def test_reason_drops_same_language_and_stoplist_keywords(client):
+    from src.recommend import REASON_KW_STOPLIST
+
+    resp = client.get("/recommend/256040", params={"n": 10})
+    assert resp.status_code == 200
+    data = resp.json()
+    assert len(data["recommendations"]) > 0
+    for item in data["recommendations"]:
+        reason = item["reason"]
+        if item["language"] == data["query"]["language"]:
+            assert "Language:" not in reason
+        lower_reason = reason.lower()
+        for bad_kw in REASON_KW_STOPLIST:
+            if "keywords:" in lower_reason:
+                kw_part = lower_reason.split("keywords:", 1)[1].split("|", 1)[0]
+                kws = [k.strip() for k in kw_part.split(",")]
+                assert bad_kw not in kws

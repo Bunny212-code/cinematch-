@@ -12,6 +12,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 
 CLEAN_PATH = Path("data") / "films_clean_v2.csv"
 BLOCKLIST_PATH = Path("data") / "blocklist.csv"
+REMAKES_PATH = Path("data") / "remakes.csv"
 EMBEDDINGS_V1_PATH = Path("data") / "features" / "embeddings_v1.npy"
 EMBEDDINGS_V2_PATH = Path("data") / "features" / "embeddings_v2.npy"
 IDS_PATH = Path("data") / "features" / "film_ids_v1.csv"
@@ -25,6 +26,7 @@ QUALITY_LOG_DIVISOR = 4.0
 LOW_VOTES_QUALITY_CAP = 0.30
 ERA_PENALTY = 0.05
 ERA_PENALTY_MAX_YEAR_DIFF = 40
+ANIMATION_MISMATCH_PENALTY = 0.08
 
 # Feature bonuses
 GENRE_JACCARD_WEIGHT = 0.10
@@ -59,23 +61,50 @@ MAX_SAME_FRANCHISE = 4
 MAX_PER_FRANCHISE_IN_RECS = 2
 MAX_SAME_LANGUAGE = 5
 
-# Language bias bonuses (non-English queries only)
-SAME_LANGUAGE_BONUS = 0.06
+# Language bias bonuses (non-English queries only, gated by similarity)
+SAME_LANGUAGE_BONUS = 0.03
+SAME_LANG_MIN_SIM = 0.50
 INDIAN_LANGUAGES = {"hi", "ta", "te", "ml", "kn", "bn", "mr"}
 
-# Reason limits
+# Reason limits and keyword noise filtering
 MAX_REASON_KEYWORDS = 2
+REASON_MAX_KW_DOC_PCT = 0.03
+REASON_KW_STOPLIST = {
+    "south korea",
+    "seoul",
+    "india",
+    "usa",
+    "london",
+    "new york city",
+    "paris",
+    "based on novel or book",
+    "sequel",
+    "woman director",
+    "aftercreditsstinger",
+    "duringcreditsstinger",
+}
 
 # Audience guardrails for family queries
 FAMILY_BLOCKED_CERTS_V1 = {"R", "NC-17", "TV-MA", "X"}
 FAMILY_BLOCKED_CERTS = {"R", "NC-17", "TV-MA", "X", "PG-13", "TV-14"}
 FAMILY_BLOCKED_GENRE = "Horror"
 
+# Top-100 reranking (disabled by default after 5-setting comparison)
+RERANK_ENABLED = False
+RERANK_TOP_K = 100
+RERANK_SIM_WEIGHT = 0.60
+RERANK_GENRE_WEIGHT = 0.20
+RERANK_KEYWORD_WEIGHT = 0.20
+
+# Rule-based fix flags
+REMAKES_MAP_ENABLED = True
+ANIMATION_PENALTY_ENABLED = True
+
 # Refinement feature flags (Step 1) — V3 (A+B+C) selected as default
 FAMILY_PG13_ANIMATION_OK = True
 RATING_IN_QUALITY = True
 RATING_PRIOR_M = 300.0
-FRANCHISE_BY_TITLE_STEM = False
+FRANCHISE_BY_TITLE_STEM = True
 MIN_FRANCHISE_PREFIX_LEN = 4
 
 # Default variant (updated after refinement Step 4 choice)
@@ -93,6 +122,34 @@ DEFAULT_MAX_ACTOR_BONUS = 0.0
 DEFAULT_FAMILY_PG13_ANIMATION_OK = FAMILY_PG13_ANIMATION_OK
 DEFAULT_RATING_IN_QUALITY = RATING_IN_QUALITY
 DEFAULT_FRANCHISE_BY_TITLE_STEM = FRANCHISE_BY_TITLE_STEM
+DEFAULT_REMAKES_MAP_ENABLED = REMAKES_MAP_ENABLED
+DEFAULT_ANIMATION_PENALTY_ENABLED = ANIMATION_PENALTY_ENABLED
+DEFAULT_RERANK_ENABLED = RERANK_ENABLED
+
+
+def get_ranking_settings_key() -> tuple:
+    """Return a hashable tuple of current default ranking settings for API cache keys."""
+    return (
+        DEFAULT_GENRE_GATE_MODE,
+        DEFAULT_GENRE_WEIGHT,
+        DEFAULT_KEYWORD_WEIGHT,
+        DEFAULT_QUALITY_WEIGHT,
+        DEFAULT_SAME_LANGUAGE_BONUS,
+        SAME_LANG_MIN_SIM,
+        MIN_SIMILARITY,
+        FALLBACK_MIN_SIMILARITY,
+        DEFAULT_FAMILY_PG13_ANIMATION_OK,
+        DEFAULT_RATING_IN_QUALITY,
+        DEFAULT_FRANCHISE_BY_TITLE_STEM,
+        DEFAULT_REMAKES_MAP_ENABLED,
+        DEFAULT_ANIMATION_PENALTY_ENABLED,
+        ANIMATION_MISMATCH_PENALTY,
+        DEFAULT_RERANK_ENABLED,
+        RERANK_TOP_K,
+        RERANK_SIM_WEIGHT,
+        RERANK_GENRE_WEIGHT,
+        RERANK_KEYWORD_WEIGHT,
+    )
 
 
 def normalize_title(title: object) -> str:
@@ -277,7 +334,12 @@ def get_relative_confidence(sim: float, best_sim: float) -> str:
     return "low"
 
 
-def build_reason(q_rec: dict, c_rec: dict, kw_doc_freq: Counter) -> str:
+def build_reason(
+    q_rec: dict,
+    c_rec: dict,
+    kw_doc_freq: Counter,
+    total_films: int = 0,
+) -> str:
     """Build a purely factual reason string from shared metadata."""
     parts: list[str] = []
 
@@ -285,8 +347,15 @@ def build_reason(q_rec: dict, c_rec: dict, kw_doc_freq: Counter) -> str:
     if shared_genres:
         parts.append(f"Shares: {', '.join(shared_genres)}")
 
+    max_doc_freq = (REASON_MAX_KW_DOC_PCT * total_films) if total_films > 0 else None
+    eligible_kws = [
+        kw
+        for kw in (q_rec["kw_set"] & c_rec["kw_set"])
+        if kw.lower() not in REASON_KW_STOPLIST
+        and (max_doc_freq is None or kw_doc_freq[kw] <= max_doc_freq)
+    ]
     shared_kws = sorted(
-        q_rec["kw_set"] & c_rec["kw_set"],
+        eligible_kws,
         key=lambda kw: (kw_doc_freq[kw], kw),
     )[:MAX_REASON_KEYWORDS]
     if shared_kws:
@@ -300,12 +369,25 @@ def build_reason(q_rec: dict, c_rec: dict, kw_doc_freq: Counter) -> str:
     if shared_cast:
         parts.append(f"Cast: {', '.join(shared_cast)}")
 
-    if q_rec["lang"] == c_rec["lang"]:
-        parts.append(f"Language: {c_rec['lang']}")
-
     return " | ".join(parts)
 
 
+@lru_cache(maxsize=1)
+def load_remakes() -> dict[int, set[str]]:
+    """Load remake/alternate-version groups from data/remakes.csv as tmdb_id -> group_ids."""
+    if not REMAKES_PATH.exists():
+        return {}
+    df = pd.read_csv(REMAKES_PATH)
+    groups: dict[int, set[str]] = {}
+    for row in df.to_dict(orient="records"):
+        gid = str(row.get("group_id", "")).strip()
+        tid = pd.to_numeric(row.get("tmdb_id"), errors="coerce")
+        if gid and pd.notna(tid):
+            groups.setdefault(int(tid), set()).add(gid)
+    return groups
+
+
+@lru_cache(maxsize=1)
 def load_blocklist() -> set[tuple[int, int]]:
     """Load manual (query_tmdb_id, blocked_tmdb_id) pairs from data/blocklist.csv."""
     if not BLOCKLIST_PATH.exists():
@@ -351,6 +433,7 @@ def format_result(
     q_rec: dict,
     kw_doc_freq: Counter,
     fallback: bool = False,
+    total_films: int = 0,
 ) -> dict:
     """Build a standardized result dictionary for a candidate film."""
     return {
@@ -366,7 +449,7 @@ def format_result(
         "limited_data": rec["missing_keywords"] or rec["low_votes"],
         "fallback": fallback,
         "no_good_matches": False,
-        "reason": build_reason(q_rec, rec, kw_doc_freq),
+        "reason": build_reason(q_rec, rec, kw_doc_freq, total_films=total_films),
         "_franchise_key": rec["franchise_key"],
     }
 
@@ -401,6 +484,83 @@ def _is_same_franchise_by_rule(
     return False
 
 
+def _rerank_top_k(
+    candidates: list[dict],
+    q_rec: dict,
+    records: list[dict],
+    id_to_idx: dict[int, int],
+    kw_sims: np.ndarray | None,
+    quality_weight: float,
+    use_part_b: bool,
+    rating_in_quality: bool,
+    same_language_bonus: float,
+    director_bonus: float,
+    actor_bonus: float,
+    max_actor_bonus: float,
+    animation_penalty_enabled: bool,
+    rerank_weights: tuple[float, float, float] | None = None,
+) -> list[dict]:
+    """Take top RERANK_TOP_K candidates by similarity and rerank with plot/genre/keyword weights."""
+    candidates.sort(key=lambda r: r["similarity"], reverse=True)
+    pool = candidates[:RERANK_TOP_K]
+
+    if rerank_weights is not None:
+        sim_w, genre_w, kw_w = rerank_weights
+    else:
+        sim_w, genre_w, kw_w = RERANK_SIM_WEIGHT, RERANK_GENRE_WEIGHT, RERANK_KEYWORD_WEIGHT
+    no_kw_sim_w = sim_w + kw_w
+    no_kw_genre_w = genre_w
+
+    q_lang = q_rec["lang"]
+    q_year = q_rec["year"]
+    q_genres = q_rec["genres_set"]
+    q_directors = q_rec["directors_set"]
+    q_cast = q_rec["cast_set"]
+    q_has_kw = not q_rec["missing_keywords"]
+
+    for item in pool:
+        c_idx = id_to_idx[item["tmdb_id"]]
+        c_rec = records[c_idx]
+        sim = float(item["similarity"])
+        c_genres = c_rec["genres_set"]
+        genre_jaccard = (
+            len(q_genres & c_genres) / len(q_genres | c_genres)
+            if (q_genres and c_genres)
+            else 0.0
+        )
+
+        both_have_kw = q_has_kw and (not c_rec["missing_keywords"]) and (kw_sims is not None)
+        if both_have_kw:
+            score = sim_w * sim + genre_w * genre_jaccard + kw_w * float(kw_sims[c_idx])
+        else:
+            score = no_kw_sim_w * sim + no_kw_genre_w * genre_jaccard
+
+        if rating_in_quality:
+            quality = c_rec["quality_rated"]
+        else:
+            quality = c_rec["quality_part_b"] if use_part_b else c_rec["quality_v3"]
+        score += quality_weight * quality
+
+        c_year = c_rec["year"]
+        if q_year is not None and c_year is not None and abs(c_year - q_year) > ERA_PENALTY_MAX_YEAR_DIFF:
+            score -= ERA_PENALTY
+        if animation_penalty_enabled and ("Animation" in q_genres) != ("Animation" in c_genres):
+            score -= ANIMATION_MISMATCH_PENALTY
+        if q_lang != "en" and same_language_bonus > 0.0 and sim >= SAME_LANG_MIN_SIM:
+            if c_rec["lang"] == q_lang:
+                score += same_language_bonus
+            elif get_language_group(c_rec["lang"]) == get_language_group(q_lang):
+                score += 0.5 * same_language_bonus
+        if director_bonus > 0.0 and q_directors and (q_directors & c_rec["directors_set"]):
+            score += director_bonus
+        if actor_bonus > 0.0 and q_cast and c_rec["cast_set"]:
+            score += min(max_actor_bonus, actor_bonus * len(q_cast & c_rec["cast_set"]))
+
+        item["score"] = round(float(score), 4)
+
+    return pool
+
+
 def _collect_candidates(
     q_idx: int,
     q_rec: dict,
@@ -425,6 +585,8 @@ def _collect_candidates(
     allowed_langs: set[str] | None,
     max_aud_rank: int | None,
     fallback: bool = False,
+    remake_groups: dict[int, set[str]] | None = None,
+    animation_penalty_enabled: bool = DEFAULT_ANIMATION_PENALTY_ENABLED,
 ) -> tuple[list[dict], list[dict], list[dict]]:
     """Collect candidates, same_franchise, and other_versions for one pass."""
     q_titles = q_rec["norm_titles"]
@@ -435,6 +597,7 @@ def _collect_candidates(
     q_genres = q_rec["genres_set"]
     q_directors = q_rec["directors_set"]
     q_cast = q_rec["cast_set"]
+    q_remake_gids = remake_groups.get(q_rec["tmdb_id"], set()) if remake_groups else set()
 
     audience_rank = {"family": 0, "general": 1, "mature": 2, "explicit": 3}
     blocked_certs = FAMILY_BLOCKED_CERTS if use_part_b else FAMILY_BLOCKED_CERTS_V1
@@ -460,6 +623,8 @@ def _collect_candidates(
 
         c_genres = c_rec["genres_set"]
         shared_genres = q_genres & c_genres
+        if animation_penalty_enabled and ("Animation" in q_genres) != ("Animation" in c_genres):
+            score -= ANIMATION_MISMATCH_PENALTY
         if genre_weight > 0.0 and q_genres and c_genres:
             score += genre_weight * (len(shared_genres) / len(q_genres | c_genres))
 
@@ -467,7 +632,7 @@ def _collect_candidates(
             score += keyword_weight * float(kw_sims[idx])
 
         # Language & group bonus for non-English queries only
-        if q_lang != "en" and same_language_bonus > 0.0:
+        if q_lang != "en" and same_language_bonus > 0.0 and sim >= SAME_LANG_MIN_SIM:
             if c_rec["lang"] == q_lang:
                 score += same_language_bonus
             elif get_language_group(c_rec["lang"]) == get_language_group(q_lang):
@@ -478,17 +643,20 @@ def _collect_candidates(
         if actor_bonus > 0.0 and q_cast and c_rec["cast_set"]:
             score += min(max_actor_bonus, actor_bonus * len(q_cast & c_rec["cast_set"]))
 
-        # 1. Other versions
+        # 1. Other versions (same title, remake map, or same director + diff language + high sim)
         same_title = bool(q_titles & c_rec["norm_titles"])
         same_director = bool(q_directors & c_rec["directors_set"])
         diff_lang = c_rec["lang"] != q_lang
-        if same_title or (same_director and diff_lang and sim >= OTHER_VERSION_MIN_SIM):
-            other_versions.append(format_result(c_rec, sim, score, q_rec, kw_doc_freq, fallback))
+        in_remake_group = bool(
+            q_remake_gids and remake_groups and (q_remake_gids & remake_groups.get(c_rec["tmdb_id"], set()))
+        )
+        if same_title or in_remake_group or (same_director and diff_lang and sim >= OTHER_VERSION_MIN_SIM):
+            other_versions.append(format_result(c_rec, sim, score, q_rec, kw_doc_freq, fallback, total_films=len(records)))
             continue
 
         # 2. Same franchise
         if _is_same_franchise_by_rule(q_rec, c_rec, franchise_by_title_stem):
-            same_franchise.append(format_result(c_rec, sim, score, q_rec, kw_doc_freq, fallback))
+            same_franchise.append(format_result(c_rec, sim, score, q_rec, kw_doc_freq, fallback, total_films=len(records)))
             continue
 
         # 3. Audience compatibility guard (never relaxed)
@@ -527,7 +695,7 @@ def _collect_candidates(
         if max_aud_rank is not None and audience_rank.get(cand_audience, 1) > max_aud_rank:
             continue
 
-        candidates.append(format_result(c_rec, sim, score, q_rec, kw_doc_freq, fallback))
+        candidates.append(format_result(c_rec, sim, score, q_rec, kw_doc_freq, fallback, total_films=len(records)))
 
     return candidates, same_franchise, other_versions
 
@@ -545,6 +713,10 @@ def recommend(
     family_pg13_animation_ok: bool = DEFAULT_FAMILY_PG13_ANIMATION_OK,
     rating_in_quality: bool = DEFAULT_RATING_IN_QUALITY,
     franchise_by_title_stem: bool = DEFAULT_FRANCHISE_BY_TITLE_STEM,
+    remakes_map_enabled: bool = DEFAULT_REMAKES_MAP_ENABLED,
+    animation_penalty_enabled: bool = DEFAULT_ANIMATION_PENALTY_ENABLED,
+    rerank_enabled: bool = DEFAULT_RERANK_ENABLED,
+    rerank_weights: tuple[float, float, float] | None = None,
     relative_cutoff: float = DEFAULT_RELATIVE_CUTOFF,
     same_language_bonus: float = DEFAULT_SAME_LANGUAGE_BONUS,
     director_bonus: float = DEFAULT_DIRECTOR_BONUS,
@@ -569,12 +741,14 @@ def recommend(
     sims = embeddings @ embeddings[q_idx]
     kw_sims = (
         (tfidf_matrix @ tfidf_matrix[q_idx].T).toarray().ravel()
-        if keyword_weight > 0.0
+        if (rerank_enabled or keyword_weight > 0.0)
         else None
     )
+    id_to_idx = {rec["tmdb_id"]: idx for idx, rec in enumerate(records)} if rerank_enabled else {}
 
     seen_exclude = set(exclude_ids) if exclude_ids else set()
     blocklist = load_blocklist()
+    remake_groups = load_remakes() if remakes_map_enabled else {}
     q_id = q_rec["tmdb_id"]
     for bl_q, bl_c in blocklist:
         if bl_q == q_id:
@@ -607,6 +781,8 @@ def recommend(
         allowed_langs,
         max_aud_rank,
         fallback=False,
+        remake_groups=remake_groups,
+        animation_penalty_enabled=animation_penalty_enabled,
     )
 
     best_sim = max((c["similarity"] for c in candidates), default=0.0)
@@ -617,6 +793,24 @@ def recommend(
     other_versions.sort(key=lambda r: r["similarity"], reverse=True)
     same_franchise.sort(key=lambda r: r["similarity"], reverse=True)
     same_franchise = same_franchise[:MAX_SAME_FRANCHISE]
+
+    if rerank_enabled and candidates:
+        candidates = _rerank_top_k(
+            candidates,
+            q_rec,
+            records,
+            id_to_idx,
+            kw_sims,
+            quality_weight,
+            use_part_b,
+            rating_in_quality,
+            same_language_bonus,
+            director_bonus,
+            actor_bonus,
+            max_actor_bonus,
+            animation_penalty_enabled=animation_penalty_enabled,
+            rerank_weights=rerank_weights,
+        )
 
     candidates.sort(key=lambda r: r["score"], reverse=True)
     recommendations: list[dict] = []
@@ -673,8 +867,27 @@ def recommend(
             allowed_langs,
             max_aud_rank,
             fallback=True,
+            remake_groups=remake_groups,
+            animation_penalty_enabled=animation_penalty_enabled,
         )
-        fb_candidates.sort(key=lambda r: r["score"], reverse=True)
+        if rerank_enabled and fb_candidates:
+            fb_candidates = _rerank_top_k(
+                fb_candidates,
+                q_rec,
+                records,
+                id_to_idx,
+                kw_sims,
+                quality_weight,
+                use_part_b,
+                rating_in_quality,
+                same_language_bonus,
+                director_bonus,
+                actor_bonus,
+                max_actor_bonus,
+                animation_penalty_enabled=animation_penalty_enabled,
+                rerank_weights=rerank_weights,
+            )
+        fb_candidates.sort(key=lambda r: (r["similarity"], r["score"]), reverse=True)
         for item in fb_candidates:
             fkey = item["_franchise_key"]
             if franchise_counts.get(fkey, 0) >= MAX_PER_FRANCHISE_IN_RECS:

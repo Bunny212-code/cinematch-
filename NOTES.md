@@ -175,6 +175,8 @@
   - `QUALITY_WEIGHT=0.10`: avg votes `4,534.9`, median `2,014.0`, EN `42.72%`, non-EN same-lang `28.08%`, coverage `88.44%`, gold hits `19/36` (`1` violation).
   - At default `0.15`, recorded zero-appearance counts per language (`en`: 201/2000, `hi`: 26/180, `ta`: 25/180, `te`: 43/180, `ml`: 59/180, `ko`: 20/179, etc.).
 - **Step 6 (`PLAN.md`):** Ticked Phase 2 Tasks 1–5 and updated Phase 1 Task 6 snapshot reference to `r6`.
+- **Human review:** Marked 20 English and Telugu films (`docs/review/review_sheet_scored.csv`). The app's own picks scored **76 good and 23 bad** (23% rejected, **P@5 0.768**) against the baseline's **64 good and 35 bad** (35% rejected, **P@5 0.646**). English: app **0.788** vs baseline **0.607**. South Indian covers only 3 films, where the baseline did better (app **0.643**, baseline **0.867**), so it is a warning and not a measurement.
+- **Unrated rows:** Rows 41 to 100 of the blind sheet are unrated, and no tuning has used them.
 
 ### Phase 2, Task 6 (Revision) — Same-Language Baseline & Tighter Blind Sheet (`2026-12-17`)
 - **Moved old files:** Archived prior `review_sheet.csv` and `answer_key.csv` into `docs/review/old/`.
@@ -238,3 +240,18 @@
   1. `load_blocklist()` reads `data/blocklist.csv` (`query_tmdb_id,blocked_tmdb_id,note`) to drop confirmed bad matches without retraining (seeded with `(256040, 353533)` and `(256040, 1136423)`).
   2. `is_tone_mismatch(q_genres, c_genres)` blocks non-`Family` `Action` queries from matching `Family` dramas that lack `Action` (catches *Meiyazhagan* and similar mismatches globally).
 - **Verified:** *Bāhubali* now includes *Eega* (`#7`) and *RRR* (`#10`); gold set unchanged (**18/36 hits, 0 violations**); `pytest tests/test_api.py` passed **12/12**.
+
+
+## Phase 2, Task 4 (Refinement) — Rerank Decision & Rule Flags (`2026-12-22`)
+- **`RERANK_ENABLED` stays `False`:** In the 5-setting top-100 rerank comparison (plot / genre / keyword, with missing-keyword weight added to plot similarity), every rerank setting monotonically increased full-catalog `low_votes` top-10 slots (`2.59%` no rerank → `3.67%` at `0.90/0.05/0.05` → `4.38%` at `0.85/0.075/0.075` → `5.40%` at `0.80/0.10/0.10` → `10.71%` at `0.60/0.20/0.20`). The only setting that improved gold hits (`0.90/0.05/0.05`, `+1` hit) also dropped 4 marked-good picks (`55/76` vs `59/76`), tied on marked-bad picks (`14/23`), and added `+569` low-vote slots. The rerank code remains available behind `RERANK_ENABLED`.
+- **Rule flags enabled by default:** `FRANCHISE_BY_TITLE_STEM = True`, `REMAKES_MAP_ENABLED = True`, and `ANIMATION_PENALTY_ENABLED = True` (`ANIMATION_MISMATCH_PENALTY = 0.08`). Small single-item differences in the ablation were within noise.
+- **Gold set update:** Removed `Seoul Station` (`389868`) from `Train to Busan`'s `should` list in `docs/gold_set.json`, since `data/remakes.csv` intentionally routes it to `other_versions` rather than the main recommendation list. No other gold-set labels were changed.
+- **API caching (`src/api.py`):** Added `@lru_cache(maxsize=1024)` keyed by normalized request filters plus `get_ranking_settings_key()`. Expanded `tests/test_api.py` to 19 tests (all passing).
+- **Phase 5 follow-up — Hub-film issue:** Across all 5,251 queries, a few films appear far too often in top-10 lists — led by *The Man from Nowhere* (`472`), *Sairat* (`230`), and *Pulp Fiction* (`222`). Track and address this hubness/popularity-concentration issue in Phase 5.
+
+## Phase 3, Task 1 (Hardening & Records) — `2026-12-22`
+- **Latest `check_all.py` result (current defaults, not re-run):** `0` violations, `1,358 / 52,506` low-votes slots (`2.59%`), `0` films under 5 recommendations, average list length `10.00`.
+- **Reason text cleanup (`src/recommend.py`):** Dropped `"Language: xx"` for same-language candidates, dropped shared keywords appearing in `> 3%` of catalog films, and dropped noisy stoplist keywords (`south korea`, `seoul`, `india`, `usa`, `london`, `new york city`, `paris`, `based on novel or book`, `sequel`, `woman director`, `aftercreditsstinger`, `duringcreditsstinger`). Empty string if nothing meaningful remains.
+- **Root redirect & startup timing (`src/api.py`):** Added `GET /` redirecting to `/docs` and printed startup load time on lifespan boot.
+- **Hardened API tests (`tests/test_api.py`):** Added non-empty assertions before list checks, parity test for 20 multi-language films vs direct `recommend()`, Hindi query + `languages=hi` non-empty check, `exclude_ids` checked across all 4 lists, `limited_data` query flag test, and `GET /` redirect test. **23/23 passed** in `8.80s`.
+- **Timing benchmark (50 requests):** Startup `0.73s` (`0.77s` with `TestClient`), cold `/recommend` median **`45.49 ms`**, cached `/recommend` median **`5.17 ms`**.

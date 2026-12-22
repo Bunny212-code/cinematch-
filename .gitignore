@@ -11,6 +11,9 @@ __pycache__/
 
 # Large data files
 data/*.csv
+!data/blocklist.csv
+!data/audience_overrides.csv
+!data/remakes.csv
 data/*.tsv
 data/*.parquet
 data/*.json

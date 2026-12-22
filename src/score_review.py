@@ -3,7 +3,6 @@
 import argparse
 from collections import defaultdict
 from pathlib import Path
-
 import pandas as pd
 
 DEFAULT_SHEET = Path("docs") / "review" / "review_sheet.csv"
@@ -26,27 +25,31 @@ def score_sheet(sheet_path: Path, key_path: Path) -> str:
 
         x_marks = [r[f"x{i}_ok"].strip() for i in range(1, 6)]
         y_marks = [r[f"y{i}_ok"].strip() for i in range(1, 6)]
-        if not any(x_marks) and not any(y_marks):
+        x_valid = [v for v in x_marks if v in ("0", "1")]
+        y_valid = [v for v in y_marks if v in ("0", "1")]
+        if not x_valid and not y_valid:
             continue
 
         g = r["language_group"]
         x_is = r["X_is"]
 
-        x_ones = sum(1 for v in x_marks if v == "1")
-        y_ones = sum(1 for v in y_marks if v == "1")
+        x_ones = sum(1 for v in x_valid if v == "1")
+        y_ones = sum(1 for v in y_valid if v == "1")
+        x_cnt = len(x_valid)
+        y_cnt = len(y_valid)
 
         for grp in ("ALL", g):
             stats[grp]["rows"] += 1
             if x_is == "system":
                 stats[grp]["sys_ok"] += x_ones
-                stats[grp]["sys_n"] += 5
+                stats[grp]["sys_n"] += x_cnt
                 stats[grp]["base_ok"] += y_ones
-                stats[grp]["base_n"] += 5
+                stats[grp]["base_n"] += y_cnt
             else:
                 stats[grp]["sys_ok"] += y_ones
-                stats[grp]["sys_n"] += 5
+                stats[grp]["sys_n"] += y_cnt
                 stats[grp]["base_ok"] += x_ones
-                stats[grp]["base_n"] += 5
+                stats[grp]["base_n"] += x_cnt
 
         better = r["better"].strip().upper()
         if better in ("X", "Y"):

@@ -84,7 +84,7 @@ Tasks:
 3. [x] Write a function: given a film, find the most similar films using cosine similarity.
 4. [x] Add the similarity threshold and filters.
 5. [x] Add a short "reason" to each result (shared director, genres, themes).
-6. Write a script that prints recommendations for about 100 well-known films so they can be judged by eye.
+6. [ ] partly done: human check of 20 English and Telugu films done, South Indian and the rest of the blind sheet pending.
 
 Exit check: spot checks look right, and results beat a "most popular films" baseline.
 
@@ -93,10 +93,10 @@ Exit check: spot checks look right, and results beat a "most popular films" base
 Tasks:
 1. [x] FastAPI endpoint: given a film ID, return recommendations with reasons and confidence.
 2. [x] Search endpoint with typo tolerance.
-3. Cache precomputed "more like this" lists.
-4. Tests for the endpoints.
+3. [x] Cache precomputed "more like this" lists.
+4. [x] Tests for the endpoints.
 
-Exit check: fast, tested endpoints.
+Exit check: Passed — fast, cached, tested endpoints (23/23 pytest tests).
 
 ### Phase 4: Website MVP
 
