@@ -143,11 +143,60 @@ export default function FilmPage() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#0e0d0b]/25 via-[#0e0d0b]/55 to-[#0e0d0b]" />
       </div>
 
-      <main className="relative z-10 mx-auto max-w-6xl px-5 pt-16 sm:px-8 sm:pt-20">
-        {/* Hero */}
-        <section className="grid items-start gap-8 md:grid-cols-[240px_1fr] md:gap-12 lg:grid-cols-[270px_1fr]">
-          {/* Poster */}
-          <div className="relative mx-auto aspect-[2/3] w-full max-w-[230px] overflow-hidden rounded-2xl border border-white/12 bg-[#171512] shadow-2xl md:mx-0 md:max-w-none">
+      <main className="relative z-10 mx-auto max-w-6xl overflow-x-hidden px-3.5 pt-16 sm:px-8 sm:pt-20">
+        {/* Hero: mobile uses 40% poster beside title/year/genres + details/buttons full width below; desktop stays identical */}
+        <section className="md:grid md:grid-cols-[240px_1fr] md:items-start md:gap-12 lg:grid-cols-[270px_1fr]">
+          {/* Mobile top row: poster (~40%) + title/meta/genres */}
+          <div className="flex items-start gap-4 md:hidden">
+            <div className="relative aspect-[2/3] w-[40%] max-w-[160px] shrink-0 overflow-hidden rounded-xl border border-white/12 bg-[#171512] shadow-2xl">
+              {hasPoster ? (
+                <img
+                  src={film.poster_url}
+                  alt={film.title}
+                  onError={() => setPosterFailed(true)}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <>
+                  <div
+                    className={`h-full w-full bg-gradient-to-b ${pickFallbackGradient(film.tmdb_id)}`}
+                  />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/85 to-transparent" />
+                  <p className="absolute inset-x-0 bottom-0 p-2.5 text-xs font-semibold leading-snug text-[#f4f1ea]">
+                    {film.title}
+                  </p>
+                </>
+              )}
+            </div>
+
+            <div className="min-w-0 flex-1 pt-0.5">
+              {metaParts.length > 0 && (
+                <div className="inline-flex max-w-full flex-wrap items-center rounded-full border border-white/15 bg-black/40 px-2.5 py-0.5 text-[10px] font-medium tracking-[0.1em] text-[#c7c0b3]">
+                  {metaParts.join(" · ")}
+                </div>
+              )}
+
+              <h1 className="font-display mt-2.5 break-words text-3xl leading-[1.02] text-[#f4f1ea]">
+                {film.title}
+              </h1>
+
+              {film.genres?.length > 0 && (
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {film.genres.map((genre) => (
+                    <span
+                      key={genre}
+                      className="rounded-full border border-white/15 bg-white/[0.03] px-2.5 py-0.5 text-[11px] text-[#d6cfc2]"
+                    >
+                      {genre}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Desktop poster */}
+          <div className="relative hidden aspect-[2/3] w-full overflow-hidden rounded-2xl border border-white/12 bg-[#171512] shadow-2xl md:block">
             {hasPoster ? (
               <img
                 src={film.poster_url}
@@ -168,33 +217,35 @@ export default function FilmPage() {
             )}
           </div>
 
-          {/* Details */}
-          <div className="min-w-0 md:pt-4">
-            {metaParts.length > 0 && (
-              <div className="inline-flex flex-wrap items-center rounded-full border border-white/15 bg-black/40 px-3.5 py-1 text-[11px] font-medium tracking-[0.14em] text-[#c7c0b3]">
-                {metaParts.join(" · ")}
-              </div>
-            )}
+          {/* Details (desktop includes title/meta/genres; mobile shows overview/cast/buttons full width below) */}
+          <div className="mt-5 min-w-0 md:mt-0 md:pt-4">
+            <div className="hidden md:block">
+              {metaParts.length > 0 && (
+                <div className="inline-flex flex-wrap items-center rounded-full border border-white/15 bg-black/40 px-3.5 py-1 text-[11px] font-medium tracking-[0.14em] text-[#c7c0b3]">
+                  {metaParts.join(" · ")}
+                </div>
+              )}
 
-            <h1 className="font-display mt-4 text-5xl leading-[0.98] text-[#f4f1ea] sm:text-6xl lg:text-7xl">
-              {film.title}
-            </h1>
+              <h1 className="font-display mt-4 text-6xl leading-[0.98] text-[#f4f1ea] lg:text-7xl">
+                {film.title}
+              </h1>
 
-            {film.genres?.length > 0 && (
-              <div className="mt-4 flex flex-wrap gap-2">
-                {film.genres.map((genre) => (
-                  <span
-                    key={genre}
-                    className="rounded-full border border-white/15 bg-white/[0.03] px-3 py-1 text-xs text-[#d6cfc2]"
-                  >
-                    {genre}
-                  </span>
-                ))}
-              </div>
-            )}
+              {film.genres?.length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {film.genres.map((genre) => (
+                    <span
+                      key={genre}
+                      className="rounded-full border border-white/15 bg-white/[0.03] px-3 py-1 text-xs text-[#d6cfc2]"
+                    >
+                      {genre}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
 
             {film.overview && (
-              <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[#b9b2a5] sm:text-[15px]">
+              <p className="max-w-2xl text-sm leading-relaxed text-[#b9b2a5] md:mt-5 md:text-[15px]">
                 {film.overview}
               </p>
             )}
@@ -217,26 +268,26 @@ export default function FilmPage() {
               </p>
             )}
 
-            {/* Action buttons */}
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            {/* Action buttons: full width stacked on phone, inline pills on desktop */}
+            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
               <button
                 type="button"
                 onClick={handlePlaceholderAction}
-                className="rounded-full bg-[#e6b061] px-6 py-2.5 text-sm font-medium text-[#11100d] transition hover:bg-[#f0be74]"
+                className="w-full rounded-full bg-[#e6b061] px-6 py-2.5 text-sm font-medium text-[#11100d] transition hover:bg-[#f0be74] sm:w-auto"
               >
                 Like
               </button>
               <button
                 type="button"
                 onClick={handlePlaceholderAction}
-                className="rounded-full border border-white/18 bg-transparent px-5 py-2.5 text-sm font-medium text-[#f4f1ea] transition hover:border-white/40 hover:bg-white/5"
+                className="w-full rounded-full border border-white/18 bg-transparent px-5 py-2.5 text-sm font-medium text-[#f4f1ea] transition hover:border-white/40 hover:bg-white/5 sm:w-auto"
               >
                 Dislike
               </button>
               <button
                 type="button"
                 onClick={handlePlaceholderAction}
-                className="rounded-full border border-white/18 bg-transparent px-5 py-2.5 text-sm font-medium text-[#f4f1ea] transition hover:border-white/40 hover:bg-white/5"
+                className="w-full rounded-full border border-white/18 bg-transparent px-5 py-2.5 text-sm font-medium text-[#f4f1ea] transition hover:border-white/40 hover:bg-white/5 sm:w-auto"
               >
                 Not interested
               </button>

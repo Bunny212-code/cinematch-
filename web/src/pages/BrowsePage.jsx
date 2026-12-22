@@ -127,7 +127,7 @@ export default function BrowsePage() {
   const selectedIsExtra = Boolean(urlLang) && !QUICK_LANGS.includes(urlLang);
 
   return (
-    <main className="mx-auto min-h-[75vh] max-w-6xl px-5 pt-20 sm:px-8 sm:pt-24">
+    <main className="mx-auto min-h-[75vh] max-w-6xl overflow-x-hidden px-3.5 pt-16 sm:px-8 sm:pt-24">
       {/* Heading + Sort */}
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <div>
@@ -200,7 +200,7 @@ export default function BrowsePage() {
             value={selectedIsExtra ? urlLang : ""}
             onChange={(e) => updateParams({ language: e.target.value })}
             aria-label="More languages"
-            className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition focus:outline-none ${
+            className={`max-w-full cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition focus:outline-none ${
               selectedIsExtra
                 ? "border-[#e6b061] bg-[#e6b061] text-[#11100d]"
                 : "border-white/15 bg-[#161411] text-[#d6cfc2] hover:border-white/35"
@@ -226,7 +226,7 @@ export default function BrowsePage() {
           value={urlGenre}
           onChange={(e) => updateParams({ genre: e.target.value })}
           aria-label="Filter by genre"
-          className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition focus:outline-none ${
+          className={`max-w-full cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition focus:outline-none ${
             urlGenre
               ? "border-[#e6b061] bg-[#e6b061] text-[#11100d]"
               : "border-white/15 bg-[#161411] text-[#d6cfc2] hover:border-white/35"

@@ -54,9 +54,9 @@ export default function MenuPill() {
         }}
         aria-expanded={open}
         aria-label="Open menu"
-        className="flex items-center gap-3 rounded-full border border-white/15 bg-[#171512]/90 px-2 py-1.5 pr-5 text-sm font-medium text-[#f4f1ea] shadow-lg backdrop-blur-md transition hover:border-[#e6b061]/50"
+        className="flex items-center gap-2 rounded-full border border-white/15 bg-[#171512]/90 py-1 pl-1.5 pr-3.5 text-xs font-medium text-[#f4f1ea] shadow-lg backdrop-blur-md transition hover:border-[#e6b061]/50 sm:gap-3 sm:py-1.5 sm:pl-2 sm:pr-5 sm:text-sm"
       >
-        <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-black/30">
+        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-white/25 bg-black/30 sm:h-7 sm:w-7">
           <svg
             width="13"
             height="10"
@@ -83,7 +83,7 @@ export default function MenuPill() {
             setCursorY(e.clientY - rect.top);
           }}
           onMouseLeave={() => setCursorY(null)}
-          className="absolute left-0 mt-3 w-56 rounded-2xl border border-white/12 bg-[#161411]/95 p-3 shadow-2xl backdrop-blur-xl"
+          className="absolute left-0 mt-3 w-56 max-w-[calc(100vw-1.75rem)] rounded-2xl border border-white/12 bg-[#161411]/95 p-3 shadow-2xl backdrop-blur-xl"
         >
           <ul className="flex flex-col gap-1">
             {MENU_ITEMS.map((item, idx) => {

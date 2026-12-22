@@ -198,7 +198,7 @@ export default function SearchPage() {
   const topGenres = facetGenres.slice(0, 14);
 
   return (
-    <main className="mx-auto min-h-[75vh] max-w-6xl px-5 pt-20 sm:px-8 sm:pt-24">
+    <main className="mx-auto min-h-[75vh] max-w-6xl overflow-x-hidden px-3.5 pt-16 sm:px-8 sm:pt-24">
       {/* Big search bar + live dropdown */}
       <div ref={boxRef} className="relative mx-auto max-w-2xl">
         <div className="flex items-center gap-3 rounded-full border border-white/18 bg-[#151310] px-5 py-3.5 shadow-xl transition focus-within:border-[#e6b061]/60">
