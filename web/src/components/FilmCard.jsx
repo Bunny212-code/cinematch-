@@ -55,17 +55,18 @@ export default function FilmCard({ item }) {
             className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
           />
         ) : (
-          <div
-            className={`h-full w-full bg-gradient-to-b ${pickFallbackGradient(item.tmdb_id)}`}
-          />
+          <>
+            <div
+              className={`h-full w-full bg-gradient-to-b ${pickFallbackGradient(item.tmdb_id)}`}
+            />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 p-3">
+              <p className="line-clamp-2 text-xs font-semibold leading-snug text-[#f4f1ea] sm:text-sm">
+                {item.title}
+              </p>
+            </div>
+          </>
         )}
-
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 p-3">
-          <p className="line-clamp-2 text-xs font-semibold leading-snug text-[#f4f1ea] sm:text-sm">
-            {item.title}
-          </p>
-        </div>
 
         {item.limited_data && (
           <span className="absolute top-2 right-2 rounded-full border border-[#e6b061]/40 bg-black/75 px-2 py-0.5 text-[10px] font-medium text-[#e6b061] backdrop-blur-sm">

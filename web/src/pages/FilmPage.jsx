@@ -123,7 +123,7 @@ export default function FilmPage() {
   if (film.rating) metaParts.push(`★ ${film.rating}`);
 
   function handlePlaceholderAction() {
-    setActionMsg("Sign in to save your choices (coming in Page 4).");
+    setActionMsg("Sign in to save your choices.");
   }
 
   return (
@@ -135,15 +135,15 @@ export default function FilmPage() {
             src={film.backdrop_url}
             alt=""
             onError={() => setBackdropFailed(true)}
-            className="h-full w-full object-cover object-center opacity-40"
+            className="h-full w-full object-cover object-center opacity-55"
           />
         ) : (
           <div className="h-full w-full bg-gradient-to-b from-[#173041] via-[#101c24] to-[#0e0d0b]" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0e0d0b]/55 via-[#0e0d0b]/70 to-[#0e0d0b]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0e0d0b]/25 via-[#0e0d0b]/55 to-[#0e0d0b]" />
       </div>
 
-      <main className="relative z-10 mx-auto max-w-6xl px-5 pt-24 sm:px-8 sm:pt-32">
+      <main className="relative z-10 mx-auto max-w-6xl px-5 pt-16 sm:px-8 sm:pt-20">
         {/* Hero */}
         <section className="grid items-start gap-8 md:grid-cols-[240px_1fr] md:gap-12 lg:grid-cols-[270px_1fr]">
           {/* Poster */}
@@ -156,18 +156,20 @@ export default function FilmPage() {
                 className="h-full w-full object-cover"
               />
             ) : (
-              <div
-                className={`h-full w-full bg-gradient-to-b ${pickFallbackGradient(film.tmdb_id)}`}
-              />
+              <>
+                <div
+                  className={`h-full w-full bg-gradient-to-b ${pickFallbackGradient(film.tmdb_id)}`}
+                />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/85 to-transparent" />
+                <p className="absolute inset-x-0 bottom-0 p-4 text-sm font-semibold text-[#f4f1ea]">
+                  {film.title}
+                </p>
+              </>
             )}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/85 to-transparent" />
-            <p className="absolute inset-x-0 bottom-0 p-4 text-sm font-semibold text-[#f4f1ea]">
-              {film.title}
-            </p>
           </div>
 
           {/* Details */}
-          <div className="min-w-0 md:pt-8">
+          <div className="min-w-0 md:pt-4">
             {metaParts.length > 0 && (
               <div className="inline-flex flex-wrap items-center rounded-full border border-white/15 bg-black/40 px-3.5 py-1 text-[11px] font-medium tracking-[0.14em] text-[#c7c0b3]">
                 {metaParts.join(" · ")}
@@ -209,7 +211,7 @@ export default function FilmPage() {
                 {film.top_cast?.length > 0 && (
                   <>
                     <span className="text-[#cfc8bb]">Cast:</span>{" "}
-                    {film.top_cast.join(", ")}
+                    {film.top_cast.slice(0, 4).join(", ")}
                   </>
                 )}
               </p>
