@@ -296,3 +296,17 @@ def test_film_detail_unknown_id_returns_404(client):
     resp = client.get("/film/999999999")
     assert resp.status_code == 404
     assert "not found" in resp.json()["detail"].lower()
+
+
+def test_recommend_items_include_w342_poster_url_and_limited_data(client):
+    resp = client.get("/recommend/862", params={"n": 5})
+    assert resp.status_code == 200
+    data = resp.json()
+    assert len(data["recommendations"]) > 0
+    for item in data["recommendations"]:
+        assert "poster_url" in item
+        assert "limited_data" in item
+        assert isinstance(item["limited_data"], bool)
+        if item["poster_url"] is not None:
+            assert item["poster_url"].startswith("https://image.tmdb.org/t/p/w342/")
+    _assert_no_raw_scores(data)

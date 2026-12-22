@@ -35,6 +35,7 @@ CORS_ORIGINS = [
     "http://localhost:3000",
 ]
 IMAGES_DATASET_PATH = Path("data") / "films_with_images_v2.csv"
+POSTER_THUMB_BASE_URL = "https://image.tmdb.org/t/p/w342"
 POSTER_BASE_URL = "https://image.tmdb.org/t/p/w500"
 BACKDROP_BASE_URL = "https://image.tmdb.org/t/p/w1280"
 
@@ -115,6 +116,7 @@ def _init_catalog() -> None:
             "backdrop_url": f"{BACKDROP_BASE_URL}{backdrop_path}" if backdrop_path else None,
             "director": "" if pd.isna(director_raw) else str(director_raw),
             "top_cast": top_cast,
+            "_poster_path": poster_path,
         }
 
     rec_by_id: dict[int, dict] = {}
@@ -173,9 +175,11 @@ app.add_middleware(
 
 
 def _format_api_item(item: dict, rec_by_id: dict[int, dict]) -> dict:
-    """Strip internal scoring fields (similarity, score) and attach genres."""
+    """Strip internal scoring fields (similarity, score) and attach genres, poster_url, and limited_data."""
     meta = rec_by_id.get(item["tmdb_id"], {})
+    details = _state["film_details_by_id"].get(item["tmdb_id"], {})
     genres = sorted(meta.get("genres_set", set()))
+    poster_path = details.get("_poster_path", "")
     return {
         "tmdb_id": item["tmdb_id"],
         "title": item["title"],
@@ -187,6 +191,8 @@ def _format_api_item(item: dict, rec_by_id: dict[int, dict]) -> dict:
         "reason": item["reason"],
         "fallback": bool(item["fallback"]),
         "low_votes": bool(item["low_votes"]),
+        "limited_data": bool(item.get("limited_data", False)),
+        "poster_url": f"{POSTER_THUMB_BASE_URL}{poster_path}" if poster_path else None,
     }
 
 
@@ -238,7 +244,7 @@ def get_film_detail(tmdb_id: int) -> dict:
             status_code=404,
             detail=f"Film with tmdb_id {tmdb_id} was not found in the catalog.",
         )
-    return details
+    return {k: v for k, v in details.items() if not k.startswith("_")}
 
 
 def _match_rank(needle: str, key: str, orig_key: str) -> tuple[int, float]:

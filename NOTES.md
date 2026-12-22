@@ -265,3 +265,13 @@
 - **Added `GET /film/{tmdb_id}` (`src/api.py`):** Returns `tmdb_id`, `title`, `year`, `language`, `genres`, `overview`, `runtime`, `rating`, `poster_url` (`w500`), `backdrop_url` (`w1280`), `director`, and `top_cast` (`404` for unknown IDs).
 - **TMDB attribution:** Added *"This product uses the TMDB API but is not endorsed or certified by TMDB."* to both `docs/api.md` and the FastAPI app `description` shown on `/docs`.
 - **Tests (`tests/test_api.py`):** Added `test_film_detail_returns_metadata_and_image_urls` and `test_film_detail_unknown_id_returns_404`. **25/25 passed** in `9.40s`.
+
+## Phase 4, Page 1 — CineMatch Film Page (`2026-12-22`)
+- **API update (`src/api.py`):** Added `poster_url` (`w342`, or `None`) and `limited_data` (bool) to every item returned by `_format_api_item()`. Verified with new test `test_recommend_items_include_w342_poster_url_and_limited_data`. **`26/26` pytest tests passed** (`9.04s`).
+- **Peak memory check:** Measured live API process memory on Windows: startup `RSS=217.4 MB`, **`Peak=225.6 MB`** (`< 350 MB` → **Render free tier** selected).
+- **Frontend (`web/`):** Built React + Vite + Tailwind CSS v4 app matching `CineMatch` dark/amber/serif design (`docs/design/01-film.png`):
+  - `src/components/MenuPill.jsx` — top-left pill menu with cursor-swelling serif dropdown links.
+  - `src/components/FilmCard.jsx` — `aspect-[2/3]` `w342` lazy-loaded poster card with subtle hover tilt, gradient fallback when missing/broken, reason line, and `"Limited info"` badge/note for `limited_data` films.
+  - `src/pages/FilmPage.jsx` — backdrop hero (gradient fallback when missing), poster, metadata pill, serif title, genre pills, overview, director/cast, `Like` / `Dislike` / `Not interested` placeholders, `"More like this"` grid, `"Same franchise"` and `"Other versions"` (completely hidden when empty).
+  - `src/components/Footer.jsx` — required TMDB attribution.
+- **Build:** `npm run build` passed in `1.47s` (`0` vulnerabilities).

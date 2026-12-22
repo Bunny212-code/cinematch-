@@ -1,0 +1,133 @@
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+
+const MENU_ITEMS = [
+  { label: "Film", to: "/film/157336", ready: true },
+  { label: "Search", to: null, ready: false },
+  { label: "Browse films", to: null, ready: false },
+  { label: "Sign in", to: null, ready: false },
+  { label: "For you", to: null, ready: false },
+  { label: "My list", to: null, ready: false },
+  { label: "Not interested", to: null, ready: false },
+  { label: "About", to: null, ready: false },
+];
+
+export default function MenuPill() {
+  const [open, setOpen] = useState(false);
+  const [cursorY, setCursorY] = useState(null);
+  const containerRef = useRef(null);
+  const listRef = useRef(null);
+
+  useEffect(() => {
+    function handleOutside(e) {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setOpen(false);
+        setCursorY(null);
+      }
+    }
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
+
+  function getScale(index) {
+    if (cursorY === null || !listRef.current) return 1;
+    const items = listRef.current.querySelectorAll("[data-menu-row]");
+    const el = items[index];
+    if (!el) return 1;
+    const rect = el.getBoundingClientRect();
+    const listRect = listRef.current.getBoundingClientRect();
+    const center = rect.top - listRect.top + rect.height / 2;
+    const dist = Math.abs(cursorY - center);
+    const maxDist = 90;
+    if (dist >= maxDist) return 1;
+    const factor = 1 - dist / maxDist;
+    return 1 + factor * 0.24;
+  }
+
+  return (
+    <div ref={containerRef} className="relative z-40">
+      <button
+        type="button"
+        onClick={() => {
+          setOpen((v) => !v);
+          setCursorY(null);
+        }}
+        aria-expanded={open}
+        aria-label="Open menu"
+        className="flex items-center gap-3 rounded-full border border-white/15 bg-[#171512]/90 px-2 py-1.5 pr-5 text-sm font-medium text-[#f4f1ea] shadow-lg backdrop-blur-md transition hover:border-[#e6b061]/50"
+      >
+        <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-black/30">
+          <svg
+            width="13"
+            height="10"
+            viewBox="0 0 13 10"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M1 1.5H12M1 5H12M1 8.5H12"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+            />
+          </svg>
+        </span>
+        <span>Menu</span>
+      </button>
+
+      {open && (
+        <div
+          ref={listRef}
+          onMouseMove={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            setCursorY(e.clientY - rect.top);
+          }}
+          onMouseLeave={() => setCursorY(null)}
+          className="absolute left-0 mt-3 w-56 rounded-2xl border border-white/12 bg-[#161411]/95 p-3 shadow-2xl backdrop-blur-xl"
+        >
+          <ul className="flex flex-col gap-1">
+            {MENU_ITEMS.map((item, idx) => {
+              const scale = getScale(idx);
+              const textStyle = {
+                transform: `scale(${scale.toFixed(3)})`,
+                transformOrigin: "left center",
+                transition: "transform 120ms ease-out, color 120ms ease-out",
+              };
+
+              return (
+                <li key={item.label} data-menu-row>
+                  {item.ready ? (
+                    <Link
+                      to={item.to}
+                      onClick={() => setOpen(false)}
+                      className="flex items-center justify-between rounded-xl px-3 py-2 text-[#f4f1ea] hover:bg-white/5 hover:text-[#e6b061]"
+                    >
+                      <span
+                        className="font-display inline-block text-2xl leading-none"
+                        style={textStyle}
+                      >
+                        {item.label}
+                      </span>
+                    </Link>
+                  ) : (
+                    <div className="flex items-center justify-between rounded-xl px-3 py-2 text-[#7e786e]">
+                      <span
+                        className="font-display inline-block text-2xl leading-none"
+                        style={textStyle}
+                      >
+                        {item.label}
+                      </span>
+                      <span className="text-[10px] uppercase tracking-wider text-white/30">
+                        Soon
+                      </span>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
