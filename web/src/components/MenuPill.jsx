@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 const MENU_ITEMS = [
   { label: "Film", to: "/film/157336", ready: true },
   { label: "Search", to: "/search", ready: true },
-  { label: "Browse films", to: null, ready: false },
+  { label: "Browse films", to: "/browse", ready: true },
   { label: "Sign in", to: null, ready: false },
   { label: "For you", to: null, ready: false },
   { label: "My list", to: null, ready: false },

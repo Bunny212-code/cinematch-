@@ -85,3 +85,47 @@ export async function getPopular(limit = 12, signal) {
   }
   return res.json();
 }
+
+export async function getFilterMetaFiltered(
+  { language = "", genre = "", familyFriendly = false } = {},
+  signal
+) {
+  const params = new URLSearchParams();
+  if (language) params.set("language", language);
+  if (genre) params.set("genre", genre);
+  if (familyFriendly) params.set("family_friendly", "true");
+  const qs = params.toString();
+  const res = await fetch(`${API_BASE}/meta/filters${qs ? `?${qs}` : ""}`, {
+    signal,
+  });
+  if (!res.ok) {
+    throw new Error(`Could not load filters (HTTP ${res.status}).`);
+  }
+  return res.json();
+}
+
+export async function browseFilms(
+  {
+    language = "",
+    genre = "",
+    familyFriendly = false,
+    sort = "popular",
+    offset = 0,
+    limit = 24,
+  } = {},
+  signal
+) {
+  const params = new URLSearchParams({
+    sort,
+    offset: String(offset),
+    limit: String(limit),
+  });
+  if (language) params.set("language", language);
+  if (genre) params.set("genre", genre);
+  if (familyFriendly) params.set("family_friendly", "true");
+  const res = await fetch(`${API_BASE}/films?${params.toString()}`, { signal });
+  if (!res.ok) {
+    throw new Error(`Could not load films (HTTP ${res.status}).`);
+  }
+  return res.json();
+}

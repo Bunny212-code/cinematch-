@@ -406,3 +406,58 @@ def test_search_dropdown_ranks_prefix_then_word_start_and_drops_weak_matches(cli
     # Real typos still work in dropdown mode
     assert client.get("/search", params={"q": "incepton", "limit": 6, "dropdown": "true"}).json()["results"][0]["title"] == "Inception"
     assert client.get("/search", params={"q": "intersteller", "limit": 6, "dropdown": "true"}).json()["results"][0]["title"] == "Interstellar"
+
+
+def test_browse_films_filters_sorting_and_paging(client):
+    # Telugu + Action sorted by rating
+    r1 = client.get("/films", params={"language": "te", "genre": "Action", "sort": "rating", "limit": 24, "offset": 0})
+    assert r1.status_code == 200
+    d1 = r1.json()
+    assert d1["total"] > 0
+    assert len(d1["items"]) > 0
+    for item in d1["items"]:
+        assert item["language"] == "te"
+        assert "Action" in item["genres"]
+        assert "id" in item and "poster_url" in item and "limited_data" in item
+
+    # Deterministic paging: no duplicates or gaps across two consecutive pages
+    p1 = client.get("/films", params={"sort": "popular", "offset": 0, "limit": 24}).json()
+    p2 = client.get("/films", params={"sort": "popular", "offset": 24, "limit": 24}).json()
+    p_all = client.get("/films", params={"sort": "popular", "offset": 0, "limit": 48}).json()
+    ids_1 = [x["id"] for x in p1["items"]]
+    ids_2 = [x["id"] for x in p2["items"]]
+    assert len(set(ids_1) & set(ids_2)) == 0
+    assert ids_1 + ids_2 == [x["id"] for x in p_all["items"]]
+    assert p1["has_more"] is True
+
+    # Marathi (small language) ends cleanly with has_more == False
+    mr = client.get("/films", params={"language": "mr", "limit": 24}).json()
+    assert mr["total"] > 0
+    assert mr["has_more"] is False
+    assert len(mr["items"]) == mr["total"]
+
+    # Newest sort orders years non-increasing
+    nw = client.get("/films", params={"sort": "newest", "limit": 20}).json()
+    years = [x["year"] for x in nw["items"] if x["year"] is not None]
+    assert years == sorted(years, reverse=True)
+
+
+def test_browse_films_family_friendly_and_zero_results_and_invalid_params(client):
+    fam = client.get("/films", params={"family_friendly": "true", "limit": 48}).json()
+    assert fam["total"] > 0
+    assert all(item["audience"] not in ("mature", "explicit") for item in fam["items"])
+
+    # Zero-result combination
+    empty = client.get("/films", params={"language": "mr", "genre": "Western", "limit": 24}).json()
+    assert empty["total"] == 0
+    assert empty["items"] == []
+    assert empty["has_more"] is False
+
+    # Invalid sort / limit / offset return 422
+    assert client.get("/films", params={"sort": "random"}).status_code == 422
+    assert client.get("/films", params={"limit": 49}).status_code == 422
+    assert client.get("/films", params={"offset": -1}).status_code == 422
+
+    # Filtered /meta/filters still works
+    mf = client.get("/meta/filters", params={"family_friendly": "true"}).json()
+    assert sum(x["count"] for x in mf["languages"]) == fam["total"]

@@ -1,6 +1,7 @@
 import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
 import Footer from "./components/Footer";
 import MenuPill from "./components/MenuPill";
+import BrowsePage from "./pages/BrowsePage";
 import FilmPage from "./pages/FilmPage";
 import SearchPage from "./pages/SearchPage";
 
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="/" element={<Navigate to="/film/157336" replace />} />
           <Route path="/film/:id" element={<FilmPage />} />
           <Route path="/search" element={<SearchPage />} />
+          <Route path="/browse" element={<BrowsePage />} />
           <Route path="*" element={<Navigate to="/film/157336" replace />} />
         </Routes>
 

@@ -16,6 +16,7 @@ import pandas as pd
 try:
     from src.recommend import (
         DEFAULT_EMBEDDINGS_PATH,
+        RATING_PRIOR_M,
         get_ranking_settings_key,
         load_catalog,
         recommend,
@@ -23,6 +24,7 @@ try:
 except ImportError:
     from recommend import (
         DEFAULT_EMBEDDINGS_PATH,
+        RATING_PRIOR_M,
         get_ranking_settings_key,
         load_catalog,
         recommend,
@@ -78,9 +80,19 @@ def _init_catalog() -> None:
         images_by_id = {}
 
     meta_by_id = {
-        int(row["tmdb_id"]): (int(row["vote_count"]), str(row["original_title"] or ""))
-        for row in df[["tmdb_id", "vote_count", "original_title"]].to_dict(orient="records")
+        int(row["tmdb_id"]): (
+            int(row["vote_count"]),
+            str(row["original_title"] or ""),
+            float(row["vote_average"]) if pd.notna(row["vote_average"]) else 0.0,
+        )
+        for row in df[["tmdb_id", "vote_count", "original_title", "vote_average"]].to_dict(orient="records")
     }
+    valid_votes_ratings = [r for v, _, r in meta_by_id.values() if v >= 50]
+    global_mean_rating = (
+        sum(valid_votes_ratings) / len(valid_votes_ratings)
+        if valid_votes_ratings
+        else 6.5
+    )
 
     film_details_by_id: dict[int, dict] = {}
     for row in df.to_dict(orient="records"):
@@ -126,7 +138,11 @@ def _init_catalog() -> None:
     genre_counts: dict[str, int] = {}
     for rec in records:
         tid = rec["tmdb_id"]
-        votes, orig_title = meta_by_id.get(tid, (0, ""))
+        votes, orig_title, rating_val = meta_by_id.get(tid, (0, "", 0.0))
+        shrunk_rating = (
+            (votes / (votes + RATING_PRIOR_M)) * rating_val
+            + (RATING_PRIOR_M / (votes + RATING_PRIOR_M)) * global_mean_rating
+        )
         rec_by_id[tid] = rec
         norm_title = normalize_search_text(rec["title"])
         norm_orig = normalize_search_text(orig_title)
@@ -151,6 +167,8 @@ def _init_catalog() -> None:
                 "_search_key": norm_title,
                 "_orig_key": norm_orig,
                 "_votes": votes,
+                "_shrunk_rating": shrunk_rating,
+                "_year_num": rec["year"] if rec["year"] is not None else -1,
             }
         )
 
@@ -317,10 +335,112 @@ def _match_rank(needle: str, key: str, orig_key: str) -> tuple[int, float]:
     return 0, 0.0
 
 
+VALID_BROWSE_SORTS = {"popular", "rating", "newest"}
+
+
 @app.get("/meta/filters")
-def get_meta_filters() -> dict:
-    """Return available languages and genres with real catalog counts."""
-    return _state["filter_meta"]
+def get_meta_filters(
+    language: str | None = Query(default=None, description="Optional language filter(s), comma-separated"),
+    genre: str | None = Query(default=None, description="Optional genre filter(s), comma-separated"),
+    family_friendly: bool = Query(default=False, description="Hide mature and explicit films"),
+) -> dict:
+    """Return available languages and genres with real catalog counts (optionally filtered)."""
+    if not language and not genre and not family_friendly:
+        return _state["filter_meta"]
+
+    lang_filter = _parse_languages(language)
+    genre_filter = (
+        {g.strip().lower() for g in genre.split(",") if g.strip()}
+        if genre
+        else None
+    )
+    lang_counts: dict[str, int] = {}
+    genre_counts: dict[str, int] = {}
+    for entry in _state["search_index"]:
+        if family_friendly and entry["audience"] in ("mature", "explicit"):
+            continue
+        ok_lang = not lang_filter or entry["language"].lower() in lang_filter
+        ok_genre = not genre_filter or bool(genre_filter & entry["_genres_lower"])
+        if ok_genre:
+            lang_counts[entry["language"]] = lang_counts.get(entry["language"], 0) + 1
+        if ok_lang:
+            for g in entry["genres"]:
+                genre_counts[g] = genre_counts.get(g, 0) + 1
+
+    return {
+        "languages": [
+            {"code": code, "count": count}
+            for code, count in sorted(lang_counts.items(), key=lambda x: (-x[1], x[0]))
+        ],
+        "genres": [
+            {"name": name, "count": count}
+            for name, count in sorted(genre_counts.items(), key=lambda x: (-x[1], x[0]))
+        ],
+    }
+
+
+@app.get("/films")
+def browse_films(
+    language: str | None = Query(default=None, description="Comma-separated language codes (e.g. te,hi)"),
+    genre: str | None = Query(default=None, description="Comma-separated genre names (e.g. Action)"),
+    family_friendly: bool = Query(default=False, description="Hide mature and explicit films"),
+    sort: str = Query(default="popular", description="Sort order: popular, rating, or newest"),
+    offset: int = Query(default=0, ge=0, description="Number of items to skip"),
+    limit: int = Query(default=24, ge=1, le=48, description="Page size (1-48)"),
+) -> dict:
+    """Filtered, deterministically sorted, and paged film catalog for Browse."""
+    sort_key = sort.strip().lower()
+    if sort_key not in VALID_BROWSE_SORTS:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Invalid sort '{sort}'. Must be one of: popular, rating, newest.",
+        )
+
+    lang_filter = _parse_languages(language)
+    genre_filter = (
+        {g.strip().lower() for g in genre.split(",") if g.strip()}
+        if genre
+        else None
+    )
+
+    filtered = [
+        entry
+        for entry in _state["search_index"]
+        if (not family_friendly or entry["audience"] not in ("mature", "explicit"))
+        and (not lang_filter or entry["language"].lower() in lang_filter)
+        and (not genre_filter or bool(genre_filter & entry["_genres_lower"]))
+    ]
+
+    if sort_key == "popular":
+        filtered.sort(key=lambda e: (e["_votes"], e["_shrunk_rating"], e["tmdb_id"]), reverse=True)
+    elif sort_key == "rating":
+        filtered.sort(key=lambda e: (e["_shrunk_rating"], e["_votes"], e["tmdb_id"]), reverse=True)
+    else:  # newest
+        filtered.sort(key=lambda e: (e["_year_num"], e["_votes"], e["tmdb_id"]), reverse=True)
+
+    total = len(filtered)
+    page = filtered[offset : offset + limit]
+    items = [
+        {
+            "id": entry["tmdb_id"],
+            "tmdb_id": entry["tmdb_id"],
+            "title": entry["title"],
+            "year": entry["year"],
+            "language": entry["language"],
+            "audience": entry["audience"],
+            "genres": entry["genres"],
+            "poster_url": entry["poster_url"],
+            "limited_data": entry["limited_data"],
+        }
+        for entry in page
+    ]
+    return {
+        "items": items,
+        "total": total,
+        "offset": offset,
+        "limit": limit,
+        "has_more": (offset + len(items)) < total,
+    }
 
 
 @app.get("/popular")
