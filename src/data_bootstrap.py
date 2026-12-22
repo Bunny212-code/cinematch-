@@ -35,15 +35,16 @@ def _download_from_supabase(
 ) -> None:
     """Download one object from a private Supabase Storage bucket."""
     url = f"{base_url.rstrip('/')}/storage/v1/object/authenticated/{bucket}/{object_name}"
-    headers = {
-        "apikey": service_key,
-        "Authorization": f"Bearer {service_key}",
-    }
+    headers = {"apikey": service_key}
+    # Legacy service_role keys are JWTs (eyJ...); new sb_secret_ keys must not be sent as Bearer JWT
+    if service_key.startswith("eyJ"):
+        headers["Authorization"] = f"Bearer {service_key}"
     resp = requests.get(url, headers=headers, stream=True, timeout=60)
     if resp.status_code != 200:
+        detail = resp.text[:200].replace("\n", " ").strip()
         raise RuntimeError(
             f"Failed to download '{object_name}' from Supabase bucket '{bucket}' "
-            f"(HTTP {resp.status_code}). Check bucket name, file name, and Render env vars."
+            f"(HTTP {resp.status_code}: {detail}). Check bucket name, file name, and Render env vars."
         )
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = dest.with_suffix(dest.suffix + ".tmp")
