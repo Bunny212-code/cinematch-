@@ -18,6 +18,7 @@ try:
         DEFAULT_EMBEDDINGS_PATH,
         RATING_PRIOR_M,
         get_ranking_settings_key,
+        is_family_friendly_film,
         load_catalog,
         recommend,
     )
@@ -26,6 +27,7 @@ except ImportError:
         DEFAULT_EMBEDDINGS_PATH,
         RATING_PRIOR_M,
         get_ranking_settings_key,
+        is_family_friendly_film,
         load_catalog,
         recommend,
     )
@@ -163,6 +165,7 @@ def _init_catalog() -> None:
                 "genres": genres_list,
                 "poster_url": f"{POSTER_THUMB_BASE_URL}{poster_path}" if poster_path else None,
                 "limited_data": bool(rec["missing_keywords"] or rec["low_votes"]),
+                "_family_friendly": is_family_friendly_film(rec),
                 "_genres_lower": {g.lower() for g in genres_list},
                 "_search_key": norm_title,
                 "_orig_key": norm_orig,
@@ -357,7 +360,7 @@ def get_meta_filters(
     lang_counts: dict[str, int] = {}
     genre_counts: dict[str, int] = {}
     for entry in _state["search_index"]:
-        if family_friendly and entry["audience"] in ("mature", "explicit"):
+        if family_friendly and not entry["_family_friendly"]:
             continue
         ok_lang = not lang_filter or entry["language"].lower() in lang_filter
         ok_genre = not genre_filter or bool(genre_filter & entry["_genres_lower"])
@@ -406,7 +409,7 @@ def browse_films(
     filtered = [
         entry
         for entry in _state["search_index"]
-        if (not family_friendly or entry["audience"] not in ("mature", "explicit"))
+        if (not family_friendly or entry["_family_friendly"])
         and (not lang_filter or entry["language"].lower() in lang_filter)
         and (not genre_filter or bool(genre_filter & entry["_genres_lower"]))
     ]
@@ -472,6 +475,7 @@ def search(
     genre: str | None = Query(default=None, description="Filter by genre name(s), comma-separated"),
     exact: bool = Query(default=False, description="Disable fuzzy typo matching"),
     dropdown: bool = Query(default=False, description="Strict mode for live suggestions (drops mid-word & weak fuzzy matches)"),
+    family_friendly: bool = Query(default=False, description="Apply strict family-friendly filter"),
 ) -> dict:
     """Search films by title/original_title with accent, typo tolerance, and optional filters."""
     needle = normalize_search_text(q)
@@ -497,6 +501,8 @@ def search(
     facet_genre_counts: dict[str, int] = {}
 
     for entry in _state["search_index"]:
+        if family_friendly and not entry["_family_friendly"]:
+            continue
         tier, ratio = _match_rank(needle, entry["_search_key"], entry["_orig_key"])
         if exact and tier == 1:
             continue

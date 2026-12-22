@@ -461,3 +461,34 @@ def test_browse_films_family_friendly_and_zero_results_and_invalid_params(client
     # Filtered /meta/filters still works
     mf = client.get("/meta/filters", params={"family_friendly": "true"}).json()
     assert sum(x["count"] for x in mf["languages"]) == fam["total"]
+
+
+def test_family_friendly_strict_blocks_horror_thriller_crime_war_across_100_films(client):
+    blocked = {"Horror", "Thriller", "Crime", "War"}
+    # Sample across Telugu, Hindi, Japanese, English, and Korean (20 each = 100 total)
+    sampled = []
+    for lang in ("te", "hi", "ja", "en", "ko"):
+        resp = client.get("/films", params={"language": lang, "family_friendly": "true", "limit": 20, "sort": "popular"})
+        assert resp.status_code == 200
+        items = resp.json()["items"]
+        assert len(items) > 0
+        sampled.extend(items)
+    assert len(sampled) >= 80
+    for item in sampled:
+        assert not (set(item["genres"]) & blocked), f"Blocked genre leaked: {item['title']} {item['genres']}"
+        assert item["audience"] not in ("mature", "explicit")
+
+    # Arundhati (31629, Horror/Thriller with no cert) must NOT appear in family_friendly browse
+    te_all = client.get("/films", params={"language": "te", "family_friendly": "true", "limit": 48}).json()
+    te_ids = {x["id"] for x in te_all["items"]}
+    assert 31629 not in te_ids
+
+    # max_audience=family on /recommend also enforces the strict rule
+    rec = client.get("/recommend/27205", params={"max_audience": "family", "n": 10}).json()
+    assert len(rec["recommendations"]) > 0
+    for item in rec["recommendations"]:
+        assert not (set(item["genres"]) & blocked), f"Blocked genre leaked in recommend: {item['title']} {item['genres']}"
+
+    # /search?family_friendly=true enforces the same rule
+    s_resp = client.get("/search", params={"q": "arundhati", "family_friendly": "true"}).json()
+    assert all(x["tmdb_id"] != 31629 for x in s_resp["results"])

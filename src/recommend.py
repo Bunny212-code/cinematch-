@@ -88,6 +88,38 @@ REASON_KW_STOPLIST = {
 FAMILY_BLOCKED_CERTS_V1 = {"R", "NC-17", "TV-MA", "X"}
 FAMILY_BLOCKED_CERTS = {"R", "NC-17", "TV-MA", "X", "PG-13", "TV-14"}
 FAMILY_BLOCKED_GENRE = "Horror"
+FAMILY_BLOCKED_GENRES = {"Horror", "Thriller", "Crime", "War"}
+
+
+def is_family_friendly_film(
+    rec: dict,
+    family_pg13_animation_ok: bool = True,
+    blocked_certs: set[str] | None = None,
+) -> bool:
+    """Shared strict family-friendly rule used by recommend(), Browse, Search, and max_audience=family.
+
+    Respects data/audience_overrides.csv hand decisions first.
+    Otherwise blocks mature/explicit/unknown audiences, blocked genres
+    (Horror, Thriller, Crime, War), and blocked certifications
+    (except PG-13/TV-14 Animation when enabled).
+    """
+    aud = str(rec.get("audience", "")).strip().lower()
+    src = str(rec.get("audience_source", "")).strip().lower()
+    if src == "override":
+        return aud == "family"
+    if aud not in ("family", "general"):
+        return False
+
+    c_genres = rec.get("genres_set", set())
+    if c_genres & FAMILY_BLOCKED_GENRES:
+        return False
+
+    cert_set = FAMILY_BLOCKED_CERTS if blocked_certs is None else blocked_certs
+    cert = str(rec.get("cert", "")).strip().upper()
+    if cert in cert_set:
+        if not (family_pg13_animation_ok and cert in ("PG-13", "TV-14") and "Animation" in c_genres):
+            return False
+    return True
 
 # Top-100 reranking (disabled by default after 5-setting comparison)
 RERANK_ENABLED = False
@@ -276,6 +308,7 @@ def load_catalog(
                 "year": year_val,
                 "lang": str(row["original_language"]),
                 "audience": str(row["audience"]),
+                "audience_source": "" if pd.isna(row.get("audience_source")) else str(row["audience_source"]).strip().lower(),
                 "cert": "" if pd.isna(row["certification"]) else str(row["certification"]).strip().upper(),
                 "low_votes": bool(row["low_votes"]),
                 "missing_keywords": bool(row["missing_keywords"]),
@@ -667,14 +700,10 @@ def _collect_candidates(
         # 3. Audience compatibility guard (never relaxed)
         cand_audience = c_rec["audience"]
         if q_audience == "family":
-            cert_blocked = c_rec["cert"] in blocked_certs
-            if cert_blocked and family_pg13_animation_ok and c_rec["cert"] in ("PG-13", "TV-14"):
-                if "Animation" in c_genres:
-                    cert_blocked = False
-            if (
-                cand_audience in ("mature", "explicit")
-                or cert_blocked
-                or FAMILY_BLOCKED_GENRE in c_genres
+            if not is_family_friendly_film(
+                c_rec,
+                family_pg13_animation_ok=family_pg13_animation_ok,
+                blocked_certs=blocked_certs,
             ):
                 continue
         if q_audience in ("mature", "explicit") and cand_audience == "family":
@@ -697,8 +726,15 @@ def _collect_candidates(
             continue
         if allowed_langs and c_rec["lang"].lower() not in allowed_langs:
             continue
-        if max_aud_rank is not None and audience_rank.get(cand_audience, 1) > max_aud_rank:
-            continue
+        if max_aud_rank is not None:
+            if audience_rank.get(cand_audience, 1) > max_aud_rank:
+                continue
+            if max_aud_rank == 0 and not is_family_friendly_film(
+                c_rec,
+                family_pg13_animation_ok=family_pg13_animation_ok,
+                blocked_certs=blocked_certs,
+            ):
+                continue
 
         candidates.append(format_result(c_rec, sim, score, q_rec, kw_doc_freq, fallback, total_films=len(records)))
 
