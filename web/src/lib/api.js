@@ -53,3 +53,34 @@ export async function getRecommendations(tmdbId, n = 10, signal) {
   }
   return res.json();
 }
+
+export async function searchFilms(
+  { q, limit = 20, language = "", genre = "", exact = false },
+  signal
+) {
+  const params = new URLSearchParams({ q, limit: String(limit) });
+  if (language) params.set("language", language);
+  if (genre) params.set("genre", genre);
+  if (exact) params.set("exact", "true");
+  const res = await fetch(`${API_BASE}/search?${params.toString()}`, { signal });
+  if (!res.ok) {
+    throw new Error(`Could not search films (HTTP ${res.status}).`);
+  }
+  return res.json();
+}
+
+export async function getFilterMeta(signal) {
+  const res = await fetch(`${API_BASE}/meta/filters`, { signal });
+  if (!res.ok) {
+    throw new Error(`Could not load filters (HTTP ${res.status}).`);
+  }
+  return res.json();
+}
+
+export async function getPopular(limit = 12, signal) {
+  const res = await fetch(`${API_BASE}/popular?limit=${limit}`, { signal });
+  if (!res.ok) {
+    throw new Error(`Could not load popular films (HTTP ${res.status}).`);
+  }
+  return res.json();
+}

@@ -310,3 +310,66 @@ def test_recommend_items_include_w342_poster_url_and_limited_data(client):
         if item["poster_url"] is not None:
             assert item["poster_url"].startswith("https://image.tmdb.org/t/p/w342/")
     _assert_no_raw_scores(data)
+
+
+def test_meta_filters_returns_counted_languages_and_genres(client):
+    resp = client.get("/meta/filters")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert len(data["languages"]) > 0
+    assert len(data["genres"]) > 0
+    assert sum(item["count"] for item in data["languages"]) == 5251
+    assert any(item["code"] == "te" and item["count"] > 0 for item in data["languages"])
+    assert any(item["name"] == "Action" and item["count"] > 0 for item in data["genres"])
+
+
+def test_search_includes_poster_url_and_filters(client):
+    resp = client.get("/search", params={"q": "love", "language": "te", "limit": 10})
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["total"] >= len(data["results"])
+    assert len(data["results"]) > 0
+    for item in data["results"]:
+        assert item["language"] == "te"
+        assert "poster_url" in item
+        if item["poster_url"] is not None:
+            assert item["poster_url"].startswith("https://image.tmdb.org/t/p/w342/")
+
+    resp_genre = client.get("/search", params={"q": "a", "genre": "Animation", "limit": 5})
+    assert resp_genre.status_code == 200
+    gdata = resp_genre.json()
+    assert len(gdata["results"]) > 0
+    assert all("Animation" in item["genres"] for item in gdata["results"])
+
+
+def test_search_typo_sets_did_you_mean_and_exact_skips_fuzzy(client):
+    resp = client.get("/search", params={"q": "incepton", "limit": 5})
+    assert resp.status_code == 200
+    data = resp.json()
+    assert len(data["results"]) > 0
+    assert data["matched_query"] == "Inception"
+    assert data["did_you_mean"] == "Inception"
+
+    exact_resp = client.get("/search", params={"q": "incepton", "limit": 5, "exact": "true"})
+    assert exact_resp.status_code == 200
+    assert exact_resp.json()["did_you_mean"] is None
+    assert len(exact_resp.json()["results"]) == 0
+
+
+def test_search_no_results_and_single_letter_query(client):
+    empty = client.get("/search", params={"q": "zzzzqqqqxxxx999"})
+    assert empty.status_code == 200
+    assert empty.json()["results"] == []
+    assert empty.json()["total"] == 0
+
+    one_letter = client.get("/search", params={"q": "x", "limit": 5})
+    assert one_letter.status_code == 200
+    assert len(one_letter.json()["results"]) > 0
+
+
+def test_popular_endpoint_returns_items_with_posters(client):
+    resp = client.get("/popular", params={"limit": 6})
+    assert resp.status_code == 200
+    data = resp.json()
+    assert len(data["results"]) == 6
+    assert all("poster_url" in item for item in data["results"])

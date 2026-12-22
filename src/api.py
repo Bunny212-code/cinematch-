@@ -45,6 +45,7 @@ _state: dict = {
     "rec_by_id": {},
     "film_details_by_id": {},
     "search_index": [],
+    "filter_meta": {"languages": [], "genres": []},
 }
 
 
@@ -121,19 +122,32 @@ def _init_catalog() -> None:
 
     rec_by_id: dict[int, dict] = {}
     search_index: list[dict] = []
+    lang_counts: dict[str, int] = {}
+    genre_counts: dict[str, int] = {}
     for rec in records:
         tid = rec["tmdb_id"]
         votes, orig_title = meta_by_id.get(tid, (0, ""))
         rec_by_id[tid] = rec
         norm_title = normalize_search_text(rec["title"])
         norm_orig = normalize_search_text(orig_title)
+        details = film_details_by_id.get(tid, {})
+        poster_path = details.get("_poster_path", "")
+        genres_list = details.get("genres", [])
+        lang = rec["lang"]
+        lang_counts[lang] = lang_counts.get(lang, 0) + 1
+        for g in genres_list:
+            genre_counts[g] = genre_counts.get(g, 0) + 1
         search_index.append(
             {
                 "tmdb_id": tid,
                 "title": rec["title"],
                 "year": rec["year"],
-                "language": rec["lang"],
+                "language": lang,
                 "audience": rec["audience"],
+                "genres": genres_list,
+                "poster_url": f"{POSTER_THUMB_BASE_URL}{poster_path}" if poster_path else None,
+                "limited_data": bool(rec["missing_keywords"] or rec["low_votes"]),
+                "_genres_lower": {g.lower() for g in genres_list},
                 "_search_key": norm_title,
                 "_orig_key": norm_orig,
                 "_votes": votes,
@@ -145,6 +159,16 @@ def _init_catalog() -> None:
     _state["rec_by_id"] = rec_by_id
     _state["film_details_by_id"] = film_details_by_id
     _state["search_index"] = search_index
+    _state["filter_meta"] = {
+        "languages": [
+            {"code": code, "count": count}
+            for code, count in sorted(lang_counts.items(), key=lambda x: (-x[1], x[0]))
+        ],
+        "genres": [
+            {"name": name, "count": count}
+            for name, count in sorted(genre_counts.items(), key=lambda x: (-x[1], x[0]))
+        ],
+    }
     _get_cached_recommendations.cache_clear()
 
 
@@ -281,23 +305,75 @@ def _match_rank(needle: str, key: str, orig_key: str) -> tuple[int, float]:
     return 0, 0.0
 
 
+@app.get("/meta/filters")
+def get_meta_filters() -> dict:
+    """Return available languages and genres with real catalog counts."""
+    return _state["filter_meta"]
+
+
+@app.get("/popular")
+def get_popular(
+    limit: int = Query(default=12, ge=1, le=50, description="Number of popular films to return"),
+) -> dict:
+    """Return the most-voted films for empty Search and fallback states."""
+    items = [
+        {
+            "tmdb_id": entry["tmdb_id"],
+            "title": entry["title"],
+            "year": entry["year"],
+            "language": entry["language"],
+            "audience": entry["audience"],
+            "genres": entry["genres"],
+            "poster_url": entry["poster_url"],
+            "limited_data": entry["limited_data"],
+        }
+        for entry in _state["search_index"][:limit]
+    ]
+    return {"results": items}
+
+
 @app.get("/search")
 def search(
     q: str = Query(..., min_length=1, description="Title search query"),
     limit: int = Query(default=10, ge=1, le=50, description="Maximum results to return"),
+    language: str | None = Query(default=None, description="Filter by language code(s), comma-separated"),
+    genre: str | None = Query(default=None, description="Filter by genre name(s), comma-separated"),
+    exact: bool = Query(default=False, description="Disable fuzzy typo matching"),
 ) -> dict:
-    """Search films by title/original_title with accent and typo tolerance."""
+    """Search films by title/original_title with accent, typo tolerance, and optional filters."""
     needle = normalize_search_text(q)
     if not needle:
-        return {"query": q, "results": []}
+        return {
+            "query": q,
+            "matched_query": None,
+            "did_you_mean": None,
+            "total": 0,
+            "results": [],
+        }
+
+    lang_filter = _parse_languages(language)
+    genre_filter = (
+        {g.strip().lower() for g in genre.split(",") if g.strip()}
+        if genre
+        else None
+    )
 
     matches: list[tuple[int, float, int, dict]] = []
     for entry in _state["search_index"]:
+        if lang_filter and entry["language"].lower() not in lang_filter:
+            continue
+        if genre_filter and not (genre_filter & entry["_genres_lower"]):
+            continue
         tier, ratio = _match_rank(needle, entry["_search_key"], entry["_orig_key"])
+        if exact and tier == 1:
+            continue
         if tier > 0:
             matches.append((tier, round(ratio, 2), entry["_votes"], entry))
 
     matches.sort(key=lambda item: (item[0], item[1], item[2]), reverse=True)
+    used_fuzzy = bool(matches) and matches[0][0] == 1
+    matched_title = matches[0][3]["title"] if used_fuzzy else None
+
     results = [
         {
             "tmdb_id": entry["tmdb_id"],
@@ -305,11 +381,20 @@ def search(
             "year": entry["year"],
             "language": entry["language"],
             "audience": entry["audience"],
+            "genres": entry["genres"],
+            "poster_url": entry["poster_url"],
+            "limited_data": entry["limited_data"],
         }
         for _, _, _, entry in matches[:limit]
     ]
 
-    return {"query": q, "results": results}
+    return {
+        "query": q,
+        "matched_query": matched_title,
+        "did_you_mean": matched_title,
+        "total": len(matches),
+        "results": results,
+    }
 
 
 @lru_cache(maxsize=1024)
