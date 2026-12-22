@@ -87,7 +87,7 @@ export default function SearchPage() {
 
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      searchFilms({ q: trimmed, limit: 6 }, controller.signal)
+      searchFilms({ q: trimmed, limit: 6, dropdown: true }, controller.signal)
         .then((json) => {
           setSuggestions(json.results || []);
           setActiveIndex(-1);
@@ -250,47 +250,49 @@ export default function SearchPage() {
           )}
         </div>
 
-        {/* Live suggestions dropdown */}
+        {/* Live suggestions dropdown (scrollable list, pinned "See all results" footer) */}
         {dropdownOpen && inputValue.trim() && (
-          <div className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-white/14 bg-[#161411]/98 shadow-2xl backdrop-blur-xl">
-            {suggestions.length > 0 ? (
-              <ul>
-                {suggestions.map((item, idx) => (
-                  <li key={item.tmdb_id}>
-                    <Link
-                      to={`/film/${item.tmdb_id}`}
-                      onClick={() => setDropdownOpen(false)}
-                      onMouseEnter={() => setActiveIndex(idx)}
-                      className={`flex items-center gap-3.5 px-4 py-2.5 transition ${
-                        activeIndex === idx ? "bg-white/10" : "hover:bg-white/5"
-                      }`}
-                    >
-                      <SuggestionThumb item={item} />
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-[#f4f1ea]">
-                          {item.title}
-                        </p>
-                        <p className="truncate text-xs text-[#9e978b]">
-                          {[item.year, formatLanguage(item.language)]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </p>
-                      </div>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="px-4 py-3 text-xs text-[#9e978b]">
-                No quick matches for “{inputValue.trim()}”.
-              </p>
-            )}
+          <div className="absolute inset-x-0 top-full z-30 mt-2 flex max-h-[calc(100vh-140px)] flex-col overflow-hidden rounded-2xl border border-white/14 bg-[#161411]/98 shadow-2xl backdrop-blur-xl">
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              {suggestions.length > 0 ? (
+                <ul>
+                  {suggestions.map((item, idx) => (
+                    <li key={item.tmdb_id}>
+                      <Link
+                        to={`/film/${item.tmdb_id}`}
+                        onClick={() => setDropdownOpen(false)}
+                        onMouseEnter={() => setActiveIndex(idx)}
+                        className={`flex items-center gap-3.5 px-4 py-2.5 transition ${
+                          activeIndex === idx ? "bg-white/10" : "hover:bg-white/5"
+                        }`}
+                      >
+                        <SuggestionThumb item={item} />
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-[#f4f1ea]">
+                            {item.title}
+                          </p>
+                          <p className="truncate text-xs text-[#9e978b]">
+                            {[item.year, formatLanguage(item.language)]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </p>
+                        </div>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="px-4 py-3 text-xs text-[#9e978b]">
+                  No quick matches for “{inputValue.trim()}”.
+                </p>
+              )}
+            </div>
 
             <button
               type="button"
               onClick={() => submitSearch(inputValue)}
               onMouseEnter={() => setActiveIndex(suggestions.length)}
-              className={`flex w-full items-center justify-between border-t border-white/10 px-4 py-3 text-left text-xs font-medium text-[#e6b061] transition ${
+              className={`flex w-full shrink-0 items-center justify-between border-t border-white/10 bg-[#161411] px-4 py-3 text-left text-xs font-medium text-[#e6b061] transition ${
                 activeIndex === suggestions.length
                   ? "bg-white/10"
                   : "hover:bg-white/5"

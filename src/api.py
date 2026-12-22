@@ -272,12 +272,24 @@ def get_film_detail(tmdb_id: int) -> dict:
 
 
 def _match_rank(needle: str, key: str, orig_key: str) -> tuple[int, float]:
-    """Return (match_tier, fuzzy_ratio); tier 0 means no match."""
+    """Return (match_tier, fuzzy_ratio); tier 0 means no match.
+
+    Tiers:
+      5 = exact title/original_title match
+      4 = title/original_title starts with query
+      3 = any word in title/original_title starts with query
+      2 = mid-word substring match (hidden in dropdown mode)
+      1 = fuzzy typo match
+    """
     if not key and not orig_key:
         return 0, 0.0
     if needle == key or (orig_key and needle == orig_key):
-        return 4, 1.0
+        return 5, 1.0
     if key.startswith(needle) or (orig_key and orig_key.startswith(needle)):
+        return 4, 1.0
+    if any(w.startswith(needle) for w in key.split()) or (
+        orig_key and any(w.startswith(needle) for w in orig_key.split())
+    ):
         return 3, 1.0
     if needle in key or (orig_key and needle in orig_key):
         return 2, 1.0
@@ -339,6 +351,7 @@ def search(
     language: str | None = Query(default=None, description="Filter by language code(s), comma-separated"),
     genre: str | None = Query(default=None, description="Filter by genre name(s), comma-separated"),
     exact: bool = Query(default=False, description="Disable fuzzy typo matching"),
+    dropdown: bool = Query(default=False, description="Strict mode for live suggestions (drops mid-word & weak fuzzy matches)"),
 ) -> dict:
     """Search films by title/original_title with accent, typo tolerance, and optional filters."""
     needle = normalize_search_text(q)
@@ -367,6 +380,11 @@ def search(
         tier, ratio = _match_rank(needle, entry["_search_key"], entry["_orig_key"])
         if exact and tier == 1:
             continue
+        if dropdown:
+            if tier == 2:
+                continue
+            if tier == 1 and (len(needle) < 5 or ratio < 0.85):
+                continue
         if tier == 0:
             continue
 

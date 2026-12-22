@@ -388,3 +388,21 @@ def test_search_tight_fuzzy_drops_weak_matches_and_keeps_real_typos(client):
     assert client.get("/search", params={"q": "intersteller", "limit": 5}).json()["results"][0]["title"] == "Interstellar"
     bahubali = [r["title"] for r in client.get("/search", params={"q": "bahubali", "limit": 5}).json()["results"]]
     assert any("hubali" in t.lower() for t in bahubali)
+
+
+def test_search_dropdown_ranks_prefix_then_word_start_and_drops_weak_matches(client):
+    resp = client.get("/search", params={"q": "inte", "limit": 6, "dropdown": "true"})
+    assert resp.status_code == 200
+    titles = [r["title"] for r in resp.json()["results"]]
+    assert len(titles) > 0
+    assert titles[0] == "Interstellar"
+    assert "Captain America: The Winter Soldier" not in titles
+    # Every returned title must start with 'inte' or have a word starting with 'inte'
+    for t in titles:
+        words = t.lower().replace(":", " ").replace("-", " ").split()
+        assert t.lower().startswith("inte") or any(w.startswith("inte") for w in words), (
+            f"Unexpected weak match in dropdown for 'inte': {t}"
+        )
+    # Real typos still work in dropdown mode
+    assert client.get("/search", params={"q": "incepton", "limit": 6, "dropdown": "true"}).json()["results"][0]["title"] == "Inception"
+    assert client.get("/search", params={"q": "intersteller", "limit": 6, "dropdown": "true"}).json()["results"][0]["title"] == "Interstellar"

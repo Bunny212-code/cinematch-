@@ -55,13 +55,14 @@ export async function getRecommendations(tmdbId, n = 10, signal) {
 }
 
 export async function searchFilms(
-  { q, limit = 20, language = "", genre = "", exact = false },
+  { q, limit = 20, language = "", genre = "", exact = false, dropdown = false },
   signal
 ) {
   const params = new URLSearchParams({ q, limit: String(limit) });
   if (language) params.set("language", language);
   if (genre) params.set("genre", genre);
   if (exact) params.set("exact", "true");
+  if (dropdown) params.set("dropdown", "true");
   const res = await fetch(`${API_BASE}/search?${params.toString()}`, { signal });
   if (!res.ok) {
     throw new Error(`Could not search films (HTTP ${res.status}).`);
