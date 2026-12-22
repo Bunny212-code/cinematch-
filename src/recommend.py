@@ -99,6 +99,8 @@ RERANK_KEYWORD_WEIGHT = 0.20
 # Rule-based fix flags
 REMAKES_MAP_ENABLED = True
 ANIMATION_PENALTY_ENABLED = True
+INDIAN_SAME_LANGUAGE_FIRST = False
+INDIAN_SAME_LANG_FIRST_MIN_SIM = 0.30
 
 # Refinement feature flags (Step 1) — V3 (A+B+C) selected as default
 FAMILY_PG13_ANIMATION_OK = True
@@ -125,6 +127,7 @@ DEFAULT_FRANCHISE_BY_TITLE_STEM = FRANCHISE_BY_TITLE_STEM
 DEFAULT_REMAKES_MAP_ENABLED = REMAKES_MAP_ENABLED
 DEFAULT_ANIMATION_PENALTY_ENABLED = ANIMATION_PENALTY_ENABLED
 DEFAULT_RERANK_ENABLED = RERANK_ENABLED
+DEFAULT_INDIAN_SAME_LANGUAGE_FIRST = INDIAN_SAME_LANGUAGE_FIRST
 
 
 def get_ranking_settings_key() -> tuple:
@@ -149,6 +152,8 @@ def get_ranking_settings_key() -> tuple:
         RERANK_SIM_WEIGHT,
         RERANK_GENRE_WEIGHT,
         RERANK_KEYWORD_WEIGHT,
+        DEFAULT_INDIAN_SAME_LANGUAGE_FIRST,
+        INDIAN_SAME_LANG_FIRST_MIN_SIM,
     )
 
 
@@ -717,6 +722,7 @@ def recommend(
     animation_penalty_enabled: bool = DEFAULT_ANIMATION_PENALTY_ENABLED,
     rerank_enabled: bool = DEFAULT_RERANK_ENABLED,
     rerank_weights: tuple[float, float, float] | None = None,
+    indian_same_language_first: bool = DEFAULT_INDIAN_SAME_LANGUAGE_FIRST,
     relative_cutoff: float = DEFAULT_RELATIVE_CUTOFF,
     same_language_bonus: float = DEFAULT_SAME_LANGUAGE_BONUS,
     director_bonus: float = DEFAULT_DIRECTOR_BONUS,
@@ -816,15 +822,62 @@ def recommend(
     recommendations: list[dict] = []
     franchise_counts: dict[str, int] = {}
     selected_ids: set[int] = set()
-    for item in candidates:
-        fkey = item["_franchise_key"]
-        if franchise_counts.get(fkey, 0) >= MAX_PER_FRANCHISE_IN_RECS:
-            continue
-        franchise_counts[fkey] = franchise_counts.get(fkey, 0) + 1
-        recommendations.append(item)
-        selected_ids.add(item["tmdb_id"])
-        if len(recommendations) >= n:
-            break
+
+    if indian_same_language_first and q_rec["lang"] in INDIAN_LANGUAGES:
+        sl_lang_filter = {q_rec["lang"]}
+        if allowed_langs is not None:
+            sl_lang_filter &= allowed_langs
+        if sl_lang_filter:
+            sl_pool, _, _ = _collect_candidates(
+                q_idx,
+                q_rec,
+                records,
+                sims,
+                kw_sims,
+                kw_doc_freq,
+                genre_weight,
+                keyword_weight,
+                quality_weight,
+                genre_gate_mode,
+                use_part_b,
+                family_pg13_animation_ok,
+                rating_in_quality,
+                franchise_by_title_stem,
+                same_language_bonus,
+                director_bonus,
+                actor_bonus,
+                max_actor_bonus,
+                INDIAN_SAME_LANG_FIRST_MIN_SIM,
+                seen_exclude,
+                sl_lang_filter,
+                max_aud_rank,
+                fallback=False,
+                remake_groups=remake_groups,
+                animation_penalty_enabled=animation_penalty_enabled,
+            )
+            sl_pool.sort(key=lambda r: r["score"], reverse=True)
+            for item in sl_pool:
+                fkey = item["_franchise_key"]
+                if franchise_counts.get(fkey, 0) >= MAX_PER_FRANCHISE_IN_RECS:
+                    continue
+                franchise_counts[fkey] = franchise_counts.get(fkey, 0) + 1
+                recommendations.append(item)
+                selected_ids.add(item["tmdb_id"])
+                if len(recommendations) >= n:
+                    break
+
+    if len(recommendations) < n:
+        for item in candidates:
+            if item["tmdb_id"] in selected_ids:
+                continue
+            fkey = item["_franchise_key"]
+            if franchise_counts.get(fkey, 0) >= MAX_PER_FRANCHISE_IN_RECS:
+                continue
+            franchise_counts[fkey] = franchise_counts.get(fkey, 0) + 1
+            recommendations.append(item)
+            selected_ids.add(item["tmdb_id"])
+            if len(recommendations) >= n:
+                break
 
     # Build same_language list (non-English queries only, top 5 passing same rules + franchise cap)
     same_language: list[dict] = []
