@@ -275,3 +275,9 @@
   - `src/pages/FilmPage.jsx` — backdrop hero (gradient fallback when missing), poster, metadata pill, serif title, genre pills, overview, director/cast, `Like` / `Dislike` / `Not interested` placeholders, `"More like this"` grid, `"Same franchise"` and `"Other versions"` (completely hidden when empty).
   - `src/components/Footer.jsx` — required TMDB attribution.
 - **Build:** `npm run build` passed in `1.47s` (`0` vulnerabilities).
+
+## Phase 4 — First Live Deployment (`2026-12-22`)
+- **Frontend (Vercel):** `https://web-tan-ten-99.vercel.app` (root dir `web`, `VITE_API_BASE_URL` only — no secrets in frontend).
+- **Backend (Render free tier):** `https://cinematch-api-jnj3.onrender.com` (`/health` → `{"status":"ok","films_loaded":5251}`, slim `requirements-prod.txt`, `CORS_ORIGINS` locked to exact Vercel URL + `http://localhost:5173`).
+- **Runtime data:** Private Supabase Storage bucket `cinematch-data` (`films_clean_v2.csv`, `films_with_images_v2.csv`, `embeddings_v2.npy`, `film_ids_v1.csv`), downloaded at startup via `src/data_bootstrap.py`.
+- **Verified live:** `/health`, `/film/157336`, `/search?q=incepton&dropdown=true`, and `/films?language=te&genre=Action&sort=rating` all return `200 OK`; mobile layout fixed (`796e749`); TMDB attribution visible in footer.
