@@ -3,6 +3,38 @@ const API_BASE = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000").
   ""
 );
 
+// Notify UI when an API call takes >3s (e.g. Render free tier waking up from sleep)
+const slowListeners = new Set();
+let activeSlowCount = 0;
+
+export function subscribeSlowServer(listener) {
+  slowListeners.add(listener);
+  return () => slowListeners.delete(listener);
+}
+
+function notifySlow() {
+  const isSlow = activeSlowCount > 0;
+  slowListeners.forEach((fn) => fn(isSlow));
+}
+
+async function apiFetch(url, options) {
+  let flaggedSlow = false;
+  const timer = setTimeout(() => {
+    flaggedSlow = true;
+    activeSlowCount += 1;
+    notifySlow();
+  }, 3000);
+  try {
+    return await fetch(url, options);
+  } finally {
+    clearTimeout(timer);
+    if (flaggedSlow) {
+      activeSlowCount = Math.max(0, activeSlowCount - 1);
+      notifySlow();
+    }
+  }
+}
+
 const LANGUAGE_NAMES = {
   en: "ENGLISH",
   hi: "HINDI",
@@ -34,7 +66,7 @@ export function formatLanguage(code) {
 }
 
 export async function getFilm(tmdbId, signal) {
-  const res = await fetch(`${API_BASE}/film/${tmdbId}`, { signal });
+  const res = await apiFetch(`${API_BASE}/film/${tmdbId}`, { signal });
   if (res.status === 404) {
     const err = new Error("Film not found.");
     err.status = 404;
@@ -47,7 +79,7 @@ export async function getFilm(tmdbId, signal) {
 }
 
 export async function getRecommendations(tmdbId, n = 10, signal) {
-  const res = await fetch(`${API_BASE}/recommend/${tmdbId}?n=${n}`, { signal });
+  const res = await apiFetch(`${API_BASE}/recommend/${tmdbId}?n=${n}`, { signal });
   if (!res.ok) {
     throw new Error(`Could not load recommendations (HTTP ${res.status}).`);
   }
@@ -63,7 +95,7 @@ export async function searchFilms(
   if (genre) params.set("genre", genre);
   if (exact) params.set("exact", "true");
   if (dropdown) params.set("dropdown", "true");
-  const res = await fetch(`${API_BASE}/search?${params.toString()}`, { signal });
+  const res = await apiFetch(`${API_BASE}/search?${params.toString()}`, { signal });
   if (!res.ok) {
     throw new Error(`Could not search films (HTTP ${res.status}).`);
   }
@@ -71,7 +103,7 @@ export async function searchFilms(
 }
 
 export async function getFilterMeta(signal) {
-  const res = await fetch(`${API_BASE}/meta/filters`, { signal });
+  const res = await apiFetch(`${API_BASE}/meta/filters`, { signal });
   if (!res.ok) {
     throw new Error(`Could not load filters (HTTP ${res.status}).`);
   }
@@ -79,7 +111,7 @@ export async function getFilterMeta(signal) {
 }
 
 export async function getPopular(limit = 12, signal) {
-  const res = await fetch(`${API_BASE}/popular?limit=${limit}`, { signal });
+  const res = await apiFetch(`${API_BASE}/popular?limit=${limit}`, { signal });
   if (!res.ok) {
     throw new Error(`Could not load popular films (HTTP ${res.status}).`);
   }
@@ -95,7 +127,7 @@ export async function getFilterMetaFiltered(
   if (genre) params.set("genre", genre);
   if (familyFriendly) params.set("family_friendly", "true");
   const qs = params.toString();
-  const res = await fetch(`${API_BASE}/meta/filters${qs ? `?${qs}` : ""}`, {
+  const res = await apiFetch(`${API_BASE}/meta/filters${qs ? `?${qs}` : ""}`, {
     signal,
   });
   if (!res.ok) {
@@ -123,7 +155,7 @@ export async function browseFilms(
   if (language) params.set("language", language);
   if (genre) params.set("genre", genre);
   if (familyFriendly) params.set("family_friendly", "true");
-  const res = await fetch(`${API_BASE}/films?${params.toString()}`, { signal });
+  const res = await apiFetch(`${API_BASE}/films?${params.toString()}`, { signal });
   if (!res.ok) {
     throw new Error(`Could not load films (HTTP ${res.status}).`);
   }

@@ -1,0 +1,8 @@
+# Slim production dependencies for Render free tier (embeddings are precomputed)
+fastapi
+uvicorn
+pandas
+numpy
+scikit-learn
+requests
+python-dotenv

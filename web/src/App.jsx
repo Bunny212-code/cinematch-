@@ -1,11 +1,17 @@
+import { useEffect, useState } from "react";
 import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
 import Footer from "./components/Footer";
 import MenuPill from "./components/MenuPill";
+import { subscribeSlowServer } from "./lib/api";
 import BrowsePage from "./pages/BrowsePage";
 import FilmPage from "./pages/FilmPage";
 import SearchPage from "./pages/SearchPage";
 
 export default function App() {
+  const [wakingUp, setWakingUp] = useState(false);
+
+  useEffect(() => subscribeSlowServer(setWakingUp), []);
+
   return (
     <BrowserRouter>
       <div className="min-h-screen bg-[#0e0d0b] text-[#f4f1ea]">
@@ -22,6 +28,14 @@ export default function App() {
             </Link>
           </div>
         </header>
+
+        {wakingUp && (
+          <div className="fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
+            <div className="rounded-full border border-[#e6b061]/40 bg-[#161411]/95 px-4 py-2 text-xs text-[#f4f1ea] shadow-2xl backdrop-blur-md">
+              Waking up the server… free hosting takes 30–60 seconds after a break.
+            </div>
+          </div>
+        )}
 
         <Routes>
           <Route path="/" element={<Navigate to="/film/157336" replace />} />

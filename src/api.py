@@ -3,6 +3,7 @@
 from contextlib import asynccontextmanager
 from difflib import SequenceMatcher
 from functools import lru_cache
+import os
 from pathlib import Path
 import re
 import time
@@ -14,6 +15,7 @@ from fastapi.responses import RedirectResponse
 import pandas as pd
 
 try:
+    from src.data_bootstrap import ensure_runtime_data
     from src.recommend import (
         DEFAULT_EMBEDDINGS_PATH,
         RATING_PRIOR_M,
@@ -23,6 +25,7 @@ try:
         recommend,
     )
 except ImportError:
+    from data_bootstrap import ensure_runtime_data
     from recommend import (
         DEFAULT_EMBEDDINGS_PATH,
         RATING_PRIOR_M,
@@ -34,9 +37,11 @@ except ImportError:
 
 VALID_AUDIENCES = {"family", "general", "mature", "explicit"}
 FUZZY_MATCH_MIN_RATIO = 0.82
+_default_cors = "http://localhost:5173,http://localhost:3000"
 CORS_ORIGINS = [
-    "http://localhost:5173",
-    "http://localhost:3000",
+    origin.strip().rstrip("/")
+    for origin in os.getenv("CORS_ORIGINS", _default_cors).split(",")
+    if origin.strip() and origin.strip() != "*"
 ]
 IMAGES_DATASET_PATH = Path("data") / "films_with_images_v2.csv"
 POSTER_THUMB_BASE_URL = "https://image.tmdb.org/t/p/w342"
@@ -67,7 +72,8 @@ def normalize_search_text(text: str) -> str:
 
 
 def _init_catalog() -> None:
-    """Load clean metadata, embeddings, and search index into memory once."""
+    """Download missing runtime data from Supabase (in prod) and load catalog once."""
+    ensure_runtime_data()
     df, _, _, records, _ = load_catalog(str(DEFAULT_EMBEDDINGS_PATH))
     if IMAGES_DATASET_PATH.exists():
         img_df = pd.read_csv(IMAGES_DATASET_PATH)
