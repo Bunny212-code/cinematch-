@@ -29,7 +29,7 @@ except ImportError:
     )
 
 VALID_AUDIENCES = {"family", "general", "mature", "explicit"}
-FUZZY_MATCH_MIN_RATIO = 0.72
+FUZZY_MATCH_MIN_RATIO = 0.82
 CORS_ORIGINS = [
     "http://localhost:5173",
     "http://localhost:3000",
@@ -295,7 +295,7 @@ def _match_rank(needle: str, key: str, orig_key: str) -> tuple[int, float]:
         if len(first_part) > 1:
             prefix = " ".join(first_part[:-1])
             best_ratio = max(best_ratio, SequenceMatcher(None, needle, prefix).ratio())
-        if " " not in needle:
+        if " " not in needle and len(needle) >= 4:
             for word in key.split():
                 if abs(len(word) - len(needle)) <= 2:
                     best_ratio = max(best_ratio, SequenceMatcher(None, needle, word).ratio())
@@ -348,6 +348,7 @@ def search(
             "matched_query": None,
             "did_you_mean": None,
             "total": 0,
+            "facets": {"languages": [], "genres": []},
             "results": [],
         }
 
@@ -359,15 +360,28 @@ def search(
     )
 
     matches: list[tuple[int, float, int, dict]] = []
+    facet_lang_counts: dict[str, int] = {}
+    facet_genre_counts: dict[str, int] = {}
+
     for entry in _state["search_index"]:
-        if lang_filter and entry["language"].lower() not in lang_filter:
-            continue
-        if genre_filter and not (genre_filter & entry["_genres_lower"]):
-            continue
         tier, ratio = _match_rank(needle, entry["_search_key"], entry["_orig_key"])
         if exact and tier == 1:
             continue
-        if tier > 0:
+        if tier == 0:
+            continue
+
+        matches_lang = not lang_filter or entry["language"].lower() in lang_filter
+        matches_genre = not genre_filter or bool(genre_filter & entry["_genres_lower"])
+
+        # Facet counts reflect only current search results (cross-filtered by the other facet)
+        if matches_genre:
+            code = entry["language"]
+            facet_lang_counts[code] = facet_lang_counts.get(code, 0) + 1
+        if matches_lang:
+            for g in entry["genres"]:
+                facet_genre_counts[g] = facet_genre_counts.get(g, 0) + 1
+
+        if matches_lang and matches_genre:
             matches.append((tier, round(ratio, 2), entry["_votes"], entry))
 
     matches.sort(key=lambda item: (item[0], item[1], item[2]), reverse=True)
@@ -388,11 +402,23 @@ def search(
         for _, _, _, entry in matches[:limit]
     ]
 
+    facets = {
+        "languages": [
+            {"code": code, "count": count}
+            for code, count in sorted(facet_lang_counts.items(), key=lambda x: (-x[1], x[0]))
+        ],
+        "genres": [
+            {"name": name, "count": count}
+            for name, count in sorted(facet_genre_counts.items(), key=lambda x: (-x[1], x[0]))
+        ],
+    }
+
     return {
         "query": q,
         "matched_query": matched_title,
         "did_you_mean": matched_title,
         "total": len(matches),
+        "facets": facets,
         "results": results,
     }
 

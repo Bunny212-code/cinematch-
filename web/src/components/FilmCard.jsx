@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { formatLanguage } from "../lib/api";
 
 const FALLBACK_GRADIENTS = [
   "from-[#1b3648] via-[#13222e] to-[#0b0f13]",
@@ -19,6 +20,9 @@ export default function FilmCard({ item }) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
   const hasPoster = Boolean(item.poster_url) && !imgFailed;
+  const metaText = [item.year, formatLanguage(item.language)]
+    .filter(Boolean)
+    .join(" · ");
   const caption = item.limited_data
     ? "Limited info — sparse metadata"
     : item.reason || "";
@@ -75,15 +79,23 @@ export default function FilmCard({ item }) {
         )}
       </div>
 
-      {caption && (
-        <p
-          className={`mt-2 line-clamp-2 text-xs leading-relaxed ${
-            item.limited_data ? "text-[#c79d60]" : "text-[#9e978b]"
-          }`}
-        >
-          {caption}
+      <div className="mt-2.5 space-y-0.5">
+        <p className="line-clamp-1 text-sm font-medium leading-snug text-[#f4f1ea] transition group-hover:text-[#e6b061]">
+          {item.title}
         </p>
-      )}
+        {metaText && (
+          <p className="truncate text-[11px] text-[#8f887c]">{metaText}</p>
+        )}
+        {caption && (
+          <p
+            className={`line-clamp-2 pt-0.5 text-xs leading-relaxed ${
+              item.limited_data ? "text-[#c79d60]" : "text-[#9e978b]"
+            }`}
+          >
+            {caption}
+          </p>
+        )}
+      </div>
     </Link>
   );
 }

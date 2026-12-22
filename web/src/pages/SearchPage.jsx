@@ -3,7 +3,6 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import FilmCard, { pickFallbackGradient } from "../components/FilmCard";
 import {
   formatLanguage,
-  getFilterMeta,
   getPopular,
   searchFilms,
 } from "../lib/api";
@@ -43,7 +42,6 @@ export default function SearchPage() {
   const [suggestions, setSuggestions] = useState([]);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
-  const [meta, setMeta] = useState({ languages: [], genres: [] });
   const [popular, setPopular] = useState([]);
   const [resultData, setResultData] = useState(null);
   const [loadingResults, setLoadingResults] = useState(false);
@@ -55,15 +53,11 @@ export default function SearchPage() {
     setInputValue(urlQuery);
   }, [urlQuery]);
 
-  // Load filter counts and popular films once
+  // Load popular films once
   useEffect(() => {
     const controller = new AbortController();
-    Promise.all([
-      getFilterMeta(controller.signal),
-      getPopular(12, controller.signal),
-    ])
-      .then(([metaJson, popJson]) => {
-        setMeta(metaJson);
+    getPopular(12, controller.signal)
+      .then((popJson) => {
         setPopular(popJson.results || []);
       })
       .catch(() => {});
@@ -194,8 +188,14 @@ export default function SearchPage() {
   const trimmedUrlQuery = urlQuery.trim();
   const hasActiveFilters = Boolean(urlLang || urlGenre);
   const results = resultData?.results || [];
-  const topLangs = meta.languages.slice(0, 10);
-  const topGenres = meta.genres.slice(0, 12);
+  const facetLangs = (resultData?.facets?.languages || []).filter(
+    (l) => l.count > 0 || l.code === urlLang
+  );
+  const facetGenres = (resultData?.facets?.genres || []).filter(
+    (g) => g.count > 0 || g.name === urlGenre
+  );
+  const topLangs = facetLangs.slice(0, 12);
+  const topGenres = facetGenres.slice(0, 14);
 
   return (
     <main className="mx-auto min-h-[75vh] max-w-6xl px-5 pt-20 sm:px-8 sm:pt-24">
@@ -303,12 +303,12 @@ export default function SearchPage() {
         )}
       </div>
 
-      {/* Filter chips */}
+      {/* Filter chips (counts reflect current search results only, wrapped cleanly) */}
       {trimmedUrlQuery && (topLangs.length > 0 || topGenres.length > 0) && (
         <section className="mt-8 space-y-3">
           {topLangs.length > 0 && (
-            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
-              <span className="shrink-0 text-[11px] uppercase tracking-wider text-[#8f887c]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] uppercase tracking-wider text-[#8f887c]">
                 Language
               </span>
               {topLangs.map((l) => (
@@ -316,7 +316,7 @@ export default function SearchPage() {
                   key={l.code}
                   type="button"
                   onClick={() => toggleLanguage(l.code)}
-                  className={`shrink-0 rounded-full border px-3 py-1 text-xs transition ${
+                  className={`rounded-full border px-3 py-1 text-xs transition ${
                     urlLang === l.code
                       ? "border-[#e6b061] bg-[#e6b061] font-medium text-[#11100d]"
                       : "border-white/15 bg-white/[0.03] text-[#d6cfc2] hover:border-white/35"
@@ -330,8 +330,8 @@ export default function SearchPage() {
           )}
 
           {topGenres.length > 0 && (
-            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
-              <span className="shrink-0 text-[11px] uppercase tracking-wider text-[#8f887c]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] uppercase tracking-wider text-[#8f887c]">
                 Genre
               </span>
               {topGenres.map((g) => (
@@ -339,7 +339,7 @@ export default function SearchPage() {
                   key={g.name}
                   type="button"
                   onClick={() => toggleGenre(g.name)}
-                  className={`shrink-0 rounded-full border px-3 py-1 text-xs transition ${
+                  className={`rounded-full border px-3 py-1 text-xs transition ${
                     urlGenre === g.name
                       ? "border-[#e6b061] bg-[#e6b061] font-medium text-[#11100d]"
                       : "border-white/15 bg-white/[0.03] text-[#d6cfc2] hover:border-white/35"
@@ -354,7 +354,7 @@ export default function SearchPage() {
                   onClick={() =>
                     submitSearch(urlQuery, { language: "", genre: "" })
                   }
-                  className="shrink-0 rounded-full px-3 py-1 text-xs text-[#e6b061] hover:underline"
+                  className="rounded-full px-3 py-1 text-xs text-[#e6b061] hover:underline"
                 >
                   Clear filters
                 </button>

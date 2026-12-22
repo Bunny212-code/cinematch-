@@ -373,3 +373,18 @@ def test_popular_endpoint_returns_items_with_posters(client):
     data = resp.json()
     assert len(data["results"]) == 6
     assert all("poster_url" in item for item in data["results"])
+
+
+def test_search_tight_fuzzy_drops_weak_matches_and_keeps_real_typos(client):
+    premam = client.get("/search", params={"q": "premam", "limit": 20}).json()
+    titles = [r["title"] for r in premam["results"]]
+    assert "Premam" in titles
+    assert "Requiem for a Dream" not in titles
+    # Facet counts must match current results only, not catalog-wide (5251)
+    assert sum(x["count"] for x in premam["facets"]["languages"]) == premam["total"]
+    assert premam["total"] < 50
+
+    assert client.get("/search", params={"q": "incepton", "limit": 5}).json()["results"][0]["title"] == "Inception"
+    assert client.get("/search", params={"q": "intersteller", "limit": 5}).json()["results"][0]["title"] == "Interstellar"
+    bahubali = [r["title"] for r in client.get("/search", params={"q": "bahubali", "limit": 5}).json()["results"]]
+    assert any("hubali" in t.lower() for t in bahubali)
