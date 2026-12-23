@@ -6,6 +6,7 @@ import { AuthProvider } from "./context/AuthContext";
 import { subscribeSlowServer } from "./lib/api";
 import BrowsePage from "./pages/BrowsePage";
 import FilmPage from "./pages/FilmPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import SearchPage from "./pages/SearchPage";
 import SignInPage from "./pages/SignInPage";
 
@@ -46,6 +47,7 @@ export default function App() {
           <Route path="/search" element={<SearchPage />} />
           <Route path="/browse" element={<BrowsePage />} />
           <Route path="/signin" element={<SignInPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="*" element={<Navigate to="/film/157336" replace />} />
         </Routes>
 
