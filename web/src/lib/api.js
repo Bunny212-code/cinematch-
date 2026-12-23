@@ -161,3 +161,39 @@ export async function browseFilms(
   }
   return res.json();
 }
+
+export async function getMyFeedback(accessToken) {
+  const res = await apiFetch(`${API_BASE}/me/feedback`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!res.ok) {
+    throw new Error(`Could not load your saved list (HTTP ${res.status}).`);
+  }
+  return res.json();
+}
+
+export async function putMyFeedback(accessToken, tmdbId, status) {
+  const res = await apiFetch(`${API_BASE}/me/feedback/${tmdbId}`, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ status }),
+  });
+  if (!res.ok) {
+    throw new Error(`Could not save choice (HTTP ${res.status}).`);
+  }
+  return res.json();
+}
+
+export async function deleteMyFeedback(accessToken, tmdbId) {
+  const res = await apiFetch(`${API_BASE}/me/feedback/${tmdbId}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!res.ok) {
+    throw new Error(`Could not remove choice (HTTP ${res.status}).`);
+  }
+  return res.json();
+}

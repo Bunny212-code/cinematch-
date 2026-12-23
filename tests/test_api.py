@@ -492,3 +492,84 @@ def test_family_friendly_strict_blocks_horror_thriller_crime_war_across_100_film
     # /search?family_friendly=true enforces the same rule
     s_resp = client.get("/search", params={"q": "arundhati", "family_friendly": "true"}).json()
     assert all(x["tmdb_id"] != 31629 for x in s_resp["results"])
+
+
+class _InMemoryFeedbackStore:
+    def __init__(self):
+        self.rows: dict[tuple[str, int], dict] = {}
+
+    def list_feedback(self, user_id: str, _token: str) -> list[dict]:
+        return [r for (uid, _), r in self.rows.items() if uid == user_id]
+
+    def set_feedback(self, user_id: str, _token: str, tmdb_id: int, status: str) -> dict:
+        rec = {"tmdb_id": int(tmdb_id), "status": status, "created_at": "2026-12-23T00:00:00Z"}
+        self.rows[(user_id, int(tmdb_id))] = rec
+        return rec
+
+    def delete_feedback(self, user_id: str, _token: str, tmdb_id: int) -> None:
+        self.rows.pop((user_id, int(tmdb_id)), None)
+
+
+def test_me_feedback_auth_crud_errors_and_user_isolation(client, monkeypatch):
+    import src.api as api_mod
+
+    store = _InMemoryFeedbackStore()
+    monkeypatch.setattr(api_mod, "feedback_store", store)
+
+    tokens = {
+        "valid-token-a": {"user_id": "user-a", "email": "a@example.com"},
+        "valid-token-b": {"user_id": "user-b", "email": "b@example.com"},
+    }
+    monkeypatch.setattr(api_mod, "verify_supabase_token", lambda tok: tokens.get(tok))
+
+    # 1. Missing token -> 401
+    assert client.get("/me/feedback").status_code == 401
+    assert client.put("/me/feedback/862", json={"status": "like"}).status_code == 401
+    assert client.delete("/me/feedback/862").status_code == 401
+
+    # 2. Bad / forged / expired token -> 401
+    bad_hdr = {"Authorization": "Bearer forged-or-expired-token"}
+    assert client.get("/me/feedback", headers=bad_hdr).status_code == 401
+    assert client.put("/me/feedback/862", headers=bad_hdr, json={"status": "like"}).status_code == 401
+    assert client.delete("/me/feedback/862", headers=bad_hdr).status_code == 401
+
+    hdr_a = {"Authorization": "Bearer valid-token-a"}
+    hdr_b = {"Authorization": "Bearer valid-token-b"}
+
+    # 3. Unknown film ID -> 404, invalid status -> 422
+    assert client.put("/me/feedback/999999999", headers=hdr_a, json={"status": "like"}).status_code == 404
+    assert client.delete("/me/feedback/999999999", headers=hdr_a).status_code == 404
+    assert client.put("/me/feedback/862", headers=hdr_a, json={"status": "love"}).status_code == 422
+
+    # 4. Save like for user A, confirm enriched fields
+    put_res = client.put("/me/feedback/862", headers=hdr_a, json={"status": "like"})
+    assert put_res.status_code == 200
+    saved = put_res.json()
+    assert saved["tmdb_id"] == 862
+    assert saved["title"] == "Toy Story"
+    assert saved["status"] == "like"
+    assert saved["poster_url"] and saved["poster_url"].startswith("https://image.tmdb.org/t/p/w342/")
+
+    # 5. User B cannot see user A's feedback
+    fb_b = client.get("/me/feedback", headers=hdr_b).json()
+    assert fb_b == {"liked": [], "disliked": [], "not_interested": []}
+
+    # 6. User B deleting film 862 does not touch user A's row
+    assert client.delete("/me/feedback/862", headers=hdr_b).status_code == 200
+    fb_a = client.get("/me/feedback", headers=hdr_a).json()
+    assert [x["tmdb_id"] for x in fb_a["liked"]] == [862]
+
+    # 7. Changing status replaces old status (no duplicate)
+    assert client.put("/me/feedback/862", headers=hdr_a, json={"status": "dislike"}).status_code == 200
+    fb_a2 = client.get("/me/feedback", headers=hdr_a).json()
+    assert fb_a2["liked"] == []
+    assert [x["tmdb_id"] for x in fb_a2["disliked"]] == [862]
+
+    assert client.put("/me/feedback/862", headers=hdr_a, json={"status": "not_interested"}).status_code == 200
+    fb_a3 = client.get("/me/feedback", headers=hdr_a).json()
+    assert fb_a3["disliked"] == []
+    assert [x["tmdb_id"] for x in fb_a3["not_interested"]] == [862]
+
+    # 8. Delete removes entry
+    assert client.delete("/me/feedback/862", headers=hdr_a).status_code == 200
+    assert client.get("/me/feedback", headers=hdr_a).json() == {"liked": [], "disliked": [], "not_interested": []}

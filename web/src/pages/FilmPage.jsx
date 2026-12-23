@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import FilmCard, { pickFallbackGradient } from "../components/FilmCard";
+import { useAuth } from "../context/AuthContext";
 import { formatLanguage, getFilm, getRecommendations } from "../lib/api";
 
 function OtherVersionCard({ item }) {
@@ -44,6 +45,8 @@ function OtherVersionCard({ item }) {
 
 export default function FilmPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { user, feedbackById, toggleFilmFeedback } = useAuth();
   const [film, setFilm] = useState(null);
   const [recData, setRecData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -122,8 +125,19 @@ export default function FilmPage() {
   if (film.runtime) metaParts.push(`${film.runtime} MIN`);
   if (film.rating) metaParts.push(`★ ${film.rating}`);
 
-  function handlePlaceholderAction() {
-    setActionMsg("Sign in to save your choices.");
+  const activeStatus = feedbackById[Number(id)] || null;
+
+  async function handleAction(status) {
+    if (!user) {
+      navigate(`/signin?next=${encodeURIComponent(`/film/${id}`)}`);
+      return;
+    }
+    setActionMsg("");
+    try {
+      await toggleFilmFeedback(Number(id), status);
+    } catch (err) {
+      setActionMsg(err.message || "Could not save your choice.");
+    }
   }
 
   return (
@@ -272,29 +286,48 @@ export default function FilmPage() {
             <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
               <button
                 type="button"
-                onClick={handlePlaceholderAction}
-                className="w-full rounded-full bg-[#e6b061] px-6 py-2.5 text-sm font-medium text-[#11100d] transition hover:bg-[#f0be74] sm:w-auto"
+                onClick={() => handleAction("like")}
+                aria-pressed={activeStatus === "like"}
+                className={`w-full rounded-full px-6 py-2.5 text-sm font-medium transition sm:w-auto ${
+                  activeStatus === "like"
+                    ? "bg-[#e6b061] text-[#11100d] ring-2 ring-[#e6b061]/50"
+                    : "border border-[#e6b061]/60 bg-[#e6b061]/15 text-[#f4f1ea] hover:bg-[#e6b061] hover:text-[#11100d]"
+                }`}
               >
-                Like
+                {activeStatus === "like" ? "Liked ✓" : "Like"}
               </button>
               <button
                 type="button"
-                onClick={handlePlaceholderAction}
-                className="w-full rounded-full border border-white/18 bg-transparent px-5 py-2.5 text-sm font-medium text-[#f4f1ea] transition hover:border-white/40 hover:bg-white/5 sm:w-auto"
+                onClick={() => handleAction("dislike")}
+                aria-pressed={activeStatus === "dislike"}
+                className={`w-full rounded-full border px-5 py-2.5 text-sm font-medium transition sm:w-auto ${
+                  activeStatus === "dislike"
+                    ? "border-white/70 bg-white/15 text-[#f4f1ea]"
+                    : "border-white/18 bg-transparent text-[#f4f1ea] hover:border-white/40 hover:bg-white/5"
+                }`}
               >
-                Dislike
+                {activeStatus === "dislike" ? "Disliked ✓" : "Dislike"}
               </button>
               <button
                 type="button"
-                onClick={handlePlaceholderAction}
-                className="w-full rounded-full border border-white/18 bg-transparent px-5 py-2.5 text-sm font-medium text-[#f4f1ea] transition hover:border-white/40 hover:bg-white/5 sm:w-auto"
+                onClick={() => handleAction("not_interested")}
+                aria-pressed={activeStatus === "not_interested"}
+                className={`w-full rounded-full border px-5 py-2.5 text-sm font-medium transition sm:w-auto ${
+                  activeStatus === "not_interested"
+                    ? "border-[#e6b061]/70 bg-[#e6b061]/15 text-[#e6b061]"
+                    : "border-white/18 bg-transparent text-[#f4f1ea] hover:border-white/40 hover:bg-white/5"
+                }`}
               >
-                Not interested
+                {activeStatus === "not_interested"
+                  ? "Hidden ✓"
+                  : "Not interested"}
               </button>
             </div>
-            <p className="mt-2.5 text-xs text-[#8f887c]">
-              {actionMsg || "Sign in to save your choices."}
-            </p>
+            {(actionMsg || !user) && (
+              <p className="mt-2.5 text-xs text-[#8f887c]">
+                {actionMsg || "Sign in to save your choices."}
+              </p>
+            )}
           </div>
         </section>
 

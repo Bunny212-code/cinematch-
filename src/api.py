@@ -9,13 +9,19 @@ import re
 import time
 import unicodedata
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 import pandas as pd
+from pydantic import BaseModel
 
 try:
     from src.data_bootstrap import ensure_runtime_data
+    from src.feedback_store import (
+        SupabaseFeedbackStore,
+        VALID_FEEDBACK_STATUSES,
+        verify_supabase_token,
+    )
     from src.recommend import (
         DEFAULT_EMBEDDINGS_PATH,
         RATING_PRIOR_M,
@@ -26,6 +32,11 @@ try:
     )
 except ImportError:
     from data_bootstrap import ensure_runtime_data
+    from feedback_store import (
+        SupabaseFeedbackStore,
+        VALID_FEEDBACK_STATUSES,
+        verify_supabase_token,
+    )
     from recommend import (
         DEFAULT_EMBEDDINGS_PATH,
         RATING_PRIOR_M,
@@ -34,6 +45,28 @@ except ImportError:
         load_catalog,
         recommend,
     )
+
+feedback_store = SupabaseFeedbackStore()
+
+
+class FeedbackPayload(BaseModel):
+    status: str
+
+
+def get_current_user(authorization: str | None = Header(default=None)) -> dict:
+    """Verify Authorization: Bearer <supabase_jwt> and reject missing/invalid tokens with 401."""
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(status_code=401, detail="Missing sign-in token.")
+    token = authorization.split(" ", 1)[1].strip()
+    if not token:
+        raise HTTPException(status_code=401, detail="Missing sign-in token.")
+    try:
+        user = verify_supabase_token(token)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid or expired sign-in token.")
+    return {"user_id": user["user_id"], "email": user["email"], "token": token}
 
 VALID_AUDIENCES = {"family", "general", "mature", "explicit"}
 FUZZY_MATCH_MIN_RATIO = 0.82
@@ -653,3 +686,76 @@ def get_recommendations(
         excl_key,
         get_ranking_settings_key(),
     )
+
+
+def _enrich_feedback_row(row: dict) -> dict:
+    """Attach film title, year, language, and w342 poster_url to a feedback row."""
+    tid = int(row["tmdb_id"])
+    details = _state["film_details_by_id"].get(tid, {})
+    poster_path = details.get("_poster_path", "")
+    return {
+        "tmdb_id": tid,
+        "title": details.get("title", ""),
+        "year": details.get("year"),
+        "language": details.get("language", ""),
+        "poster_url": f"{POSTER_THUMB_BASE_URL}{poster_path}" if poster_path else None,
+        "status": row["status"],
+        "created_at": row.get("created_at"),
+    }
+
+
+@app.get("/me/feedback")
+def get_my_feedback(user: dict = Depends(get_current_user)) -> dict:
+    """Return the signed-in user's liked, disliked, and not_interested films."""
+    rows = feedback_store.list_feedback(user["user_id"], user["token"])
+    grouped: dict[str, list[dict]] = {
+        "liked": [],
+        "disliked": [],
+        "not_interested": [],
+    }
+    for row in rows:
+        item = _enrich_feedback_row(row)
+        if row["status"] == "like":
+            grouped["liked"].append(item)
+        elif row["status"] == "dislike":
+            grouped["disliked"].append(item)
+        elif row["status"] == "not_interested":
+            grouped["not_interested"].append(item)
+    return grouped
+
+
+@app.put("/me/feedback/{tmdb_id}")
+def put_my_feedback(
+    tmdb_id: int,
+    payload: FeedbackPayload,
+    user: dict = Depends(get_current_user),
+) -> dict:
+    """Save or replace feedback status ('like', 'dislike', or 'not_interested') for a film."""
+    status = payload.status.strip().lower()
+    if status not in VALID_FEEDBACK_STATUSES:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Invalid status '{payload.status}'. Must be one of: like, dislike, not_interested.",
+        )
+    if tmdb_id not in _state["film_details_by_id"]:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Film with tmdb_id {tmdb_id} was not found in the catalog.",
+        )
+    saved = feedback_store.set_feedback(user["user_id"], user["token"], tmdb_id, status)
+    return _enrich_feedback_row(saved)
+
+
+@app.delete("/me/feedback/{tmdb_id}")
+def delete_my_feedback(
+    tmdb_id: int,
+    user: dict = Depends(get_current_user),
+) -> dict:
+    """Remove saved feedback (or undo 'not_interested') for a film."""
+    if tmdb_id not in _state["film_details_by_id"]:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Film with tmdb_id {tmdb_id} was not found in the catalog.",
+        )
+    feedback_store.delete_feedback(user["user_id"], user["token"], tmdb_id)
+    return {"deleted": True, "tmdb_id": tmdb_id}
