@@ -707,7 +707,10 @@ def _enrich_feedback_row(row: dict) -> dict:
 @app.get("/me/feedback")
 def get_my_feedback(user: dict = Depends(get_current_user)) -> dict:
     """Return the signed-in user's liked, disliked, and not_interested films."""
-    rows = feedback_store.list_feedback(user["user_id"], user["token"])
+    try:
+        rows = feedback_store.list_feedback(user["user_id"], user["token"])
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
     grouped: dict[str, list[dict]] = {
         "liked": [],
         "disliked": [],
@@ -742,7 +745,10 @@ def put_my_feedback(
             status_code=404,
             detail=f"Film with tmdb_id {tmdb_id} was not found in the catalog.",
         )
-    saved = feedback_store.set_feedback(user["user_id"], user["token"], tmdb_id, status)
+    try:
+        saved = feedback_store.set_feedback(user["user_id"], user["token"], tmdb_id, status)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
     return _enrich_feedback_row(saved)
 
 
@@ -757,5 +763,8 @@ def delete_my_feedback(
             status_code=404,
             detail=f"Film with tmdb_id {tmdb_id} was not found in the catalog.",
         )
-    feedback_store.delete_feedback(user["user_id"], user["token"], tmdb_id)
+    try:
+        feedback_store.delete_feedback(user["user_id"], user["token"], tmdb_id)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
     return {"deleted": True, "tmdb_id": tmdb_id}

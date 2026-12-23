@@ -73,7 +73,8 @@ class SupabaseFeedbackStore:
             timeout=15,
         )
         if resp.status_code != 200:
-            raise RuntimeError(f"Failed to load feedback (HTTP {resp.status_code}).")
+            detail = resp.text[:200].replace("\n", " ").strip()
+            raise RuntimeError(f"Failed to load feedback (HTTP {resp.status_code}: {detail}).")
         return resp.json()
 
     def set_feedback(
@@ -96,7 +97,8 @@ class SupabaseFeedbackStore:
             timeout=15,
         )
         if resp.status_code not in (200, 201):
-            raise RuntimeError(f"Failed to save feedback (HTTP {resp.status_code}).")
+            detail = resp.text[:200].replace("\n", " ").strip()
+            raise RuntimeError(f"Failed to save feedback (HTTP {resp.status_code}: {detail}).")
         rows = resp.json()
         return rows[0] if rows else {"tmdb_id": int(tmdb_id), "status": status}
 
@@ -112,4 +114,5 @@ class SupabaseFeedbackStore:
             timeout=15,
         )
         if resp.status_code not in (200, 204):
-            raise RuntimeError(f"Failed to delete feedback (HTTP {resp.status_code}).")
+            detail = resp.text[:200].replace("\n", " ").strip()
+            raise RuntimeError(f"Failed to delete feedback (HTTP {resp.status_code}: {detail}).")

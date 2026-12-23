@@ -162,12 +162,22 @@ export async function browseFilms(
   return res.json();
 }
 
+async function readApiError(res, fallback) {
+  try {
+    const data = await res.json();
+    if (data?.detail) return `${fallback}: ${data.detail}`;
+  } catch {
+    // ignore non-JSON error body
+  }
+  return `${fallback} (HTTP ${res.status}).`;
+}
+
 export async function getMyFeedback(accessToken) {
   const res = await apiFetch(`${API_BASE}/me/feedback`, {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
   if (!res.ok) {
-    throw new Error(`Could not load your saved list (HTTP ${res.status}).`);
+    throw new Error(await readApiError(res, "Could not load your saved list"));
   }
   return res.json();
 }
@@ -182,7 +192,7 @@ export async function putMyFeedback(accessToken, tmdbId, status) {
     body: JSON.stringify({ status }),
   });
   if (!res.ok) {
-    throw new Error(`Could not save choice (HTTP ${res.status}).`);
+    throw new Error(await readApiError(res, "Could not save choice"));
   }
   return res.json();
 }
@@ -193,7 +203,7 @@ export async function deleteMyFeedback(accessToken, tmdbId) {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
   if (!res.ok) {
-    throw new Error(`Could not remove choice (HTTP ${res.status}).`);
+    throw new Error(await readApiError(res, "Could not remove choice"));
   }
   return res.json();
 }
