@@ -53,6 +53,10 @@ class FeedbackPayload(BaseModel):
     status: str
 
 
+class OnboardingPayload(BaseModel):
+    tmdb_ids: list[int]
+
+
 def get_current_user(authorization: str | None = Header(default=None)) -> dict:
     """Verify Authorization: Bearer <supabase_jwt> and reject missing/invalid tokens with 401."""
     if not authorization or not authorization.lower().startswith("bearer "):
@@ -206,6 +210,7 @@ def _init_catalog() -> None:
                 "limited_data": bool(rec["missing_keywords"] or rec["low_votes"]),
                 "_family_friendly": is_family_friendly_film(rec),
                 "_genres_lower": {g.lower() for g in genres_list},
+                "_franchise_key": rec["franchise_key"],
                 "_search_key": norm_title,
                 "_orig_key": norm_orig,
                 "_votes": votes,
@@ -768,3 +773,146 @@ def delete_my_feedback(
     except RuntimeError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     return {"deleted": True, "tmdb_id": tmdb_id}
+
+
+def _onboarding_item(entry: dict) -> dict:
+    return {
+        "tmdb_id": entry["tmdb_id"],
+        "title": entry["title"],
+        "year": entry["year"],
+        "language": entry["language"],
+        "genres": entry["genres"],
+        "poster_url": entry["poster_url"],
+        "limited_data": entry["limited_data"],
+    }
+
+
+@app.get("/onboarding/films")
+def get_onboarding_films(
+    language: str | None = Query(default=None, description="Optional language code filter"),
+    q: str | None = Query(default=None, description="Optional title search filter"),
+    family_friendly: bool = Query(default=False, description="Apply strict family-friendly rule"),
+) -> dict:
+    """Return ~36 well-known, franchise-deduped films across languages for Onboarding."""
+    lang_filter = _parse_languages(language)
+    needle = normalize_search_text(q) if q and q.strip() else ""
+
+    pool = []
+    for entry in _state["search_index"]:
+        if family_friendly and not entry["_family_friendly"]:
+            continue
+        if lang_filter and entry["language"].lower() not in lang_filter:
+            continue
+        if needle:
+            tier, _ = _match_rank(needle, entry["_search_key"], entry["_orig_key"])
+            if tier == 0:
+                continue
+        pool.append(entry)
+
+    # Filtered mode: return up to 36 highest-voted franchise-unique matches
+    if lang_filter or needle:
+        selected = []
+        seen_franchises: set[str] = set()
+        for entry in pool:
+            fk = entry.get("_franchise_key") or f"id:{entry['tmdb_id']}"
+            if fk in seen_franchises:
+                continue
+            seen_franchises.add(fk)
+            selected.append(_onboarding_item(entry))
+            if len(selected) >= 36:
+                break
+        return {"items": selected, "total": len(selected)}
+
+    # Default curated mix: 36 well-known films across languages, genres, and decades (no same-franchise duplicates)
+    quotas = [
+        ("en", 10),
+        ("te", 5),
+        ("hi", 5),
+        ("ta", 4),
+        ("ko", 4),
+        ("ja", 4),
+        ("fr", 1),
+        ("es", 1),
+        ("it", 1),
+        ("de", 1),
+    ]
+    selected = []
+    seen_ids: set[int] = set()
+    seen_franchises: set[str] = set()
+    by_lang: dict[str, list[dict]] = {}
+    for entry in pool:
+        by_lang.setdefault(entry["language"], []).append(entry)
+
+    for code, quota in quotas:
+        picked_for_lang = 0
+        for entry in by_lang.get(code, []):
+            tid = entry["tmdb_id"]
+            fk = entry.get("_franchise_key") or f"id:{tid}"
+            if tid in seen_ids or fk in seen_franchises:
+                continue
+            seen_ids.add(tid)
+            seen_franchises.add(fk)
+            selected.append(_onboarding_item(entry))
+            picked_for_lang += 1
+            if picked_for_lang >= quota:
+                break
+
+    return {"items": selected, "total": len(selected)}
+
+
+@app.post("/me/onboarding")
+def save_onboarding_picks(
+    payload: OnboardingPayload,
+    user: dict = Depends(get_current_user),
+) -> dict:
+    """Save 5 to 10 picked films as likes in one request without overwriting dislike/not_interested."""
+    unique_ids: list[int] = []
+    seen: set[int] = set()
+    for raw_id in payload.tmdb_ids:
+        tid = int(raw_id)
+        if tid not in seen:
+            seen.add(tid)
+            unique_ids.append(tid)
+
+    if len(unique_ids) < 5:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Please pick at least 5 unique films (received {len(unique_ids)}).",
+        )
+    if len(unique_ids) > 10:
+        raise HTTPException(
+            status_code=422,
+            detail=f"You can pick at most 10 films (received {len(unique_ids)}).",
+        )
+
+    missing = [tid for tid in unique_ids if tid not in _state["film_details_by_id"]]
+    if missing:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Unknown film ID(s): {missing}",
+        )
+
+    try:
+        existing_rows = feedback_store.list_feedback(user["user_id"], user["token"])
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    existing_status_by_id = {int(r["tmdb_id"]): r["status"] for r in existing_rows}
+
+    saved: list[int] = []
+    skipped_existing: list[dict] = []
+    for tid in unique_ids:
+        if tid in existing_status_by_id:
+            # Never overwrite an existing dislike, not_interested, or like
+            skipped_existing.append({"tmdb_id": tid, "existing_status": existing_status_by_id[tid]})
+            continue
+        try:
+            feedback_store.set_feedback(user["user_id"], user["token"], tid, "like")
+        except RuntimeError as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+        saved.append(tid)
+
+    return {
+        "saved": saved,
+        "skipped_existing": skipped_existing,
+        "total_requested": len(unique_ids),
+    }

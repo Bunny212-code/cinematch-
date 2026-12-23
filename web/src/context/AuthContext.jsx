@@ -30,11 +30,13 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(isAuthConfigured);
   const [feedbackById, setFeedbackById] = useState({});
+  const [feedbackLoaded, setFeedbackLoaded] = useState(false);
   const [isRecovery, setIsRecovery] = useState(false);
 
   const loadFeedback = useCallback(async (accessToken) => {
     if (!accessToken) {
       setFeedbackById({});
+      setFeedbackLoaded(false);
       return;
     }
     try {
@@ -44,8 +46,10 @@ export function AuthProvider({ children }) {
       for (const item of data.disliked || []) map[item.tmdb_id] = "dislike";
       for (const item of data.not_interested || []) map[item.tmdb_id] = "not_interested";
       setFeedbackById(map);
+      setFeedbackLoaded(true);
     } catch {
       // Keep current map on transient network error
+      setFeedbackLoaded(true);
     }
   }, []);
 
@@ -228,6 +232,28 @@ export function AuthProvider({ children }) {
     return val && val.startsWith("/") ? val : null;
   };
 
+  const userId = session?.user?.id || null;
+  const onboardingDoneKey = userId ? `cinematch_onboarding_done_${userId}` : null;
+  const hasCompletedOrSkippedOnboarding = onboardingDoneKey
+    ? localStorage.getItem(onboardingDoneKey) === "true"
+    : false;
+  const hasAnyFeedback = Object.keys(feedbackById).length > 0;
+  const needsOnboarding = Boolean(
+    userId && feedbackLoaded && !hasAnyFeedback && !hasCompletedOrSkippedOnboarding
+  );
+
+  const markOnboardingDone = () => {
+    if (onboardingDoneKey) {
+      localStorage.setItem(onboardingDoneKey, "true");
+    }
+  };
+
+  const refreshFeedback = async () => {
+    if (session?.access_token) {
+      await loadFeedback(session.access_token);
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -237,6 +263,10 @@ export function AuthProvider({ children }) {
         isRecovery,
         isAuthConfigured,
         feedbackById,
+        feedbackLoaded,
+        needsOnboarding,
+        markOnboardingDone,
+        refreshFeedback,
         signInWithEmail,
         signInWithPassword,
         signUpWithPassword,

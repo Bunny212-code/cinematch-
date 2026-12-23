@@ -36,6 +36,8 @@ export default function SignInPage() {
   const {
     user,
     isRecovery,
+    feedbackLoaded,
+    needsOnboarding,
     signInWithEmail,
     signInWithPassword,
     signUpWithPassword,
@@ -59,11 +61,16 @@ export default function SignInPage() {
       navigate("/reset-password", { replace: true });
       return;
     }
-    if (user) {
+    if (user && feedbackLoaded) {
+      if (needsOnboarding) {
+        consumeReturnTo();
+        navigate("/onboarding", { replace: true });
+        return;
+      }
       const target = consumeReturnTo() || nextPath;
       navigate(target, { replace: true });
     }
-  }, [user, isRecovery, navigate, nextPath, consumeReturnTo]);
+  }, [user, feedbackLoaded, needsOnboarding, isRecovery, navigate, nextPath, consumeReturnTo]);
 
   useEffect(() => {
     const controller = new AbortController();

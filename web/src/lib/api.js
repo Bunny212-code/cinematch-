@@ -207,3 +207,32 @@ export async function deleteMyFeedback(accessToken, tmdbId) {
   }
   return res.json();
 }
+
+export async function getOnboardingFilms({ language = "", q = "" } = {}, signal) {
+  const params = new URLSearchParams();
+  if (language) params.set("language", language);
+  if (q && q.trim()) params.set("q", q.trim());
+  const qs = params.toString();
+  const res = await apiFetch(`${API_BASE}/onboarding/films${qs ? `?${qs}` : ""}`, {
+    signal,
+  });
+  if (!res.ok) {
+    throw new Error(await readApiError(res, "Could not load onboarding films"));
+  }
+  return res.json();
+}
+
+export async function postOnboarding(accessToken, tmdbIds) {
+  const res = await apiFetch(`${API_BASE}/me/onboarding`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ tmdb_ids: tmdbIds }),
+  });
+  if (!res.ok) {
+    throw new Error(await readApiError(res, "Could not save your picks"));
+  }
+  return res.json();
+}

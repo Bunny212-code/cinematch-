@@ -573,3 +573,91 @@ def test_me_feedback_auth_crud_errors_and_user_isolation(client, monkeypatch):
     # 8. Delete removes entry
     assert client.delete("/me/feedback/862", headers=hdr_a).status_code == 200
     assert client.get("/me/feedback", headers=hdr_a).json() == {"liked": [], "disliked": [], "not_interested": []}
+
+
+def test_onboarding_films_mix_filters_and_no_franchise_duplicates(client):
+    resp = client.get("/onboarding/films")
+    assert resp.status_code == 200
+    data = resp.json()
+    items = data["items"]
+    assert 30 <= len(items) <= 36
+    langs = {x["language"] for x in items}
+    for required_lang in ("en", "te", "hi", "ta", "ko", "ja"):
+        assert required_lang in langs
+    assert len({x["tmdb_id"] for x in items}) == len(items)
+
+    # Language filter
+    te = client.get("/onboarding/films", params={"language": "te"}).json()["items"]
+    assert len(te) > 0
+    assert all(x["language"] == "te" for x in te)
+
+    # Search filter
+    s = client.get("/onboarding/films", params={"q": "interstellar"}).json()["items"]
+    assert len(s) > 0
+    assert s[0]["title"] == "Interstellar"
+
+    # Family filter (strict)
+    fam = client.get("/onboarding/films", params={"family_friendly": "true"}).json()["items"]
+    assert len(fam) > 0
+    blocked = {"Horror", "Thriller", "Crime", "War"}
+    assert all(not (set(x["genres"]) & blocked) for x in fam)
+
+
+def test_post_me_onboarding_validation_duplicates_and_preserves_existing(client, monkeypatch):
+    import src.api as api_mod
+
+    store = _InMemoryFeedbackStore()
+    monkeypatch.setattr(api_mod, "feedback_store", store)
+    monkeypatch.setattr(
+        api_mod,
+        "verify_supabase_token",
+        lambda tok: {"user_id": "u1", "email": "u1@example.com"} if tok == "tok-u1" else None,
+    )
+    hdr = {"Authorization": "Bearer tok-u1"}
+
+    # No token / bad token -> 401
+    assert client.post("/me/onboarding", json={"tmdb_ids": [862, 157336, 27205, 155, 129]}).status_code == 401
+    assert client.post("/me/onboarding", headers={"Authorization": "Bearer bad"}, json={"tmdb_ids": [862, 157336, 27205, 155, 129]}).status_code == 401
+
+    # Too few (4) -> 422, duplicates reducing below 5 -> 422
+    assert client.post("/me/onboarding", headers=hdr, json={"tmdb_ids": [862, 157336, 27205, 155]}).status_code == 422
+    assert client.post("/me/onboarding", headers=hdr, json={"tmdb_ids": [862, 862, 157336, 27205, 155]}).status_code == 422
+
+    # Too many (11) -> 422
+    eleven = [862, 157336, 27205, 155, 129, 496243, 238, 256040, 579974, 148265, 23790]
+    assert client.post("/me/onboarding", headers=hdr, json={"tmdb_ids": eleven}).status_code == 422
+
+    # Unknown film ID -> 404
+    assert client.post("/me/onboarding", headers=hdr, json={"tmdb_ids": [862, 157336, 27205, 155, 999999999]}).status_code == 404
+
+    # Pre-existing dislike (155) and not_interested (129) must NEVER be overwritten
+    assert client.put("/me/feedback/155", headers=hdr, json={"status": "dislike"}).status_code == 200
+    assert client.put("/me/feedback/129", headers=hdr, json={"status": "not_interested"}).status_code == 200
+
+    # Save 6 (including duplicate 862, existing dislike 155, existing not_interested 129)
+    res = client.post(
+        "/me/onboarding",
+        headers=hdr,
+        json={"tmdb_ids": [862, 862, 157336, 27205, 155, 129]},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert sorted(body["saved"]) == sorted([862, 157336, 27205])
+    skipped_map = {x["tmdb_id"]: x["existing_status"] for x in body["skipped_existing"]}
+    assert skipped_map[155] == "dislike"
+    assert skipped_map[129] == "not_interested"
+
+    # Confirm DB state preserved dislike & not_interested
+    fb = client.get("/me/feedback", headers=hdr).json()
+    assert sorted(x["tmdb_id"] for x in fb["liked"]) == sorted([862, 157336, 27205])
+    assert [x["tmdb_id"] for x in fb["disliked"]] == [155]
+    assert [x["tmdb_id"] for x in fb["not_interested"]] == [129]
+
+    # Sending exact same request twice is safe (idempotent)
+    res2 = client.post(
+        "/me/onboarding",
+        headers=hdr,
+        json={"tmdb_ids": [862, 157336, 27205, 155, 129]},
+    )
+    assert res2.status_code == 200
+    assert res2.json()["saved"] == []
