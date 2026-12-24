@@ -230,15 +230,21 @@ export default function ForYouPage() {
               <h2 className="font-display text-2xl text-[#f4f1ea] sm:text-3xl">
                 {row.title}
               </h2>
-              <div className="no-scrollbar mt-4 flex gap-3.5 overflow-x-auto pb-2 sm:gap-4 lg:grid lg:grid-cols-6 lg:overflow-visible">
-                {row.items.map((item) => (
-                  <div
-                    key={item.tmdb_id}
-                    className="w-[140px] shrink-0 sm:w-[160px] lg:w-auto"
-                  >
-                    <FilmCard item={item} />
-                  </div>
-                ))}
+              <div className="relative mt-4">
+                <div className="no-scrollbar flex gap-3.5 overflow-x-auto pb-2 pr-8 sm:gap-4 sm:pr-12">
+                  {row.items.map((item) => (
+                    <div
+                      key={item.tmdb_id}
+                      className="w-[140px] shrink-0 sm:w-[162px] lg:w-[172px]"
+                    >
+                      <FilmCard item={item} />
+                    </div>
+                  ))}
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-[#0e0d0b] to-transparent sm:w-20"
+                />
               </div>
             </section>
           ))}

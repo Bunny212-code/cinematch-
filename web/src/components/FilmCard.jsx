@@ -23,9 +23,7 @@ export default function FilmCard({ item }) {
   const metaText = [item.year, formatLanguage(item.language)]
     .filter(Boolean)
     .join(" · ");
-  const caption = item.limited_data
-    ? "Limited info — sparse metadata"
-    : item.reason || "";
+  const caption = item.limited_data ? "" : item.reason || "";
 
   function handleMove(e) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -80,18 +78,14 @@ export default function FilmCard({ item }) {
       </div>
 
       <div className="mt-2.5 space-y-0.5">
-        <p className="line-clamp-1 text-sm font-medium leading-snug text-[#f4f1ea] transition group-hover:text-[#e6b061]">
+        <p className="line-clamp-2 text-sm font-medium leading-snug text-[#f4f1ea] transition group-hover:text-[#e6b061]">
           {item.title}
         </p>
         {metaText && (
           <p className="truncate text-[11px] text-[#8f887c]">{metaText}</p>
         )}
         {caption && (
-          <p
-            className={`line-clamp-2 pt-0.5 text-xs leading-relaxed ${
-              item.limited_data ? "text-[#c79d60]" : "text-[#9e978b]"
-            }`}
-          >
+          <p className="line-clamp-2 pt-0.5 text-xs leading-relaxed text-[#9e978b]">
             {caption}
           </p>
         )}

@@ -1084,18 +1084,31 @@ def get_my_for_you(user: dict = Depends(get_current_user)) -> dict:
         }
         placed_ids.add(tp_id)
 
-    # Build deduplicated "Because you liked X" rows; skip rows with fewer than 6 films
+    # Build deduplicated "Because you liked X" rows:
+    # - at most 1 limited_data film per row, always placed after well-supported films
+    # - shorten the row rather than filling it with extra limited_data films
     out_rows: list[dict] = []
     for _lid, like_title, recs in raw_rec_lists:
-        row_items: list[dict] = []
+        normal_items: list[dict] = []
+        limited_items: list[dict] = []
         for item in recs:
             tid = int(item["tmdb_id"])
             if tid in placed_ids:
                 continue
-            row_items.append(_for_you_item_from_rec(item))
-            if len(row_items) >= 12:
-                break
-        if len(row_items) >= 6:
+            formatted = _for_you_item_from_rec(item)
+            if formatted["limited_data"]:
+                if len(limited_items) < 1:
+                    limited_items.append(formatted)
+            else:
+                normal_items.append(formatted)
+
+        # Keep up to 12 total, prioritizing well-supported films first
+        if len(normal_items) >= 12:
+            row_items = normal_items[:12]
+        else:
+            row_items = normal_items + limited_items[: max(0, 12 - len(normal_items))]
+
+        if row_items:
             for it in row_items:
                 placed_ids.add(it["tmdb_id"])
             out_rows.append(

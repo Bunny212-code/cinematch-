@@ -744,3 +744,11 @@ def test_me_for_you_auth_likes_dedup_and_hidden_items(client, monkeypatch):
     # None of the user's liked or hidden films may appear
     for blocked in (157336, hidden_id, 579974, 256040, 350312, 148265, 27205, 862):
         assert blocked not in seen_six
+
+    # Every "Because you liked..." row allows at most 1 limited_data film, always at the end
+    for r in six["rows"]:
+        if r["title"].startswith("Because you liked "):
+            flags = [bool(it["limited_data"]) for it in r["items"]]
+            assert sum(flags) <= 1, f"Too many limited_data items in {r['title']}: {flags}"
+            if True in flags:
+                assert flags[-1] is True, f"limited_data item not placed last in {r['title']}: {flags}"
