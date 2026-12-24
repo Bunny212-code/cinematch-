@@ -694,11 +694,12 @@ def get_recommendations(
 
 
 def _enrich_feedback_row(row: dict) -> dict:
-    """Attach film title, year, language, and w342 poster_url to a feedback row."""
+    """Attach film id, title, year, language, and w342 poster_url to a feedback row."""
     tid = int(row["tmdb_id"])
     details = _state["film_details_by_id"].get(tid, {})
     poster_path = details.get("_poster_path", "")
     return {
+        "id": tid,
         "tmdb_id": tid,
         "title": details.get("title", ""),
         "year": details.get("year"),
@@ -710,12 +711,24 @@ def _enrich_feedback_row(row: dict) -> dict:
 
 
 @app.get("/me/feedback")
-def get_my_feedback(user: dict = Depends(get_current_user)) -> dict:
-    """Return the signed-in user's liked, disliked, and not_interested films."""
+def get_my_feedback(
+    sort: str = Query(default="recent", description="Sort order: recent or title"),
+    offset: int = Query(default=0, ge=0, description="Number of items to skip per status"),
+    limit: int = Query(default=48, ge=1, le=100, description="Page size per status"),
+    user: dict = Depends(get_current_user),
+) -> dict:
+    """Return the signed-in user's liked, disliked, and not_interested films with counts, sorting, and paging."""
+    sort_key = sort.strip().lower()
+    if sort_key not in ("recent", "title"):
+        raise HTTPException(
+            status_code=422,
+            detail=f"Invalid sort '{sort}'. Must be one of: recent, title.",
+        )
     try:
         rows = feedback_store.list_feedback(user["user_id"], user["token"])
     except RuntimeError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
+
     grouped: dict[str, list[dict]] = {
         "liked": [],
         "disliked": [],
@@ -729,7 +742,27 @@ def get_my_feedback(user: dict = Depends(get_current_user)) -> dict:
             grouped["disliked"].append(item)
         elif row["status"] == "not_interested":
             grouped["not_interested"].append(item)
-    return grouped
+
+    for bucket in grouped.values():
+        if sort_key == "title":
+            bucket.sort(key=lambda x: (x["title"].lower(), x["tmdb_id"]))
+        else:
+            bucket.sort(key=lambda x: (str(x.get("created_at") or ""), x["tmdb_id"]), reverse=True)
+
+    counts = {k: len(v) for k, v in grouped.items()}
+    paged = {k: v[offset : offset + limit] for k, v in grouped.items()}
+    has_more = {k: (offset + len(paged[k])) < counts[k] for k in grouped}
+
+    return {
+        "liked": paged["liked"],
+        "disliked": paged["disliked"],
+        "not_interested": paged["not_interested"],
+        "counts": counts,
+        "has_more": has_more,
+        "offset": offset,
+        "limit": limit,
+        "sort": sort_key,
+    }
 
 
 @app.put("/me/feedback/{tmdb_id}")

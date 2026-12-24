@@ -172,9 +172,19 @@ async function readApiError(res, fallback) {
   return `${fallback} (HTTP ${res.status}).`;
 }
 
-export async function getMyFeedback(accessToken) {
-  const res = await apiFetch(`${API_BASE}/me/feedback`, {
+export async function getMyFeedback(
+  accessToken,
+  { sort = "recent", offset = 0, limit = 48 } = {},
+  signal
+) {
+  const params = new URLSearchParams({
+    sort,
+    offset: String(offset),
+    limit: String(limit),
+  });
+  const res = await apiFetch(`${API_BASE}/me/feedback?${params.toString()}`, {
     headers: { Authorization: `Bearer ${accessToken}` },
+    signal,
   });
   if (!res.ok) {
     throw new Error(await readApiError(res, "Could not load your saved list"));

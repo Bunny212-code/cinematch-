@@ -7,6 +7,8 @@ import { subscribeSlowServer } from "./lib/api";
 import BrowsePage from "./pages/BrowsePage";
 import FilmPage from "./pages/FilmPage";
 import ForYouPage from "./pages/ForYouPage";
+import MyListPage from "./pages/MyListPage";
+import NotInterestedPage from "./pages/NotInterestedPage";
 import OnboardingPage from "./pages/OnboardingPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import SearchPage from "./pages/SearchPage";
@@ -35,9 +37,9 @@ function AppShell() {
               </Link>
               {user && (
                 <Link
-                  to="/"
-                  title={user.email}
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e6b061] text-xs font-semibold uppercase text-[#11100d]"
+                  to="/my-list"
+                  title={`${user.email} — My list`}
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e6b061] text-xs font-semibold uppercase text-[#11100d] transition hover:bg-[#f0be74]"
                 >
                   {(user.email || "?")[0]}
                 </Link>
@@ -61,6 +63,8 @@ function AppShell() {
           <Route path="/search" element={<SearchPage />} />
           <Route path="/browse" element={<BrowsePage />} />
           <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route path="/my-list" element={<MyListPage />} />
+          <Route path="/not-interested" element={<NotInterestedPage />} />
           <Route path="/signin" element={<SignInPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

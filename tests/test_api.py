@@ -552,7 +552,8 @@ def test_me_feedback_auth_crud_errors_and_user_isolation(client, monkeypatch):
 
     # 5. User B cannot see user A's feedback
     fb_b = client.get("/me/feedback", headers=hdr_b).json()
-    assert fb_b == {"liked": [], "disliked": [], "not_interested": []}
+    assert fb_b["liked"] == [] and fb_b["disliked"] == [] and fb_b["not_interested"] == []
+    assert fb_b["counts"] == {"liked": 0, "disliked": 0, "not_interested": 0}
 
     # 6. User B deleting film 862 does not touch user A's row
     assert client.delete("/me/feedback/862", headers=hdr_b).status_code == 200
@@ -572,7 +573,9 @@ def test_me_feedback_auth_crud_errors_and_user_isolation(client, monkeypatch):
 
     # 8. Delete removes entry
     assert client.delete("/me/feedback/862", headers=hdr_a).status_code == 200
-    assert client.get("/me/feedback", headers=hdr_a).json() == {"liked": [], "disliked": [], "not_interested": []}
+    fb_final = client.get("/me/feedback", headers=hdr_a).json()
+    assert fb_final["liked"] == [] and fb_final["disliked"] == [] and fb_final["not_interested"] == []
+    assert fb_final["counts"] == {"liked": 0, "disliked": 0, "not_interested": 0}
 
 
 def test_onboarding_films_mix_filters_and_no_franchise_duplicates(client):
@@ -752,3 +755,41 @@ def test_me_for_you_auth_likes_dedup_and_hidden_items(client, monkeypatch):
             assert sum(flags) <= 1, f"Too many limited_data items in {r['title']}: {flags}"
             if True in flags:
                 assert flags[-1] is True, f"limited_data item not placed last in {r['title']}: {flags}"
+
+
+def test_me_feedback_sorting_counts_and_paging(client, monkeypatch):
+    import src.api as api_mod
+
+    store = _InMemoryFeedbackStore()
+    monkeypatch.setattr(api_mod, "feedback_store", store)
+    monkeypatch.setattr(
+        api_mod,
+        "verify_supabase_token",
+        lambda tok: {"user_id": "sort-u", "email": "s@e.com"} if tok == "tok-s" else None,
+    )
+    hdr = {"Authorization": "Bearer tok-s"}
+
+    # Insert 3 likes with explicit timestamps
+    store.rows[("sort-u", 862)] = {"tmdb_id": 862, "status": "like", "created_at": "2026-12-24T01:00:00Z"}  # Toy Story
+    store.rows[("sort-u", 157336)] = {"tmdb_id": 157336, "status": "like", "created_at": "2026-12-24T03:00:00Z"}  # Interstellar
+    store.rows[("sort-u", 148265)] = {"tmdb_id": 148265, "status": "like", "created_at": "2026-12-24T02:00:00Z"}  # Eega
+
+    # Recent sort (newest first)
+    rec = client.get("/me/feedback", headers=hdr, params={"sort": "recent"}).json()
+    assert rec["counts"] == {"liked": 3, "disliked": 0, "not_interested": 0}
+    assert [x["id"] for x in rec["liked"]] == [157336, 148265, 862]
+
+    # Title sort (alphabetical)
+    tit = client.get("/me/feedback", headers=hdr, params={"sort": "title"}).json()
+    assert [x["title"] for x in tit["liked"]] == ["Eega", "Interstellar", "Toy Story"]
+
+    # Paging
+    p1 = client.get("/me/feedback", headers=hdr, params={"sort": "title", "offset": 0, "limit": 2}).json()
+    assert len(p1["liked"]) == 2
+    assert p1["has_more"]["liked"] is True
+    p2 = client.get("/me/feedback", headers=hdr, params={"sort": "title", "offset": 2, "limit": 2}).json()
+    assert [x["title"] for x in p2["liked"]] == ["Toy Story"]
+    assert p2["has_more"]["liked"] is False
+
+    # Invalid sort -> 422
+    assert client.get("/me/feedback", headers=hdr, params={"sort": "votes"}).status_code == 422
