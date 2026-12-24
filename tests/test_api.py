@@ -509,6 +509,15 @@ class _InMemoryFeedbackStore:
     def delete_feedback(self, user_id: str, _token: str, tmdb_id: int) -> None:
         self.rows.pop((user_id, int(tmdb_id)), None)
 
+    def delete_all_feedback(self, user_id: str, access_token: str) -> None:
+        to_remove = [k for k in self.rows if k[0] == user_id]
+        for k in to_remove:
+            self.rows.pop(k, None)
+
+    def delete_auth_user(self, user_id: str) -> None:
+        self.deleted_users = getattr(self, "deleted_users", set())
+        self.deleted_users.add(user_id)
+
 
 def test_me_feedback_auth_crud_errors_and_user_isolation(client, monkeypatch):
     import src.api as api_mod
@@ -793,3 +802,51 @@ def test_me_feedback_sorting_counts_and_paging(client, monkeypatch):
 
     # Invalid sort -> 422
     assert client.get("/me/feedback", headers=hdr, params={"sort": "votes"}).status_code == 422
+
+
+def test_delete_me_removes_feedback_and_account_isolated(client, monkeypatch):
+    import src.api as api_mod
+
+    store = _InMemoryFeedbackStore()
+    deleted_accounts = set()
+    accounts = {
+        "tok-del-a": {"user_id": "del-a", "email": "a@example.com"},
+        "tok-del-b": {"user_id": "del-b", "email": "b@example.com"},
+    }
+
+    def fake_delete_auth_user(uid: str) -> None:
+        deleted_accounts.add(uid)
+        for tok in [t for t, u in accounts.items() if u["user_id"] == uid]:
+            accounts.pop(tok, None)
+
+    store.delete_auth_user = fake_delete_auth_user
+    monkeypatch.setattr(api_mod, "feedback_store", store)
+    monkeypatch.setattr(api_mod, "verify_supabase_token", lambda tok: accounts.get(tok))
+
+    # Signed-out / bad token -> 401
+    assert client.delete("/me").status_code == 401
+    assert client.delete("/me", headers={"Authorization": "Bearer bad"}).status_code == 401
+
+    hdr_a = {"Authorization": "Bearer tok-del-a"}
+    hdr_b = {"Authorization": "Bearer tok-del-b"}
+
+    # Seed feedback for both users
+    assert client.put("/me/feedback/862", headers=hdr_a, json={"status": "like"}).status_code == 200
+    assert client.put("/me/feedback/157336", headers=hdr_a, json={"status": "not_interested"}).status_code == 200
+    assert client.put("/me/feedback/862", headers=hdr_b, json={"status": "like"}).status_code == 200
+
+    # Delete user A -> 204
+    res = client.delete("/me", headers=hdr_a)
+    assert res.status_code == 204
+    assert "del-a" in deleted_accounts
+    assert not any(k[0] == "del-a" for k in store.rows)
+
+    # Deleted user A cannot sign in / access endpoints anymore -> 401
+    assert client.get("/me/feedback", headers=hdr_a).status_code == 401
+    assert client.delete("/me", headers=hdr_a).status_code == 401
+
+    # User B's feedback and account are untouched
+    fb_b = client.get("/me/feedback", headers=hdr_b)
+    assert fb_b.status_code == 200
+    assert [x["id"] for x in fb_b.json()["liked"]] == [862]
+    assert "del-b" not in deleted_accounts

@@ -11,7 +11,7 @@ const MENU_ITEMS = [
   { label: "Sign in", to: "/signin", ready: true, hideWhenSignedIn: true },
   { label: "My list", to: "/my-list", ready: true },
   { label: "Not interested", to: "/not-interested", ready: true },
-  { label: "About", to: null, ready: false },
+  { label: "About", to: "/about", ready: true },
 ];
 
 export default function MenuPill() {

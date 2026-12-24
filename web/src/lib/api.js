@@ -265,3 +265,14 @@ export async function getMyForYou(accessToken, signal) {
   }
   return res.json();
 }
+
+export async function deleteMyAccount(accessToken) {
+  const res = await apiFetch(`${API_BASE}/me`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (res.status === 204 || res.ok) {
+    return true;
+  }
+  throw new Error(await readApiError(res, "Could not delete your account"));
+}

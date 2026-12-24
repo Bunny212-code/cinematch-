@@ -116,3 +116,41 @@ class SupabaseFeedbackStore:
         if resp.status_code not in (200, 204):
             detail = resp.text[:200].replace("\n", " ").strip()
             raise RuntimeError(f"Failed to delete feedback (HTTP {resp.status_code}: {detail}).")
+
+    def delete_all_feedback(self, user_id: str, access_token: str) -> None:
+        """Delete all feedback rows belonging to the user using their JWT (RLS enforced)."""
+        base_url, api_key = _get_supabase_config()
+        resp = requests.delete(
+            f"{base_url}/rest/v1/user_film_feedback",
+            headers=self._headers(api_key, access_token),
+            params={"user_id": f"eq.{user_id}"},
+            timeout=15,
+        )
+        if resp.status_code not in (200, 204):
+            detail = resp.text[:200].replace("\n", " ").strip()
+            raise RuntimeError(
+                f"Failed to delete user feedback (HTTP {resp.status_code}: {detail})."
+            )
+
+    def delete_auth_user(self, user_id: str) -> None:
+        """Delete the user account via Supabase Admin Auth API (requires SUPABASE_SERVICE_ROLE_KEY)."""
+        base_url = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+        service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+        if not base_url or not service_key:
+            raise RuntimeError(
+                "Account deletion requires SUPABASE_SERVICE_ROLE_KEY on the server."
+            )
+        headers = {"apikey": service_key}
+        # Legacy service_role keys are JWTs (eyJ...); new sb_secret_ keys must not be sent as Bearer JWT
+        if service_key.startswith("eyJ"):
+            headers["Authorization"] = f"Bearer {service_key}"
+        resp = requests.delete(
+            f"{base_url}/auth/v1/admin/users/{user_id}",
+            headers=headers,
+            timeout=15,
+        )
+        if resp.status_code not in (200, 204):
+            detail = resp.text[:200].replace("\n", " ").strip()
+            raise RuntimeError(
+                f"Failed to delete account (HTTP {resp.status_code}: {detail})."
+            )

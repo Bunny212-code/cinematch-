@@ -101,12 +101,12 @@ Exit check: Passed — fast, cached, tested endpoints (25/25 pytest tests), TMDB
 ### Phase 4: Website MVP
 
 Tasks:
-1. Pages: home, search results, film detail with "More like this".
-2. Onboarding: pick 5 to 10 liked films.
-3. Accounts (simple email login), ratings, likes, dislikes, "not interested".
-4. Deploy on free tiers.
+1. [x] Pages: home (For you), search results, film detail with "More like this", browse, my list, not interested, about & credits.
+2. [x] Onboarding: pick 5 to 10 liked films.
+3. [x] Accounts (email/password + magic link login), likes, dislikes, "not interested", and account deletion (`DELETE /me`).
+4. [x] Deploy on free tiers (Vercel frontend + Render backend + Supabase Auth/Postgres/Storage).
 
-Exit check: deployed site that works end to end.
+Exit check: deployed site that works end to end (all 9 pages complete; place official TMDB logo SVG at `web/public/tmdb-logo.svg`).
 
 ### Phase 5: Evaluation report
 

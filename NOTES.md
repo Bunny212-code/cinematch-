@@ -281,3 +281,14 @@
 - **Backend (Render free tier):** `https://cinematch-api-jnj3.onrender.com` (`/health` → `{"status":"ok","films_loaded":5251}`, slim `requirements-prod.txt`, `CORS_ORIGINS` locked to exact Vercel URL + `http://localhost:5173`).
 - **Runtime data:** Private Supabase Storage bucket `cinematch-data` (`films_clean_v2.csv`, `films_with_images_v2.csv`, `embeddings_v2.npy`, `film_ids_v1.csv`), downloaded at startup via `src/data_bootstrap.py`.
 - **Verified live:** `/health`, `/film/157336`, `/search?q=incepton&dropdown=true`, and `/films?language=te&genre=Action&sort=rating` all return `200 OK`; mobile layout fixed (`796e749`); TMDB attribution visible in footer.
+
+## Phase 4, Pages 4–9 — Accounts, Onboarding, For You, Lists & About (`2026-12-24`)
+- **Auth & feedback (`src/feedback_store.py`, `src/api.py`):** Supabase Auth (email/password + magic link + password reset) and RLS-enforced Postgres table `public.user_film_feedback(user_id, tmdb_id, status, created_at)` where `status` is `like`, `dislike`, or `not_interested`.
+- **Pages completed:**
+  - Page 4: `/signin` and `/reset-password` (Supabase Auth, `GET/PUT/DELETE /me/feedback`).
+  - Page 5: `/onboarding` (`GET /onboarding/films`, `POST /me/onboarding`, 5–10 picks, never overwrites existing choices).
+  - Page 6: `/` **For you** (`GET /me/for-you`, `GET /for-you/popular`, top pick + up to 4 `"Because you liked…"` rows + `"Popular in <language>"`, badge-only `Limited info`, max 1 `limited_data` film per `"Because you liked…"` row placed last, single-line horizontal rows).
+  - Page 7 & 8: `/my-list` (tabs `Liked · N` / `Disliked · N`, `sort=recent|title`, paging, undo toast) and `/not-interested` (row list, `Undo`, `Clear all` with confirmation).
+  - Page 9: `/about` (plain-English overview, recommendation explanation matching actual code, `Mature` and `Family & animation` labels, privacy details, `DELETE /me` account deletion with Cancel-first confirmation, TMDB attribution + `PROJECT_STATUS_NOTE`). Linked from Menu and Footer on every page.
+- **Account deletion (`DELETE /me`):** Deletes all `user_film_feedback` rows via the user's JWT and deletes the Supabase Auth user via `/auth/v1/admin/users/{user_id}` using `SUPABASE_SERVICE_ROLE_KEY`, returning `204`.
+- **TMDB logo placeholder:** Automatic download from `themoviedb.org` returned HTTP 403; `AboutPage.jsx` tries `/tmdb-logo.svg` and shows a clearly marked placeholder asking to place the official file at `web/public/tmdb-logo.svg`.

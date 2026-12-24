@@ -9,7 +9,7 @@ import re
 import time
 import unicodedata
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 import pandas as pd
@@ -806,6 +806,17 @@ def delete_my_feedback(
     except RuntimeError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     return {"deleted": True, "tmdb_id": tmdb_id}
+
+
+@app.delete("/me", status_code=204)
+def delete_my_account(user: dict = Depends(get_current_user)) -> Response:
+    """Delete the signed-in user's feedback rows and Supabase Auth account, returning 204."""
+    try:
+        feedback_store.delete_all_feedback(user["user_id"], user["token"])
+        feedback_store.delete_auth_user(user["user_id"])
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    return Response(status_code=204)
 
 
 def _onboarding_item(entry: dict) -> dict:

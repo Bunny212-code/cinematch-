@@ -4,6 +4,7 @@ import Footer from "./components/Footer";
 import MenuPill from "./components/MenuPill";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { subscribeSlowServer } from "./lib/api";
+import AboutPage from "./pages/AboutPage";
 import BrowsePage from "./pages/BrowsePage";
 import FilmPage from "./pages/FilmPage";
 import ForYouPage from "./pages/ForYouPage";
@@ -65,6 +66,7 @@ function AppShell() {
           <Route path="/onboarding" element={<OnboardingPage />} />
           <Route path="/my-list" element={<MyListPage />} />
           <Route path="/not-interested" element={<NotInterestedPage />} />
+          <Route path="/about" element={<AboutPage />} />
           <Route path="/signin" element={<SignInPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
