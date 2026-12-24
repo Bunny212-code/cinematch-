@@ -130,7 +130,7 @@ export default function OnboardingPage() {
 
   function handleSkip() {
     markOnboardingDone();
-    navigate("/browse", { replace: true });
+    navigate("/", { replace: true });
   }
 
   async function handleContinue() {
@@ -146,7 +146,7 @@ export default function OnboardingPage() {
       await postOnboarding(session.access_token, selectedIds);
       markOnboardingDone();
       await refreshFeedback();
-      navigate("/browse", { replace: true });
+      navigate("/", { replace: true });
     } catch (err) {
       setError(err.message || "Could not save your picks. Please try again.");
       setSaving(false);
@@ -158,9 +158,9 @@ export default function OnboardingPage() {
   const canContinue = count >= MIN_PICKS && !saving;
 
   return (
-    <main className="mx-auto min-h-screen max-w-6xl overflow-x-hidden px-3.5 pb-32 pt-20 sm:px-8 sm:pt-24">
+    <main className="mx-auto min-h-screen max-w-6xl overflow-x-hidden px-3.5 pb-40 pt-20 sm:px-8 sm:pb-36 sm:pt-24">
       <span className="inline-block rounded-full border border-white/15 bg-black/30 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-[#b9b2a5]">
-        Step 1 of 2
+        Getting started
       </span>
 
       <h1 className="font-display mt-3 text-4xl leading-tight text-[#f4f1ea] sm:text-5xl lg:text-6xl">

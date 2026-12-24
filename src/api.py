@@ -823,7 +823,7 @@ def get_onboarding_films(
                 break
         return {"items": selected, "total": len(selected)}
 
-    # Default curated mix: 36 well-known films across languages, genres, and decades (no same-franchise duplicates)
+    # Default curated mix: 36 well-known films round-robin interleaved across languages
     quotas = [
         ("en", 10),
         ("te", 5),
@@ -836,15 +836,15 @@ def get_onboarding_films(
         ("it", 1),
         ("de", 1),
     ]
-    selected = []
-    seen_ids: set[int] = set()
-    seen_franchises: set[str] = set()
     by_lang: dict[str, list[dict]] = {}
     for entry in pool:
         by_lang.setdefault(entry["language"], []).append(entry)
 
+    buckets: list[list[dict]] = []
+    seen_ids: set[int] = set()
+    seen_franchises: set[str] = set()
     for code, quota in quotas:
-        picked_for_lang = 0
+        bucket: list[dict] = []
         for entry in by_lang.get(code, []):
             tid = entry["tmdb_id"]
             fk = entry.get("_franchise_key") or f"id:{tid}"
@@ -852,10 +852,19 @@ def get_onboarding_films(
                 continue
             seen_ids.add(tid)
             seen_franchises.add(fk)
-            selected.append(_onboarding_item(entry))
-            picked_for_lang += 1
-            if picked_for_lang >= quota:
+            bucket.append(_onboarding_item(entry))
+            if len(bucket) >= quota:
                 break
+        if bucket:
+            buckets.append(bucket)
+
+    # Interleave so the very first screen shows a global mix of languages
+    selected = []
+    max_len = max((len(b) for b in buckets), default=0)
+    for i in range(max_len):
+        for b in buckets:
+            if i < len(b):
+                selected.append(b[i])
 
     return {"items": selected, "total": len(selected)}
 
@@ -915,4 +924,224 @@ def save_onboarding_picks(
         "saved": saved,
         "skipped_existing": skipped_existing,
         "total_requested": len(unique_ids),
+    }
+
+
+LANG_DISPLAY_NAMES = {
+    "en": "English",
+    "hi": "Hindi",
+    "te": "Telugu",
+    "ta": "Tamil",
+    "ml": "Malayalam",
+    "kn": "Kannada",
+    "bn": "Bengali",
+    "mr": "Marathi",
+    "ko": "Korean",
+    "ja": "Japanese",
+    "zh": "Chinese",
+    "fr": "French",
+    "es": "Spanish",
+    "it": "Italian",
+    "de": "German",
+    "pt": "Portuguese",
+    "ru": "Russian",
+    "tr": "Turkish",
+    "th": "Thai",
+    "id": "Indonesian",
+    "sv": "Swedish",
+    "pl": "Polish",
+}
+
+CONFIDENCE_RANK = {"high": 3, "medium": 2, "low": 1}
+
+
+def _for_you_item_from_entry(entry: dict) -> dict:
+    return {
+        "id": entry["tmdb_id"],
+        "tmdb_id": entry["tmdb_id"],
+        "title": entry["title"],
+        "year": entry["year"],
+        "language": entry["language"],
+        "poster_url": entry["poster_url"],
+        "limited_data": entry["limited_data"],
+    }
+
+
+def _for_you_item_from_rec(rec: dict) -> dict:
+    tid = int(rec["tmdb_id"])
+    details = _state["film_details_by_id"].get(tid, {})
+    poster_path = details.get("_poster_path", "")
+    return {
+        "id": tid,
+        "tmdb_id": tid,
+        "title": rec["title"],
+        "year": rec["year"],
+        "language": rec["language"],
+        "poster_url": f"{POSTER_THUMB_BASE_URL}{poster_path}" if poster_path else None,
+        "limited_data": bool(rec.get("limited_data", False)),
+    }
+
+
+def _build_popular_for_you_rows(exclude_ids: set[int]) -> list[dict]:
+    """Build signed-out / no-likes popular rows with zero duplicates across the page."""
+    placed = set(exclude_ids)
+
+    def take(title: str, predicate, limit: int = 12) -> dict | None:
+        items = []
+        for entry in _state["search_index"]:
+            tid = entry["tmdb_id"]
+            if tid in placed or not predicate(entry):
+                continue
+            placed.add(tid)
+            items.append(_for_you_item_from_entry(entry))
+            if len(items) >= limit:
+                break
+        if not items:
+            return None
+        return {"title": title, "items": items}
+
+    rows = [
+        take("Popular worldwide", lambda _e: True, 12),
+        take("Popular in Telugu", lambda e: e["language"] == "te", 12),
+        take("Popular in Hindi", lambda e: e["language"] == "hi", 12),
+        take("Top Animated", lambda e: "animation" in e["_genres_lower"], 12),
+    ]
+    return [r for r in rows if r is not None]
+
+
+@app.get("/for-you/popular")
+def get_for_you_popular() -> dict:
+    """Signed-out version of For you with popular diverse rows and zero duplicates."""
+    return {
+        "top_pick": None,
+        "rows": _build_popular_for_you_rows(set()),
+        "message": "Pick a few films you love to personalise this page",
+        "needs_onboarding": True,
+    }
+
+
+@app.get("/me/for-you")
+def get_my_for_you(user: dict = Depends(get_current_user)) -> dict:
+    """Personalized For you page: top pick, 'Because you liked X' rows, and 'Popular in <lang>'."""
+    try:
+        rows_raw = feedback_store.list_feedback(user["user_id"], user["token"])
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    rows_raw.sort(key=lambda r: str(r.get("created_at") or ""), reverse=True)
+    exclude_all = {int(r["tmdb_id"]) for r in rows_raw}
+    like_ids = [
+        int(r["tmdb_id"])
+        for r in rows_raw
+        if r.get("status") == "like" and int(r["tmdb_id"]) in _state["film_details_by_id"]
+    ]
+
+    if not like_ids:
+        return {
+            "top_pick": None,
+            "rows": _build_popular_for_you_rows(exclude_all),
+            "message": "Pick a few films you love to personalise this page",
+            "needs_onboarding": True,
+        }
+
+    # Use up to 4 most recent likes for "Because you liked X" rows
+    recent_likes = like_ids[:4]
+    raw_rec_lists: list[tuple[int, str, list[dict]]] = []
+    appearance_count: dict[int, int] = {}
+    best_meta_by_id: dict[int, tuple[int, str, dict]] = {}
+
+    for lid in recent_likes:
+        like_title = _state["film_details_by_id"][lid]["title"]
+        recs, _, _, _ = recommend(lid, n=12, exclude_ids=exclude_all)
+        raw_rec_lists.append((lid, like_title, recs))
+        for item in recs:
+            tid = int(item["tmdb_id"])
+            if tid in exclude_all:
+                continue
+            appearance_count[tid] = appearance_count.get(tid, 0) + 1
+            conf_score = CONFIDENCE_RANK.get(item.get("confidence", "low"), 1)
+            prev = best_meta_by_id.get(tid)
+            if prev is None or conf_score > prev[0]:
+                best_meta_by_id[tid] = (conf_score, like_title, item)
+
+    # Choose single best top_pick: prefer appearing in >1 row, then higher confidence
+    top_pick: dict | None = None
+    placed_ids = set(exclude_all)
+    if best_meta_by_id:
+        ranked_ids = sorted(
+            best_meta_by_id.keys(),
+            key=lambda tid: (appearance_count.get(tid, 0), best_meta_by_id[tid][0]),
+            reverse=True,
+        )
+        tp_id = ranked_ids[0]
+        _, tp_like_title, tp_rec = best_meta_by_id[tp_id]
+        details = _state["film_details_by_id"].get(tp_id, {})
+        top_pick = {
+            **_for_you_item_from_rec(tp_rec),
+            "because_title": tp_like_title,
+            "reason": tp_rec.get("reason", ""),
+            "backdrop_url": details.get("backdrop_url"),
+        }
+        placed_ids.add(tp_id)
+
+    # Build deduplicated "Because you liked X" rows; skip rows with fewer than 6 films
+    out_rows: list[dict] = []
+    for _lid, like_title, recs in raw_rec_lists:
+        row_items: list[dict] = []
+        for item in recs:
+            tid = int(item["tmdb_id"])
+            if tid in placed_ids:
+                continue
+            row_items.append(_for_you_item_from_rec(item))
+            if len(row_items) >= 12:
+                break
+        if len(row_items) >= 6:
+            for it in row_items:
+                placed_ids.add(it["tmdb_id"])
+            out_rows.append(
+                {
+                    "title": f"Because you liked {like_title}",
+                    "items": row_items,
+                }
+            )
+
+    # Add one "Popular in <language>" row for the most common language among the user's likes
+    like_lang_counts: dict[str, int] = {}
+    for lid in like_ids:
+        lang = _state["film_details_by_id"][lid].get("language", "")
+        if lang:
+            like_lang_counts[lang] = like_lang_counts.get(lang, 0) + 1
+    if like_lang_counts:
+        top_lang = max(like_lang_counts.items(), key=lambda x: x[1])[0]
+        lang_name = LANG_DISPLAY_NAMES.get(top_lang, top_lang.upper())
+        pop_items: list[dict] = []
+        for entry in _state["search_index"]:
+            tid = entry["tmdb_id"]
+            if tid in placed_ids or entry["language"] != top_lang:
+                continue
+            placed_ids.add(tid)
+            pop_items.append(_for_you_item_from_entry(entry))
+            if len(pop_items) >= 12:
+                break
+        if pop_items:
+            out_rows.append(
+                {
+                    "title": f"Popular in {lang_name}",
+                    "items": pop_items,
+                }
+            )
+
+    if top_pick is None and not out_rows:
+        return {
+            "top_pick": None,
+            "rows": [],
+            "message": "You've rated everything we could suggest for now. Explore Browse to discover more.",
+            "needs_onboarding": False,
+        }
+
+    return {
+        "top_pick": top_pick,
+        "rows": out_rows,
+        "message": None,
+        "needs_onboarding": False,
     }

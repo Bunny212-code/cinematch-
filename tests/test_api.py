@@ -661,3 +661,86 @@ def test_post_me_onboarding_validation_duplicates_and_preserves_existing(client,
     )
     assert res2.status_code == 200
     assert res2.json()["saved"] == []
+
+
+def test_for_you_popular_signed_out_and_no_duplicates(client):
+    res = client.get("/for-you/popular")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["top_pick"] is None
+    assert data["needs_onboarding"] is True
+    assert "personalise" in data["message"].lower()
+    row_titles = [r["title"] for r in data["rows"]]
+    assert "Popular worldwide" in row_titles
+    assert "Popular in Telugu" in row_titles
+    assert "Popular in Hindi" in row_titles
+    assert "Top Animated" in row_titles
+    seen = set()
+    for row in data["rows"]:
+        assert len(row["items"]) > 0
+        for item in row["items"]:
+            assert item["id"] not in seen
+            seen.add(item["id"])
+            assert "poster_url" in item and "limited_data" in item
+
+
+def test_me_for_you_auth_likes_dedup_and_hidden_items(client, monkeypatch):
+    import src.api as api_mod
+
+    store = _InMemoryFeedbackStore()
+    monkeypatch.setattr(api_mod, "feedback_store", store)
+    monkeypatch.setattr(
+        api_mod,
+        "verify_supabase_token",
+        lambda tok: {"user_id": "fy-user", "email": "fy@example.com"} if tok == "tok-fy" else None,
+    )
+    hdr = {"Authorization": "Bearer tok-fy"}
+
+    # Signed-out / bad token -> 401
+    assert client.get("/me/for-you").status_code == 401
+    assert client.get("/me/for-you", headers={"Authorization": "Bearer bad"}).status_code == 401
+
+    # No likes -> popular fallback + message
+    empty = client.get("/me/for-you", headers=hdr).json()
+    assert empty["top_pick"] is None
+    assert empty["needs_onboarding"] is True
+    assert len(empty["rows"]) >= 3
+
+    # 1 like (Interstellar = 157336)
+    store.set_feedback("fy-user", "tok-fy", 157336, "like")
+    one = client.get("/me/for-you", headers=hdr).json()
+    assert one["top_pick"] is not None
+    assert one["needs_onboarding"] is False
+    seen = {one["top_pick"]["id"]}
+    for r in one["rows"]:
+        for it in r["items"]:
+            assert it["id"] not in seen, f"Duplicate item on For you page: {it['title']}"
+            seen.add(it["id"])
+    assert 157336 not in seen
+
+    # Hide top_pick -> it must vanish immediately on next fetch
+    hidden_id = one["top_pick"]["id"]
+    store.set_feedback("fy-user", "tok-fy", hidden_id, "not_interested")
+    after_hide = client.get("/me/for-you", headers=hdr).json()
+    all_after = {after_hide["top_pick"]["id"]} if after_hide["top_pick"] else set()
+    for r in after_hide["rows"]:
+        all_after.update(it["id"] for it in r["items"])
+    assert hidden_id not in all_after
+
+    # 6 likes across languages (4 Telugu + 2 English) -> Popular in Telugu row & no duplicates
+    for idx, tid in enumerate([579974, 256040, 350312, 148265, 27205, 862]):
+        store.rows[("fy-user", tid)] = {
+            "tmdb_id": tid,
+            "status": "like",
+            "created_at": f"2026-12-24T10:0{idx}:00Z",
+        }
+    six = client.get("/me/for-you", headers=hdr).json()
+    assert any(r["title"] == "Popular in Telugu" for r in six["rows"])
+    seen_six = {six["top_pick"]["id"]} if six["top_pick"] else set()
+    for r in six["rows"]:
+        for it in r["items"]:
+            assert it["id"] not in seen_six
+            seen_six.add(it["id"])
+    # None of the user's liked or hidden films may appear
+    for blocked in (157336, hidden_id, 579974, 256040, 350312, 148265, 27205, 862):
+        assert blocked not in seen_six

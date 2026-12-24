@@ -236,3 +236,22 @@ export async function postOnboarding(accessToken, tmdbIds) {
   }
   return res.json();
 }
+
+export async function getForYouPopular(signal) {
+  const res = await apiFetch(`${API_BASE}/for-you/popular`, { signal });
+  if (!res.ok) {
+    throw new Error(await readApiError(res, "Could not load recommendations"));
+  }
+  return res.json();
+}
+
+export async function getMyForYou(accessToken, signal) {
+  const res = await apiFetch(`${API_BASE}/me/for-you`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+    signal,
+  });
+  if (!res.ok) {
+    throw new Error(await readApiError(res, "Could not load your recommendations"));
+  }
+  return res.json();
+}

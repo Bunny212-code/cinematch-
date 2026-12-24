@@ -3,12 +3,12 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const MENU_ITEMS = [
+  { label: "For you", to: "/", ready: true },
   { label: "Film", to: "/film/157336", ready: true },
   { label: "Search", to: "/search", ready: true },
   { label: "Browse films", to: "/browse", ready: true },
   { label: "Pick your favourites", to: "/onboarding", ready: true },
   { label: "Sign in", to: "/signin", ready: true, hideWhenSignedIn: true },
-  { label: "For you", to: null, ready: false },
   { label: "My list", to: null, ready: false },
   { label: "Not interested", to: null, ready: false },
   { label: "About", to: null, ready: false },
