@@ -110,7 +110,7 @@ Exit check: deployed site that works end to end (all 9 pages complete; place off
 
 ### Phase 5: Evaluation report
 
-1. [x] Offline metrics: label-free metrics, coverage, Gini, diversity, hub-film analysis, `HUBNESS_FIX` flag (kept `False`), and bootstrap CIs (`docs/eval/phase5_task1.md`). Recall@K/NDCG deferred until ≥30 labelled queries exist.
+1. [x] Offline metrics: label-free metrics, coverage, Gini, diversity, hub-film analysis, `HUBNESS_FIX` and penalty-only `HUBNESS_PENALTY` flags (kept off by default), and bootstrap CIs (`docs/eval/phase5_task1.md`, `docs/eval/hub_followup.md`). Recall@K/NDCG deferred until ≥30 labelled queries exist.
 2. [ ] Human review of a sample of recommendations.
 3. [ ] Write the report with results against agreed targets.
 

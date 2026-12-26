@@ -135,6 +135,10 @@ INDIAN_SAME_LANGUAGE_FIRST = False
 INDIAN_SAME_LANG_FIRST_MIN_SIM = 0.30
 HUBNESS_FIX = False
 HUBNESS_NEIGHBORS = 10
+HUBNESS_PENALTY = 0.0
+SHRUNK_LANG_PERCENTILE = False
+SHRUNK_LANG_MIN_POOL = 100
+SHRUNK_LANG_PRIOR_M = 100.0
 
 # Refinement feature flags (Step 1) — V3 (A+B+C) selected as default
 FAMILY_PG13_ANIMATION_OK = True
@@ -163,6 +167,8 @@ DEFAULT_ANIMATION_PENALTY_ENABLED = ANIMATION_PENALTY_ENABLED
 DEFAULT_RERANK_ENABLED = RERANK_ENABLED
 DEFAULT_INDIAN_SAME_LANGUAGE_FIRST = INDIAN_SAME_LANGUAGE_FIRST
 DEFAULT_HUBNESS_FIX = HUBNESS_FIX
+DEFAULT_HUBNESS_PENALTY = HUBNESS_PENALTY
+DEFAULT_SHRUNK_LANG_PERCENTILE = SHRUNK_LANG_PERCENTILE
 
 
 def get_ranking_settings_key() -> tuple:
@@ -191,6 +197,8 @@ def get_ranking_settings_key() -> tuple:
         INDIAN_SAME_LANG_FIRST_MIN_SIM,
         DEFAULT_HUBNESS_FIX,
         HUBNESS_NEIGHBORS,
+        DEFAULT_HUBNESS_PENALTY,
+        DEFAULT_SHRUNK_LANG_PERCENTILE,
     )
 
 
@@ -281,6 +289,26 @@ def load_catalog(
         df["low_votes"], np.minimum(rated_blended, LOW_VOTES_QUALITY_CAP), rated_blended
     )
 
+    # Shrunk within-language percentile toward global percentile for small language pools (< 100 films)
+    lang_counts = df.groupby("original_language")["tmdb_id"].transform("count")
+    global_vote_pct = df["_vote_num"].rank(pct=True)
+    global_rating_pct = df["_shrunk_rating"].rank(pct=True)
+    w_lang = lang_counts / (lang_counts + SHRUNK_LANG_PRIOR_M)
+    small_pool = lang_counts < SHRUNK_LANG_MIN_POOL
+    shrunk_vote_pct = np.where(
+        small_pool, w_lang * pct_rank + (1.0 - w_lang) * global_vote_pct, pct_rank
+    )
+    shrunk_rating_pct = np.where(
+        small_pool, w_lang * rating_pct + (1.0 - w_lang) * global_rating_pct, rating_pct
+    )
+    pop_shrunk = QUALITY_PCT_WEIGHT * shrunk_vote_pct + QUALITY_LOG_WEIGHT * log_quality
+    rated_shrunk = 0.5 * shrunk_rating_pct + 0.5 * pop_shrunk
+    df["_quality_rated_shrunk"] = np.where(
+        df["low_votes"], np.minimum(rated_shrunk, LOW_VOTES_QUALITY_CAP), rated_shrunk
+    )
+    df["_rating_pct"] = rating_pct
+    df["_lang_count"] = lang_counts
+
     df["_colon_prefix"] = df["title"].fillna("").astype(str).map(
         lambda t: t.split(":", 1)[0].strip().lower()
     )
@@ -324,6 +352,11 @@ def load_catalog(
                 "quality_v3": float(row["_quality_v3"]),
                 "quality_part_b": float(row["_quality_part_b"]),
                 "quality_rated": float(row["_quality_rated"]),
+                "quality_rated_shrunk": float(row["_quality_rated_shrunk"]),
+                "vote_count": int(row["_vote_num"]),
+                "shrunk_rating": float(row["_shrunk_rating"]),
+                "rating_pct": float(row["_rating_pct"]),
+                "lang_count": int(row["_lang_count"]),
                 "colon_prefix": str(row["_colon_prefix"]),
                 "genres_set": row["_genres_set"],
                 "directors_set": row["_directors_set"],
@@ -641,6 +674,10 @@ def _collect_candidates(
     fallback: bool = False,
     remake_groups: dict[int, set[str]] | None = None,
     animation_penalty_enabled: bool = DEFAULT_ANIMATION_PENALTY_ENABLED,
+    shrunk_lang_percentile: bool = DEFAULT_SHRUNK_LANG_PERCENTILE,
+    hubness_penalty: float = DEFAULT_HUBNESS_PENALTY,
+    hub_r: np.ndarray | None = None,
+    hub_median_r: float = 0.0,
 ) -> tuple[list[dict], list[dict], list[dict]]:
     """Collect candidates, same_franchise, and other_versions for one pass."""
     q_titles = q_rec["norm_titles"]
@@ -666,10 +703,12 @@ def _collect_candidates(
 
         sim = float(sims[idx])
         if rating_in_quality:
-            quality = c_rec["quality_rated"]
+            quality = c_rec["quality_rated_shrunk"] if shrunk_lang_percentile else c_rec["quality_rated"]
         else:
             quality = c_rec["quality_part_b"] if use_part_b else c_rec["quality_v3"]
         score = SIMILARITY_WEIGHT * sim + quality_weight * quality
+        if hubness_penalty > 0.0 and hub_r is not None:
+            score -= hubness_penalty * max(0.0, float(hub_r[idx]) - hub_median_r)
 
         c_year = c_rec["year"]
         if q_year is not None and c_year is not None and abs(c_year - q_year) > ERA_PENALTY_MAX_YEAR_DIFF:
@@ -776,6 +815,8 @@ def recommend(
     rerank_weights: tuple[float, float, float] | None = None,
     indian_same_language_first: bool = DEFAULT_INDIAN_SAME_LANGUAGE_FIRST,
     hubness_fix: bool = DEFAULT_HUBNESS_FIX,
+    hubness_penalty: float = DEFAULT_HUBNESS_PENALTY,
+    shrunk_lang_percentile: bool = DEFAULT_SHRUNK_LANG_PERCENTILE,
     relative_cutoff: float = DEFAULT_RELATIVE_CUTOFF,
     same_language_bonus: float = DEFAULT_SAME_LANGUAGE_BONUS,
     director_bonus: float = DEFAULT_DIRECTOR_BONUS,
@@ -798,9 +839,15 @@ def recommend(
 
     q_rec = records[q_idx]
     sims = embeddings @ embeddings[q_idx]
-    if hubness_fix:
+    hub_r: np.ndarray | None = None
+    hub_median_r = 0.0
+    if hubness_fix or hubness_penalty > 0.0:
         r_vec = get_hubness_neighborhood_means(str(embeddings_path), HUBNESS_NEIGHBORS)
-        sims = 2.0 * sims - r_vec
+        if hubness_fix:
+            sims = 2.0 * sims - r_vec
+        if hubness_penalty > 0.0:
+            hub_r = r_vec
+            hub_median_r = float(np.median(r_vec))
     kw_sims = (
         (tfidf_matrix @ tfidf_matrix[q_idx].T).toarray().ravel()
         if (rerank_enabled or keyword_weight > 0.0)
@@ -845,6 +892,10 @@ def recommend(
         fallback=False,
         remake_groups=remake_groups,
         animation_penalty_enabled=animation_penalty_enabled,
+        shrunk_lang_percentile=shrunk_lang_percentile,
+        hubness_penalty=hubness_penalty,
+        hub_r=hub_r,
+        hub_median_r=hub_median_r,
     )
 
     best_sim = max((c["similarity"] for c in candidates), default=0.0)
@@ -978,6 +1029,10 @@ def recommend(
             fallback=True,
             remake_groups=remake_groups,
             animation_penalty_enabled=animation_penalty_enabled,
+            shrunk_lang_percentile=shrunk_lang_percentile,
+            hubness_penalty=hubness_penalty,
+            hub_r=hub_r,
+            hub_median_r=hub_median_r,
         )
         if rerank_enabled and fb_candidates:
             fb_candidates = _rerank_top_k(
