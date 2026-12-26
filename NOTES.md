@@ -292,3 +292,16 @@
   - Page 9: `/about` (plain-English overview, recommendation explanation matching actual code, `Mature` and `Family & animation` labels, privacy details, `DELETE /me` account deletion with Cancel-first confirmation, TMDB attribution + `PROJECT_STATUS_NOTE`). Linked from Menu and Footer on every page.
 - **Account deletion (`DELETE /me`):** Deletes all `user_film_feedback` rows via the user's JWT and deletes the Supabase Auth user via `/auth/v1/admin/users/{user_id}` using `SUPABASE_SERVICE_ROLE_KEY`, returning `204`.
 - **TMDB logo placeholder:** Automatic download from `themoviedb.org` returned HTTP 403; `AboutPage.jsx` tries `/tmdb-logo.svg` and shows a clearly marked placeholder asking to place the official file at `web/public/tmdb-logo.svg`.
+
+## Phase 5, Task 1 — Offline Metrics & Hub-Film Analysis (`2026-12-26`)
+- **Targets locked first:** Committed `docs/eval/targets.md` (`4541825`) before computing any metrics.
+- **Full report:** Saved to `docs/eval/phase5_task1.md` (raw JSON in `docs/eval/phase5_task1_raw.json`, script `src/eval_phase5_task1.py`).
+- **Default results (label-free, 5,251 films):**
+  - Safety: `0` violations (**PASS**)
+  - Coverage: `4,407 / 5,251` (`83.93%`) vs `85%` target (**FAIL**)
+  - Hub concentration: *The Man from Nowhere* `472 / 5,251` (`8.99%`), `9` films > `3%` (**FAIL**)
+  - Low-vote share: `1,363 / 52,506` (`2.60%`) vs `4%` cap (**PASS**)
+  - Gini: `0.6617`; avg distinct genres/list: `5.72`; avg distinct languages/list: `3.98`; non-English same-language share: `38.41%`
+- **Human-marked (`n=20` films):** App P@5 `76.77%` (`76/99`, 95% CI `65.66%–87.00%`) vs baseline `64.65%` (`64/99`, 95% CI `52.00%–76.53%`), lead `+12.12` pts (95% CI `-3.00` to `+28.28` pts). Gold set (`n=10`): `17/35` (`48.57%`, 95% CI `32.50%–65.38%`). Recall@K and NDCG: **not computed** (`< 30` labelled queries).
+- **Hub cause:** `QUALITY_WEIGHT = 0.15` is the dominant driver (*The Man from Nowhere* `472 → 173`, *Pulp Fiction* `222 → 42`, *Drishyam* `165 → 41` at `QUALITY_WEIGHT = 0`). `SAME_LANGUAGE_BONUS = 0` slightly increases many cross-language hubs.
+- **`HUBNESS_FIX = False` kept by default:** With `HUBNESS_FIX = True` (`2 × sim − r_c`), coverage jumps to `97.35%`, top hub drops to `2.80%`, and Gini drops to `0.4319`, **but** low-vote share rises to `4.82%` (**fails** `4%` cap), `< 5` rec lists jump `0 → 72`, gold hits drop `17 → 15`, and `59/76` marked-good stay (`9/23` marked-bad removed).

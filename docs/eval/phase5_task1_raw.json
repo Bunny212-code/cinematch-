@@ -1,0 +1,1763 @@
+{
+  "step1_default": {
+    "label": "default",
+    "metric_type": "label-free",
+    "total_films": 5251,
+    "covered_films": 4407,
+    "coverage_pct": 83.93,
+    "gini": 0.6617,
+    "avg_distinct_genres_per_list": 5.72,
+    "avg_distinct_languages_per_list": 3.98,
+    "low_votes_slots": 1363,
+    "total_rec_slots": 52506,
+    "low_votes_pct": 2.6,
+    "non_en_same_lang_pct": 38.41,
+    "non_en_slots": 32506,
+    "non_en_same_lang_slots": 12486,
+    "avg_list_length": 10.0,
+    "fewer_than_5": 0,
+    "check_all": {
+      "self_recommendations": 0,
+      "audience_mismatches": 0,
+      "duplicate_ids": 0,
+      "franchise_cap_violations": 0,
+      "weak_metadata_violations": 0,
+      "total_violations": 0
+    },
+    "never_by_language": {
+      "bn": {
+        "never_recommended": 17,
+        "catalog_count": 53,
+        "never_pct": 32.08
+      },
+      "de": {
+        "never_recommended": 30,
+        "catalog_count": 180,
+        "never_pct": 16.67
+      },
+      "en": {
+        "never_recommended": 264,
+        "catalog_count": 2000,
+        "never_pct": 13.2
+      },
+      "es": {
+        "never_recommended": 20,
+        "catalog_count": 180,
+        "never_pct": 11.11
+      },
+      "fr": {
+        "never_recommended": 24,
+        "catalog_count": 180,
+        "never_pct": 13.33
+      },
+      "hi": {
+        "never_recommended": 32,
+        "catalog_count": 180,
+        "never_pct": 17.78
+      },
+      "id": {
+        "never_recommended": 30,
+        "catalog_count": 104,
+        "never_pct": 28.85
+      },
+      "it": {
+        "never_recommended": 23,
+        "catalog_count": 180,
+        "never_pct": 12.78
+      },
+      "ja": {
+        "never_recommended": 23,
+        "catalog_count": 180,
+        "never_pct": 12.78
+      },
+      "kn": {
+        "never_recommended": 11,
+        "catalog_count": 29,
+        "never_pct": 37.93
+      },
+      "ko": {
+        "never_recommended": 17,
+        "catalog_count": 179,
+        "never_pct": 9.5
+      },
+      "ml": {
+        "never_recommended": 61,
+        "catalog_count": 180,
+        "never_pct": 33.89
+      },
+      "mr": {
+        "never_recommended": 2,
+        "catalog_count": 8,
+        "never_pct": 25.0
+      },
+      "pl": {
+        "never_recommended": 38,
+        "catalog_count": 180,
+        "never_pct": 21.11
+      },
+      "pt": {
+        "never_recommended": 34,
+        "catalog_count": 180,
+        "never_pct": 18.89
+      },
+      "ru": {
+        "never_recommended": 32,
+        "catalog_count": 180,
+        "never_pct": 17.78
+      },
+      "sv": {
+        "never_recommended": 32,
+        "catalog_count": 180,
+        "never_pct": 17.78
+      },
+      "ta": {
+        "never_recommended": 29,
+        "catalog_count": 180,
+        "never_pct": 16.11
+      },
+      "te": {
+        "never_recommended": 41,
+        "catalog_count": 180,
+        "never_pct": 22.78
+      },
+      "th": {
+        "never_recommended": 35,
+        "catalog_count": 179,
+        "never_pct": 19.55
+      },
+      "tr": {
+        "never_recommended": 30,
+        "catalog_count": 179,
+        "never_pct": 16.76
+      },
+      "zh": {
+        "never_recommended": 19,
+        "catalog_count": 180,
+        "never_pct": 10.56
+      }
+    },
+    "language_mix": {
+      "en": {
+        "catalog_pct": 38.09,
+        "rec_pct": 40.03,
+        "rec_slots": 21018
+      },
+      "de": {
+        "catalog_pct": 3.43,
+        "rec_pct": 2.71,
+        "rec_slots": 1421
+      },
+      "es": {
+        "catalog_pct": 3.43,
+        "rec_pct": 3.64,
+        "rec_slots": 1911
+      },
+      "fr": {
+        "catalog_pct": 3.43,
+        "rec_pct": 3.17,
+        "rec_slots": 1666
+      },
+      "hi": {
+        "catalog_pct": 3.43,
+        "rec_pct": 4.53,
+        "rec_slots": 2381
+      },
+      "it": {
+        "catalog_pct": 3.43,
+        "rec_pct": 3.58,
+        "rec_slots": 1878
+      },
+      "ja": {
+        "catalog_pct": 3.43,
+        "rec_pct": 3.4,
+        "rec_slots": 1784
+      },
+      "ml": {
+        "catalog_pct": 3.43,
+        "rec_pct": 2.39,
+        "rec_slots": 1256
+      },
+      "pl": {
+        "catalog_pct": 3.43,
+        "rec_pct": 1.93,
+        "rec_slots": 1013
+      },
+      "pt": {
+        "catalog_pct": 3.43,
+        "rec_pct": 2.96,
+        "rec_slots": 1554
+      },
+      "ru": {
+        "catalog_pct": 3.43,
+        "rec_pct": 2.24,
+        "rec_slots": 1176
+      },
+      "sv": {
+        "catalog_pct": 3.43,
+        "rec_pct": 2.83,
+        "rec_slots": 1487
+      },
+      "ta": {
+        "catalog_pct": 3.43,
+        "rec_pct": 3.81,
+        "rec_slots": 1999
+      },
+      "te": {
+        "catalog_pct": 3.43,
+        "rec_pct": 3.56,
+        "rec_slots": 1869
+      },
+      "zh": {
+        "catalog_pct": 3.43,
+        "rec_pct": 4.0,
+        "rec_slots": 2102
+      },
+      "ko": {
+        "catalog_pct": 3.41,
+        "rec_pct": 5.03,
+        "rec_slots": 2640
+      },
+      "th": {
+        "catalog_pct": 3.41,
+        "rec_pct": 2.91,
+        "rec_slots": 1529
+      },
+      "tr": {
+        "catalog_pct": 3.41,
+        "rec_pct": 3.71,
+        "rec_slots": 1949
+      },
+      "id": {
+        "catalog_pct": 1.98,
+        "rec_pct": 2.29,
+        "rec_slots": 1200
+      },
+      "bn": {
+        "catalog_pct": 1.01,
+        "rec_pct": 0.41,
+        "rec_slots": 213
+      },
+      "kn": {
+        "catalog_pct": 0.55,
+        "rec_pct": 0.37,
+        "rec_slots": 193
+      },
+      "mr": {
+        "catalog_pct": 0.15,
+        "rec_pct": 0.51,
+        "rec_slots": 267
+      }
+    },
+    "top_20_hubs": [
+      {
+        "tmdb_id": 51608,
+        "title": "The Man from Nowhere",
+        "language": "ko",
+        "genres": [
+          "Action",
+          "Crime",
+          "Thriller"
+        ],
+        "lists": 472,
+        "lists_pct": 8.99
+      },
+      {
+        "tmdb_id": 383367,
+        "title": "Sairat",
+        "language": "mr",
+        "genres": [
+          "Drama",
+          "Romance"
+        ],
+        "lists": 232,
+        "lists_pct": 4.42
+      },
+      {
+        "tmdb_id": 680,
+        "title": "Pulp Fiction",
+        "language": "en",
+        "genres": [
+          "Comedy",
+          "Crime",
+          "Thriller"
+        ],
+        "lists": 222,
+        "lists_pct": 4.23
+      },
+      {
+        "tmdb_id": 11423,
+        "title": "Memories of Murder",
+        "language": "ko",
+        "genres": [
+          "Crime",
+          "Drama",
+          "Thriller"
+        ],
+        "lists": 193,
+        "lists_pct": 3.68
+      },
+      {
+        "tmdb_id": 1068452,
+        "title": "Hi Nanna",
+        "language": "te",
+        "genres": [
+          "Drama",
+          "Family",
+          "Romance"
+        ],
+        "lists": 172,
+        "lists_pct": 3.28
+      },
+      {
+        "tmdb_id": 352173,
+        "title": "Drishyam",
+        "language": "hi",
+        "genres": [
+          "Crime",
+          "Thriller"
+        ],
+        "lists": 165,
+        "lists_pct": 3.14
+      },
+      {
+        "tmdb_id": 1134433,
+        "title": "Death Whisperer",
+        "language": "th",
+        "genres": [
+          "Horror",
+          "Thriller"
+        ],
+        "lists": 162,
+        "lists_pct": 3.09
+      },
+      {
+        "tmdb_id": 19404,
+        "title": "Dilwale Dulhania Le Jayenge",
+        "language": "hi",
+        "genres": [
+          "Comedy",
+          "Drama",
+          "Romance"
+        ],
+        "lists": 160,
+        "lists_pct": 3.05
+      },
+      {
+        "tmdb_id": 11807,
+        "title": "Jab We Met",
+        "language": "hi",
+        "genres": [
+          "Comedy",
+          "Drama",
+          "Romance"
+        ],
+        "lists": 158,
+        "lists_pct": 3.01
+      },
+      {
+        "tmdb_id": 449992,
+        "title": "The Night Comes For Us",
+        "language": "id",
+        "genres": [
+          "Action",
+          "Crime",
+          "Thriller"
+        ],
+        "lists": 156,
+        "lists_pct": 2.97
+      },
+      {
+        "tmdb_id": 148265,
+        "title": "Eega",
+        "language": "te",
+        "genres": [
+          "Action",
+          "Comedy",
+          "Fantasy",
+          "Romance"
+        ],
+        "lists": 150,
+        "lists_pct": 2.86
+      },
+      {
+        "tmdb_id": 348678,
+        "title": "A Man Called Ove",
+        "language": "sv",
+        "genres": [
+          "Comedy",
+          "Drama"
+        ],
+        "lists": 149,
+        "lists_pct": 2.84
+      },
+      {
+        "tmdb_id": 180299,
+        "title": "The Raid 2",
+        "language": "id",
+        "genres": [
+          "Action",
+          "Crime",
+          "Thriller"
+        ],
+        "lists": 142,
+        "lists_pct": 2.7
+      },
+      {
+        "tmdb_id": 1151949,
+        "title": "The Shadow Strays",
+        "language": "id",
+        "genres": [
+          "Action",
+          "Crime",
+          "Thriller"
+        ],
+        "lists": 140,
+        "lists_pct": 2.67
+      },
+      {
+        "tmdb_id": 493922,
+        "title": "Hereditary",
+        "language": "en",
+        "genres": [
+          "Horror",
+          "Mystery",
+          "Thriller"
+        ],
+        "lists": 134,
+        "lists_pct": 2.55
+      },
+      {
+        "tmdb_id": 629,
+        "title": "The Usual Suspects",
+        "language": "en",
+        "genres": [
+          "Crime",
+          "Drama",
+          "Thriller"
+        ],
+        "lists": 131,
+        "lists_pct": 2.49
+      },
+      {
+        "tmdb_id": 785534,
+        "title": "Paper Lives",
+        "language": "tr",
+        "genres": [
+          "Drama"
+        ],
+        "lists": 129,
+        "lists_pct": 2.46
+      },
+      {
+        "tmdb_id": 949,
+        "title": "Heat",
+        "language": "en",
+        "genres": [
+          "Action",
+          "Crime",
+          "Drama"
+        ],
+        "lists": 127,
+        "lists_pct": 2.42
+      },
+      {
+        "tmdb_id": 500,
+        "title": "Reservoir Dogs",
+        "language": "en",
+        "genres": [
+          "Crime",
+          "Thriller"
+        ],
+        "lists": 120,
+        "lists_pct": 2.29
+      },
+      {
+        "tmdb_id": 49018,
+        "title": "Insidious",
+        "language": "en",
+        "genres": [
+          "Horror",
+          "Thriller"
+        ],
+        "lists": 117,
+        "lists_pct": 2.23
+      }
+    ]
+  },
+  "step2_human_marked": {
+    "metric_type": "human-marked",
+    "labelled_queries": 20,
+    "recall_at_k": "not computed (fewer than 30 labelled queries with at least 5 labelled items each)",
+    "ndcg": "not computed (fewer than 30 labelled queries with at least 5 labelled items each)",
+    "groups": {
+      "ALL": {
+        "n_films": 20,
+        "sys_ok": 76,
+        "sys_n": 99,
+        "sys_p5": 0.7677,
+        "sys_ci95": [
+          0.6566,
+          0.87
+        ],
+        "base_ok": 64,
+        "base_n": 99,
+        "base_p5": 0.6465,
+        "base_ci95": [
+          0.52,
+          0.7653
+        ],
+        "diff_p5": 0.1212,
+        "diff_ci95": [
+          -0.03,
+          0.2828
+        ]
+      },
+      "English": {
+        "n_films": 17,
+        "sys_ok": 67,
+        "sys_n": 85,
+        "sys_p5": 0.7882,
+        "sys_ci95": [
+          0.6588,
+          0.8941
+        ],
+        "base_ok": 51,
+        "base_n": 84,
+        "base_p5": 0.6071,
+        "base_ci95": [
+          0.4699,
+          0.7381
+        ],
+        "diff_p5": 0.1811,
+        "diff_ci95": [
+          0.0158,
+          0.3525
+        ]
+      },
+      "South_Indian": {
+        "n_films": 3,
+        "sys_ok": 9,
+        "sys_n": 14,
+        "sys_p5": 0.6429,
+        "sys_ci95": [
+          0.5,
+          0.8
+        ],
+        "base_ok": 13,
+        "base_n": 15,
+        "base_p5": 0.8667,
+        "base_ci95": [
+          0.8,
+          1.0
+        ],
+        "diff_p5": -0.2238,
+        "diff_ci95": [
+          -0.4,
+          0.0
+        ]
+      }
+    },
+    "gold_set_default": {
+      "n_queries": 10,
+      "main_hits": 17,
+      "possible": 35,
+      "main_rate": 0.4857,
+      "main_ci95": [
+        0.325,
+        0.6538
+      ],
+      "all_hits": 17,
+      "all_rate": 0.4857,
+      "all_ci95": [
+        0.325,
+        0.6538
+      ]
+    }
+  },
+  "step3_hub_analysis": [
+    {
+      "tmdb_id": 51608,
+      "title": "The Man from Nowhere",
+      "language": "ko",
+      "genres": [
+        "Action",
+        "Crime",
+        "Thriller"
+      ],
+      "lists": 472,
+      "lists_pct": 8.99,
+      "query_language_share_pct": {
+        "en": 30.9,
+        "ko": 9.3,
+        "ta": 8.5,
+        "hi": 5.7
+      },
+      "query_genre_share_pct": {
+        "Thriller": 77.3,
+        "Action": 69.5,
+        "Crime": 62.5,
+        "Drama": 27.1
+      },
+      "lists_quality_weight_0": 173,
+      "lists_same_lang_bonus_0": 514
+    },
+    {
+      "tmdb_id": 383367,
+      "title": "Sairat",
+      "language": "mr",
+      "genres": [
+        "Drama",
+        "Romance"
+      ],
+      "lists": 232,
+      "lists_pct": 4.42,
+      "query_language_share_pct": {
+        "te": 23.7,
+        "ml": 20.3,
+        "hi": 17.7,
+        "ta": 10.3
+      },
+      "query_genre_share_pct": {
+        "Drama": 83.6,
+        "Romance": 72.0,
+        "Comedy": 34.5,
+        "Action": 18.1
+      },
+      "lists_quality_weight_0": 126,
+      "lists_same_lang_bonus_0": 244
+    },
+    {
+      "tmdb_id": 680,
+      "title": "Pulp Fiction",
+      "language": "en",
+      "genres": [
+        "Comedy",
+        "Crime",
+        "Thriller"
+      ],
+      "lists": 222,
+      "lists_pct": 4.23,
+      "query_language_share_pct": {
+        "en": 58.1,
+        "ta": 4.5,
+        "it": 4.1,
+        "es": 3.6
+      },
+      "query_genre_share_pct": {
+        "Crime": 73.0,
+        "Comedy": 57.7,
+        "Thriller": 45.0,
+        "Action": 37.8
+      },
+      "lists_quality_weight_0": 42,
+      "lists_same_lang_bonus_0": 242
+    },
+    {
+      "tmdb_id": 11423,
+      "title": "Memories of Murder",
+      "language": "ko",
+      "genres": [
+        "Crime",
+        "Drama",
+        "Thriller"
+      ],
+      "lists": 193,
+      "lists_pct": 3.68,
+      "query_language_share_pct": {
+        "ko": 36.3,
+        "en": 11.9,
+        "ml": 5.7,
+        "sv": 5.2
+      },
+      "query_genre_share_pct": {
+        "Thriller": 78.8,
+        "Crime": 65.3,
+        "Drama": 58.5,
+        "Action": 31.1
+      },
+      "lists_quality_weight_0": 61,
+      "lists_same_lang_bonus_0": 212
+    },
+    {
+      "tmdb_id": 1068452,
+      "title": "Hi Nanna",
+      "language": "te",
+      "genres": [
+        "Drama",
+        "Family",
+        "Romance"
+      ],
+      "lists": 172,
+      "lists_pct": 3.28,
+      "query_language_share_pct": {
+        "te": 12.8,
+        "en": 8.7,
+        "ml": 8.7,
+        "tr": 8.7
+      },
+      "query_genre_share_pct": {
+        "Drama": 77.3,
+        "Romance": 58.7,
+        "Comedy": 45.9,
+        "Family": 25.0
+      },
+      "lists_quality_weight_0": 49,
+      "lists_same_lang_bonus_0": 170
+    },
+    {
+      "tmdb_id": 352173,
+      "title": "Drishyam",
+      "language": "hi",
+      "genres": [
+        "Crime",
+        "Thriller"
+      ],
+      "lists": 165,
+      "lists_pct": 3.14,
+      "query_language_share_pct": {
+        "en": 23.6,
+        "ml": 13.3,
+        "ta": 10.9,
+        "hi": 9.7
+      },
+      "query_genre_share_pct": {
+        "Thriller": 90.9,
+        "Crime": 70.9,
+        "Drama": 30.9,
+        "Mystery": 26.1
+      },
+      "lists_quality_weight_0": 41,
+      "lists_same_lang_bonus_0": 163
+    },
+    {
+      "tmdb_id": 1134433,
+      "title": "Death Whisperer",
+      "language": "th",
+      "genres": [
+        "Horror",
+        "Thriller"
+      ],
+      "lists": 162,
+      "lists_pct": 3.09,
+      "query_language_share_pct": {
+        "en": 29.0,
+        "th": 21.6,
+        "id": 14.8,
+        "ko": 6.2
+      },
+      "query_genre_share_pct": {
+        "Horror": 96.3,
+        "Thriller": 69.1,
+        "Mystery": 13.0,
+        "Drama": 12.3
+      },
+      "lists_quality_weight_0": 58,
+      "lists_same_lang_bonus_0": 159
+    },
+    {
+      "tmdb_id": 19404,
+      "title": "Dilwale Dulhania Le Jayenge",
+      "language": "hi",
+      "genres": [
+        "Comedy",
+        "Drama",
+        "Romance"
+      ],
+      "lists": 160,
+      "lists_pct": 3.05,
+      "query_language_share_pct": {
+        "hi": 25.0,
+        "ml": 25.0,
+        "te": 22.5,
+        "ta": 8.1
+      },
+      "query_genre_share_pct": {
+        "Drama": 71.2,
+        "Comedy": 56.9,
+        "Romance": 56.2,
+        "Action": 18.1
+      },
+      "lists_quality_weight_0": 45,
+      "lists_same_lang_bonus_0": 159
+    },
+    {
+      "tmdb_id": 11807,
+      "title": "Jab We Met",
+      "language": "hi",
+      "genres": [
+        "Comedy",
+        "Drama",
+        "Romance"
+      ],
+      "lists": 158,
+      "lists_pct": 3.01,
+      "query_language_share_pct": {
+        "hi": 19.0,
+        "en": 12.0,
+        "te": 8.2,
+        "ta": 7.6
+      },
+      "query_genre_share_pct": {
+        "Romance": 88.6,
+        "Comedy": 78.5,
+        "Drama": 67.1,
+        "Action": 4.4
+      },
+      "lists_quality_weight_0": 75,
+      "lists_same_lang_bonus_0": 150
+    },
+    {
+      "tmdb_id": 449992,
+      "title": "The Night Comes For Us",
+      "language": "id",
+      "genres": [
+        "Action",
+        "Crime",
+        "Thriller"
+      ],
+      "lists": 156,
+      "lists_pct": 2.97,
+      "query_language_share_pct": {
+        "en": 32.1,
+        "ko": 10.3,
+        "id": 8.3,
+        "ta": 7.1
+      },
+      "query_genre_share_pct": {
+        "Action": 89.7,
+        "Thriller": 85.9,
+        "Crime": 64.7,
+        "Drama": 17.3
+      },
+      "lists_quality_weight_0": 50,
+      "lists_same_lang_bonus_0": 184
+    },
+    {
+      "tmdb_id": 148265,
+      "title": "Eega",
+      "language": "te",
+      "genres": [
+        "Action",
+        "Comedy",
+        "Fantasy",
+        "Romance"
+      ],
+      "lists": 150,
+      "lists_pct": 2.86,
+      "query_language_share_pct": {
+        "te": 32.7,
+        "ml": 18.7,
+        "ta": 11.3,
+        "hi": 8.0
+      },
+      "query_genre_share_pct": {
+        "Comedy": 66.0,
+        "Romance": 50.0,
+        "Action": 45.3,
+        "Drama": 37.3
+      },
+      "lists_quality_weight_0": 32,
+      "lists_same_lang_bonus_0": 142
+    },
+    {
+      "tmdb_id": 348678,
+      "title": "A Man Called Ove",
+      "language": "sv",
+      "genres": [
+        "Comedy",
+        "Drama"
+      ],
+      "lists": 149,
+      "lists_pct": 2.84,
+      "query_language_share_pct": {
+        "en": 20.1,
+        "tr": 13.4,
+        "sv": 9.4,
+        "de": 8.1
+      },
+      "query_genre_share_pct": {
+        "Comedy": 93.3,
+        "Drama": 74.5,
+        "Romance": 16.1,
+        "Fantasy": 4.0
+      },
+      "lists_quality_weight_0": 29,
+      "lists_same_lang_bonus_0": 165
+    },
+    {
+      "tmdb_id": 180299,
+      "title": "The Raid 2",
+      "language": "id",
+      "genres": [
+        "Action",
+        "Crime",
+        "Thriller"
+      ],
+      "lists": 142,
+      "lists_pct": 2.7,
+      "query_language_share_pct": {
+        "en": 17.6,
+        "ta": 17.6,
+        "hi": 11.3,
+        "te": 11.3
+      },
+      "query_genre_share_pct": {
+        "Action": 91.5,
+        "Crime": 68.3,
+        "Thriller": 67.6,
+        "Comedy": 19.7
+      },
+      "lists_quality_weight_0": 18,
+      "lists_same_lang_bonus_0": 181
+    },
+    {
+      "tmdb_id": 1151949,
+      "title": "The Shadow Strays",
+      "language": "id",
+      "genres": [
+        "Action",
+        "Crime",
+        "Thriller"
+      ],
+      "lists": 140,
+      "lists_pct": 2.67,
+      "query_language_share_pct": {
+        "en": 40.0,
+        "id": 7.9,
+        "ko": 7.1,
+        "th": 7.1
+      },
+      "query_genre_share_pct": {
+        "Action": 90.7,
+        "Thriller": 80.7,
+        "Crime": 59.3,
+        "Drama": 20.0
+      },
+      "lists_quality_weight_0": 34,
+      "lists_same_lang_bonus_0": 155
+    },
+    {
+      "tmdb_id": 493922,
+      "title": "Hereditary",
+      "language": "en",
+      "genres": [
+        "Horror",
+        "Mystery",
+        "Thriller"
+      ],
+      "lists": 134,
+      "lists_pct": 2.55,
+      "query_language_share_pct": {
+        "en": 44.0,
+        "id": 15.7,
+        "ko": 6.0,
+        "th": 6.0
+      },
+      "query_genre_share_pct": {
+        "Horror": 94.0,
+        "Thriller": 61.2,
+        "Mystery": 52.2,
+        "Drama": 13.4
+      },
+      "lists_quality_weight_0": 48,
+      "lists_same_lang_bonus_0": 146
+    },
+    {
+      "tmdb_id": 629,
+      "title": "The Usual Suspects",
+      "language": "en",
+      "genres": [
+        "Crime",
+        "Drama",
+        "Thriller"
+      ],
+      "lists": 131,
+      "lists_pct": 2.49,
+      "query_language_share_pct": {
+        "en": 77.1,
+        "es": 3.1,
+        "sv": 3.1,
+        "pl": 2.3
+      },
+      "query_genre_share_pct": {
+        "Crime": 80.9,
+        "Thriller": 80.2,
+        "Drama": 60.3,
+        "Action": 19.8
+      },
+      "lists_quality_weight_0": 56,
+      "lists_same_lang_bonus_0": 140
+    },
+    {
+      "tmdb_id": 785534,
+      "title": "Paper Lives",
+      "language": "tr",
+      "genres": [
+        "Drama"
+      ],
+      "lists": 129,
+      "lists_pct": 2.46,
+      "query_language_share_pct": {
+        "tr": 51.9,
+        "pl": 6.2,
+        "pt": 5.4,
+        "ml": 3.9
+      },
+      "query_genre_share_pct": {
+        "Drama": 96.1,
+        "Comedy": 23.3,
+        "Romance": 15.5,
+        "Action": 8.5
+      },
+      "lists_quality_weight_0": 51,
+      "lists_same_lang_bonus_0": 133
+    },
+    {
+      "tmdb_id": 949,
+      "title": "Heat",
+      "language": "en",
+      "genres": [
+        "Action",
+        "Crime",
+        "Drama"
+      ],
+      "lists": 127,
+      "lists_pct": 2.42,
+      "query_language_share_pct": {
+        "en": 61.4,
+        "sv": 5.5,
+        "pl": 5.5,
+        "ta": 4.7
+      },
+      "query_genre_share_pct": {
+        "Crime": 84.3,
+        "Action": 62.2,
+        "Drama": 40.2,
+        "Comedy": 39.4
+      },
+      "lists_quality_weight_0": 38,
+      "lists_same_lang_bonus_0": 139
+    },
+    {
+      "tmdb_id": 500,
+      "title": "Reservoir Dogs",
+      "language": "en",
+      "genres": [
+        "Crime",
+        "Thriller"
+      ],
+      "lists": 120,
+      "lists_pct": 2.29,
+      "query_language_share_pct": {
+        "en": 50.8,
+        "sv": 8.3,
+        "hi": 5.8,
+        "es": 5.0
+      },
+      "query_genre_share_pct": {
+        "Crime": 88.3,
+        "Thriller": 66.7,
+        "Action": 30.0,
+        "Comedy": 28.3
+      },
+      "lists_quality_weight_0": 35,
+      "lists_same_lang_bonus_0": 124
+    },
+    {
+      "tmdb_id": 49018,
+      "title": "Insidious",
+      "language": "en",
+      "genres": [
+        "Horror",
+        "Thriller"
+      ],
+      "lists": 117,
+      "lists_pct": 2.23,
+      "query_language_share_pct": {
+        "en": 38.5,
+        "id": 17.1,
+        "th": 11.1,
+        "es": 5.1
+      },
+      "query_genre_share_pct": {
+        "Horror": 96.6,
+        "Thriller": 66.7,
+        "Mystery": 20.5,
+        "Drama": 14.5
+      },
+      "lists_quality_weight_0": 65,
+      "lists_same_lang_bonus_0": 130
+    }
+  ],
+  "step4_hubness_fix": {
+    "metrics": {
+      "label": "hubness_fix",
+      "metric_type": "label-free",
+      "total_films": 5251,
+      "covered_films": 5112,
+      "coverage_pct": 97.35,
+      "gini": 0.4319,
+      "avg_distinct_genres_per_list": 6.33,
+      "avg_distinct_languages_per_list": 4.03,
+      "low_votes_slots": 2487,
+      "total_rec_slots": 51625,
+      "low_votes_pct": 4.82,
+      "non_en_same_lang_pct": 36.05,
+      "non_en_slots": 31863,
+      "non_en_same_lang_slots": 11486,
+      "avg_list_length": 9.83,
+      "fewer_than_5": 72,
+      "check_all": {
+        "self_recommendations": 0,
+        "audience_mismatches": 0,
+        "duplicate_ids": 0,
+        "franchise_cap_violations": 0,
+        "weak_metadata_violations": 0,
+        "total_violations": 0
+      },
+      "never_by_language": {
+        "bn": {
+          "never_recommended": 5,
+          "catalog_count": 53,
+          "never_pct": 9.43
+        },
+        "de": {
+          "never_recommended": 6,
+          "catalog_count": 180,
+          "never_pct": 3.33
+        },
+        "en": {
+          "never_recommended": 49,
+          "catalog_count": 2000,
+          "never_pct": 2.45
+        },
+        "es": {
+          "never_recommended": 4,
+          "catalog_count": 180,
+          "never_pct": 2.22
+        },
+        "fr": {
+          "never_recommended": 5,
+          "catalog_count": 180,
+          "never_pct": 2.78
+        },
+        "hi": {
+          "never_recommended": 3,
+          "catalog_count": 180,
+          "never_pct": 1.67
+        },
+        "id": {
+          "never_recommended": 3,
+          "catalog_count": 104,
+          "never_pct": 2.88
+        },
+        "it": {
+          "never_recommended": 1,
+          "catalog_count": 180,
+          "never_pct": 0.56
+        },
+        "ja": {
+          "never_recommended": 6,
+          "catalog_count": 180,
+          "never_pct": 3.33
+        },
+        "kn": {
+          "never_recommended": 4,
+          "catalog_count": 29,
+          "never_pct": 13.79
+        },
+        "ko": {
+          "never_recommended": 1,
+          "catalog_count": 179,
+          "never_pct": 0.56
+        },
+        "ml": {
+          "never_recommended": 8,
+          "catalog_count": 180,
+          "never_pct": 4.44
+        },
+        "mr": {
+          "never_recommended": 1,
+          "catalog_count": 8,
+          "never_pct": 12.5
+        },
+        "pl": {
+          "never_recommended": 9,
+          "catalog_count": 180,
+          "never_pct": 5.0
+        },
+        "pt": {
+          "never_recommended": 4,
+          "catalog_count": 180,
+          "never_pct": 2.22
+        },
+        "ru": {
+          "never_recommended": 1,
+          "catalog_count": 180,
+          "never_pct": 0.56
+        },
+        "sv": {
+          "never_recommended": 7,
+          "catalog_count": 180,
+          "never_pct": 3.89
+        },
+        "ta": {
+          "never_recommended": 3,
+          "catalog_count": 180,
+          "never_pct": 1.67
+        },
+        "te": {
+          "never_recommended": 5,
+          "catalog_count": 180,
+          "never_pct": 2.78
+        },
+        "th": {
+          "never_recommended": 7,
+          "catalog_count": 179,
+          "never_pct": 3.91
+        },
+        "tr": {
+          "never_recommended": 6,
+          "catalog_count": 179,
+          "never_pct": 3.35
+        },
+        "zh": {
+          "never_recommended": 1,
+          "catalog_count": 180,
+          "never_pct": 0.56
+        }
+      },
+      "language_mix": {
+        "en": {
+          "catalog_pct": 38.09,
+          "rec_pct": 39.88,
+          "rec_slots": 20586
+        },
+        "de": {
+          "catalog_pct": 3.43,
+          "rec_pct": 3.17,
+          "rec_slots": 1639
+        },
+        "es": {
+          "catalog_pct": 3.43,
+          "rec_pct": 3.69,
+          "rec_slots": 1907
+        },
+        "fr": {
+          "catalog_pct": 3.43,
+          "rec_pct": 3.46,
+          "rec_slots": 1788
+        },
+        "hi": {
+          "catalog_pct": 3.43,
+          "rec_pct": 4.2,
+          "rec_slots": 2168
+        },
+        "it": {
+          "catalog_pct": 3.43,
+          "rec_pct": 3.53,
+          "rec_slots": 1824
+        },
+        "ja": {
+          "catalog_pct": 3.43,
+          "rec_pct": 3.57,
+          "rec_slots": 1844
+        },
+        "ml": {
+          "catalog_pct": 3.43,
+          "rec_pct": 2.81,
+          "rec_slots": 1453
+        },
+        "pl": {
+          "catalog_pct": 3.43,
+          "rec_pct": 2.59,
+          "rec_slots": 1335
+        },
+        "pt": {
+          "catalog_pct": 3.43,
+          "rec_pct": 3.09,
+          "rec_slots": 1595
+        },
+        "ru": {
+          "catalog_pct": 3.43,
+          "rec_pct": 2.97,
+          "rec_slots": 1531
+        },
+        "sv": {
+          "catalog_pct": 3.43,
+          "rec_pct": 3.14,
+          "rec_slots": 1623
+        },
+        "ta": {
+          "catalog_pct": 3.43,
+          "rec_pct": 3.65,
+          "rec_slots": 1883
+        },
+        "te": {
+          "catalog_pct": 3.43,
+          "rec_pct": 3.13,
+          "rec_slots": 1617
+        },
+        "zh": {
+          "catalog_pct": 3.43,
+          "rec_pct": 3.72,
+          "rec_slots": 1919
+        },
+        "ko": {
+          "catalog_pct": 3.41,
+          "rec_pct": 3.91,
+          "rec_slots": 2020
+        },
+        "th": {
+          "catalog_pct": 3.41,
+          "rec_pct": 2.81,
+          "rec_slots": 1452
+        },
+        "tr": {
+          "catalog_pct": 3.41,
+          "rec_pct": 3.45,
+          "rec_slots": 1782
+        },
+        "id": {
+          "catalog_pct": 1.98,
+          "rec_pct": 1.93,
+          "rec_slots": 994
+        },
+        "bn": {
+          "catalog_pct": 1.01,
+          "rec_pct": 0.59,
+          "rec_slots": 306
+        },
+        "kn": {
+          "catalog_pct": 0.55,
+          "rec_pct": 0.4,
+          "rec_slots": 205
+        },
+        "mr": {
+          "catalog_pct": 0.15,
+          "rec_pct": 0.3,
+          "rec_slots": 154
+        }
+      },
+      "top_20_hubs": [
+        {
+          "tmdb_id": 51608,
+          "title": "The Man from Nowhere",
+          "language": "ko",
+          "genres": [
+            "Action",
+            "Crime",
+            "Thriller"
+          ],
+          "lists": 147,
+          "lists_pct": 2.8
+        },
+        {
+          "tmdb_id": 383367,
+          "title": "Sairat",
+          "language": "mr",
+          "genres": [
+            "Drama",
+            "Romance"
+          ],
+          "lists": 109,
+          "lists_pct": 2.08
+        },
+        {
+          "tmdb_id": 19404,
+          "title": "Dilwale Dulhania Le Jayenge",
+          "language": "hi",
+          "genres": [
+            "Comedy",
+            "Drama",
+            "Romance"
+          ],
+          "lists": 78,
+          "lists_pct": 1.49
+        },
+        {
+          "tmdb_id": 419430,
+          "title": "Get Out",
+          "language": "en",
+          "genres": [
+            "Horror",
+            "Mystery",
+            "Thriller"
+          ],
+          "lists": 76,
+          "lists_pct": 1.45
+        },
+        {
+          "tmdb_id": 180299,
+          "title": "The Raid 2",
+          "language": "id",
+          "genres": [
+            "Action",
+            "Crime",
+            "Thriller"
+          ],
+          "lists": 76,
+          "lists_pct": 1.45
+        },
+        {
+          "tmdb_id": 11807,
+          "title": "Jab We Met",
+          "language": "hi",
+          "genres": [
+            "Comedy",
+            "Drama",
+            "Romance"
+          ],
+          "lists": 67,
+          "lists_pct": 1.28
+        },
+        {
+          "tmdb_id": 348678,
+          "title": "A Man Called Ove",
+          "language": "sv",
+          "genres": [
+            "Comedy",
+            "Drama"
+          ],
+          "lists": 65,
+          "lists_pct": 1.24
+        },
+        {
+          "tmdb_id": 148265,
+          "title": "Eega",
+          "language": "te",
+          "genres": [
+            "Action",
+            "Comedy",
+            "Fantasy",
+            "Romance"
+          ],
+          "lists": 65,
+          "lists_pct": 1.24
+        },
+        {
+          "tmdb_id": 352173,
+          "title": "Drishyam",
+          "language": "hi",
+          "genres": [
+            "Crime",
+            "Thriller"
+          ],
+          "lists": 63,
+          "lists_pct": 1.2
+        },
+        {
+          "tmdb_id": 500,
+          "title": "Reservoir Dogs",
+          "language": "en",
+          "genres": [
+            "Crime",
+            "Thriller"
+          ],
+          "lists": 60,
+          "lists_pct": 1.14
+        },
+        {
+          "tmdb_id": 313369,
+          "title": "La La Land",
+          "language": "en",
+          "genres": [
+            "Comedy",
+            "Drama",
+            "Romance"
+          ],
+          "lists": 58,
+          "lists_pct": 1.1
+        },
+        {
+          "tmdb_id": 146,
+          "title": "Crouching Tiger, Hidden Dragon",
+          "language": "zh",
+          "genres": [
+            "Action",
+            "Drama",
+            "Romance"
+          ],
+          "lists": 56,
+          "lists_pct": 1.07
+        },
+        {
+          "tmdb_id": 745,
+          "title": "The Sixth Sense",
+          "language": "en",
+          "genres": [
+            "Drama",
+            "Mystery",
+            "Thriller"
+          ],
+          "lists": 55,
+          "lists_pct": 1.05
+        },
+        {
+          "tmdb_id": 579974,
+          "title": "RRR",
+          "language": "te",
+          "genres": [
+            "Action",
+            "Drama",
+            "History"
+          ],
+          "lists": 55,
+          "lists_pct": 1.05
+        },
+        {
+          "tmdb_id": 100,
+          "title": "Lock, Stock and Two Smoking Barrels",
+          "language": "en",
+          "genres": [
+            "Comedy",
+            "Crime"
+          ],
+          "lists": 54,
+          "lists_pct": 1.03
+        },
+        {
+          "tmdb_id": 680,
+          "title": "Pulp Fiction",
+          "language": "en",
+          "genres": [
+            "Comedy",
+            "Crime",
+            "Thriller"
+          ],
+          "lists": 54,
+          "lists_pct": 1.03
+        },
+        {
+          "tmdb_id": 925786,
+          "title": "Satan's Slaves 2: Communion",
+          "language": "id",
+          "genres": [
+            "Horror",
+            "Mystery"
+          ],
+          "lists": 54,
+          "lists_pct": 1.03
+        },
+        {
+          "tmdb_id": 629,
+          "title": "The Usual Suspects",
+          "language": "en",
+          "genres": [
+            "Crime",
+            "Drama",
+            "Thriller"
+          ],
+          "lists": 53,
+          "lists_pct": 1.01
+        },
+        {
+          "tmdb_id": 11423,
+          "title": "Memories of Murder",
+          "language": "ko",
+          "genres": [
+            "Crime",
+            "Drama",
+            "Thriller"
+          ],
+          "lists": 52,
+          "lists_pct": 0.99
+        },
+        {
+          "tmdb_id": 493922,
+          "title": "Hereditary",
+          "language": "en",
+          "genres": [
+            "Horror",
+            "Mystery",
+            "Thriller"
+          ],
+          "lists": 52,
+          "lists_pct": 0.99
+        }
+      ]
+    },
+    "gold_set": {
+      "hits_all": 15,
+      "hits_main": 15,
+      "possible": 35,
+      "violations": 0,
+      "low_votes": 1,
+      "n_queries": 10,
+      "main_rate": 0.4286,
+      "main_ci95": [
+        0.2564,
+        0.6286
+      ]
+    },
+    "marked_picks_comparison": {
+      "marked_good_total": 76,
+      "marked_good_kept_in_top10": 59,
+      "marked_bad_total": 23,
+      "marked_bad_removed_from_top10": 9,
+      "new_unmarked_picks_by_film": [
+        {
+          "film": "Toy Story 2 (1999, en)",
+          "new_unmarked": [
+            "My Life as a Zucchini (2016)",
+            "A Bug's Life (1998)"
+          ]
+        },
+        {
+          "film": "Southpaw (2015, en)",
+          "new_unmarked": [
+            "Rocky Balboa (2006)",
+            "Alappuzha Gymkhana (2025)"
+          ]
+        },
+        {
+          "film": "Monsters University (2013, en)",
+          "new_unmarked": [
+            "Look Back (2024)",
+            "Soul (2020)",
+            "Inside Out 2 (2024)"
+          ]
+        },
+        {
+          "film": "Anchorman 2: The Legend Continues (2013, en)",
+          "new_unmarked": [
+            "Scary Movie 3 (2003)",
+            "Groundhog Day (1993)",
+            "This Is the End (2013)",
+            "Internet - The Movie (2017)",
+            "The Other Guys (2010)"
+          ]
+        },
+        {
+          "film": "Edward Scissorhands (1990, en)",
+          "new_unmarked": [
+            "Happy as Lazzaro (2018)",
+            "The Shape of Water (2017)",
+            "The Village (2004)"
+          ]
+        },
+        {
+          "film": "Glass Onion: A Knives Out Mystery (2022, en)",
+          "new_unmarked": [
+            "Cach\u00e9 (2005)",
+            "The Invisible Guest (2017)",
+            "Deep Red (1975)",
+            "Breathless (1960)",
+            "Maharaja (2024)"
+          ]
+        },
+        {
+          "film": "Enchanted (2007, en)",
+          "new_unmarked": [
+            "Mirror Mirror (2012)",
+            "The Princess Diaries (2001)",
+            "Tangled (2010)"
+          ]
+        },
+        {
+          "film": "Lord of War (2005, en)",
+          "new_unmarked": [
+            "The Grand Budapest Hotel (2014)",
+            "Bridge of Spies (2015)",
+            "Eastern Promises (2007)",
+            "Nobody (2021)",
+            "Blood Diamond (2006)"
+          ]
+        },
+        {
+          "film": "Hotel Transylvania 2 (2015, en)",
+          "new_unmarked": [
+            "Hui Buh: The Castle Ghost (2006)",
+            "ParaNorman (2012)"
+          ]
+        },
+        {
+          "film": "Lightyear (2022, en)",
+          "new_unmarked": [
+            "Space Pirate Captain Harlock (2013)",
+            "The Super Mario Galaxy Movie (2026)",
+            "Stand by Me Doraemon (2014)",
+            "Return (2008)"
+          ]
+        },
+        {
+          "film": "Manam (2014, te)",
+          "new_unmarked": [
+            "...Re (2016)",
+            "Out of the Clear Blue Sky (2019)",
+            "Spring, Summer, Fall, Winter... and Spring (2003)",
+            "Uncle Boonmee Who Can Recall His Past Lives (2010)",
+            "Dasavatharam (2008)"
+          ]
+        },
+        {
+          "film": "The Hunger Games: Mockingjay - Part 2 (2015, en)",
+          "new_unmarked": [
+            "The Huntsman: Winter's War (2016)",
+            "Ender's Game (2013)",
+            "Maze Runner: The Scorch Trials (2015)"
+          ]
+        },
+        {
+          "film": "Daddy's Home 2 (2017, en)",
+          "new_unmarked": [
+            "Jingle All the Way (1996)",
+            "The Holiday (2006)"
+          ]
+        },
+        {
+          "film": "Oopiri (2016, te)",
+          "new_unmarked": [
+            "Life Feels Good (2013)",
+            "Oh My Kadavule (2020)",
+            "Big World (2024)",
+            "Josee, the Tiger and the Fish (2020)"
+          ]
+        },
+        {
+          "film": "Oz the Great and Powerful (2013, en)",
+          "new_unmarked": [
+            "Wicked (2024)",
+            "Into the Woods (2014)",
+            "Mary and The Witch's Flower (2017)"
+          ]
+        },
+        {
+          "film": "Get Hard (2015, en)",
+          "new_unmarked": [
+            "The Longest Yard (2005)",
+            "Good Time (2017)",
+            "Sleepers (1996)",
+            "Catch Me If You Can (2002)"
+          ]
+        },
+        {
+          "film": "The Gift (2015, en)",
+          "new_unmarked": [
+            "Panic Room (2002)",
+            "Blue Jasmine (2013)",
+            "A Man Called Otto (2022)",
+            "A Simple Favor (2018)"
+          ]
+        },
+        {
+          "film": "Dark Shadows (2012, en)",
+          "new_unmarked": [
+            "Vampyr (1932)",
+            "Death Becomes Her (1992)"
+          ]
+        },
+        {
+          "film": "Ala Vaikunthapurramuloo (2020, te)",
+          "new_unmarked": [
+            "Vishwanath & Sons (2026)",
+            "Only You (2014)",
+            "Like Father, Like Son (2013)",
+            "Brink of Life (1958)",
+            "Cemara's Family (2019)"
+          ]
+        }
+      ]
+    }
+  }
+}

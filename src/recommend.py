@@ -133,6 +133,8 @@ REMAKES_MAP_ENABLED = True
 ANIMATION_PENALTY_ENABLED = True
 INDIAN_SAME_LANGUAGE_FIRST = False
 INDIAN_SAME_LANG_FIRST_MIN_SIM = 0.30
+HUBNESS_FIX = False
+HUBNESS_NEIGHBORS = 10
 
 # Refinement feature flags (Step 1) — V3 (A+B+C) selected as default
 FAMILY_PG13_ANIMATION_OK = True
@@ -160,6 +162,7 @@ DEFAULT_REMAKES_MAP_ENABLED = REMAKES_MAP_ENABLED
 DEFAULT_ANIMATION_PENALTY_ENABLED = ANIMATION_PENALTY_ENABLED
 DEFAULT_RERANK_ENABLED = RERANK_ENABLED
 DEFAULT_INDIAN_SAME_LANGUAGE_FIRST = INDIAN_SAME_LANGUAGE_FIRST
+DEFAULT_HUBNESS_FIX = HUBNESS_FIX
 
 
 def get_ranking_settings_key() -> tuple:
@@ -186,6 +189,8 @@ def get_ranking_settings_key() -> tuple:
         RERANK_KEYWORD_WEIGHT,
         DEFAULT_INDIAN_SAME_LANGUAGE_FIRST,
         INDIAN_SAME_LANG_FIRST_MIN_SIM,
+        DEFAULT_HUBNESS_FIX,
+        HUBNESS_NEIGHBORS,
     )
 
 
@@ -358,6 +363,17 @@ def find_query_index(df: pd.DataFrame, title_or_id: str | int) -> int | None:
     if subset.empty:
         return None
     return int(subset["_vote_num"].idxmax())
+
+
+@lru_cache(maxsize=4)
+def get_hubness_neighborhood_means(embeddings_path: str, k: int = HUBNESS_NEIGHBORS) -> np.ndarray:
+    """Compute r_c: each film's mean cosine similarity to its k nearest neighbours (excluding self)."""
+    _, embeddings, _, _, _ = load_catalog(embeddings_path)
+    sim_matrix = embeddings @ embeddings.T
+    np.fill_diagonal(sim_matrix, -np.inf)
+    # Partition top-k values per row efficiently
+    top_k = np.partition(sim_matrix, -k, axis=1)[:, -k:]
+    return top_k.mean(axis=1).astype(np.float32)
 
 
 def get_relative_confidence(sim: float, best_sim: float) -> str:
@@ -759,6 +775,7 @@ def recommend(
     rerank_enabled: bool = DEFAULT_RERANK_ENABLED,
     rerank_weights: tuple[float, float, float] | None = None,
     indian_same_language_first: bool = DEFAULT_INDIAN_SAME_LANGUAGE_FIRST,
+    hubness_fix: bool = DEFAULT_HUBNESS_FIX,
     relative_cutoff: float = DEFAULT_RELATIVE_CUTOFF,
     same_language_bonus: float = DEFAULT_SAME_LANGUAGE_BONUS,
     director_bonus: float = DEFAULT_DIRECTOR_BONUS,
@@ -781,6 +798,9 @@ def recommend(
 
     q_rec = records[q_idx]
     sims = embeddings @ embeddings[q_idx]
+    if hubness_fix:
+        r_vec = get_hubness_neighborhood_means(str(embeddings_path), HUBNESS_NEIGHBORS)
+        sims = 2.0 * sims - r_vec
     kw_sims = (
         (tfidf_matrix @ tfidf_matrix[q_idx].T).toarray().ravel()
         if (rerank_enabled or keyword_weight > 0.0)
@@ -839,7 +859,7 @@ def recommend(
     if rerank_enabled and candidates:
         candidates = _rerank_top_k(
             candidates,
-            q_rec,
+            q_rec,  
             records,
             id_to_idx,
             kw_sims,
